@@ -1,0 +1,96 @@
+'use strict';
+/* =====================================================================
+   캡슐 크로니클 · 별빛 원정대
+   - 밸런스/규모 상수는 CFG 에서 조정하세요.
+   - 이미지 교체: 설정 > 에셋 불러오기 (파일명: soldier_1.png, archer.png, bg_main.png 등)
+   ===================================================================== */
+const $=(s,r=document)=>r.querySelector(s);
+const rand=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>Math.floor(rand(a,b+1)), pick=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmt=n=>{n=Math.floor(n);if(typeof S!=='undefined'&&S&&S.set&&S.set.lang==='en'){if(n>=1e9)return (n/1e9).toFixed(1)+'B';if(n>=1e6)return (n/1e6).toFixed(1)+'M';if(n>=1e4)return (n/1e3).toFixed(n>=1e5?0:1)+'K';return n.toLocaleString('en-US')}if(n>=1e8)return (n/1e8).toFixed(1)+'억';if(n>=1e4)return (n/1e4).toFixed(n>=1e5?0:1)+'만';return n.toLocaleString('en-US')};
+
+const CFG={stages:30,rounds:10,itemMax:120,enemyGrowth:1.29,tierGrowth:2.1,goldBase:18,pullCost:22,startPulls:7,baseSlots:6,bagStart:2,bagMax:6,diff:[0.8,1,1.3]};
+const STATU={atk:{ico:'⚔️',n:'공격력',per:4},hp:{ico:'❤️',n:'체력',per:4},def:{ico:'🛡️',n:'방어력',per:4},spd:{ico:'💨',n:'공격 속도',per:2},crit:{ico:'💥',n:'치명타 확률',per:1.5}};
+const STAT_MAX=20,statCost=l=>Math.ceil(1+l*.5);
+const BW=640,BH=300,AX0=30,AX1=300,AY0=112,AY1=288;
+const UP0=()=>({atk:0,hp:0,def:0,spd:0,crit:0,skill:0,shield:0,rslot:0,gold0:0,cube0:0,luck:0,tierp:0});
+const PROBU={luck:{ico:'🍀',n:'소환 등급 확률',max:5,cost:[3,6,10,15,22],d:l=>'영웅 '+(8.5+4*l)+'% · 전설 '+(1.5+2*l)+'%'},
+ tierp:{ico:'💠',n:'고단계 소환 확률',max:5,cost:[4,8,13,19,27],d:l=>'소환 영웅이 한 단계 높게 나올 확률 '+(l*10)+'%'}};
+const BAG_COST=[3,6,10,15],GRADE_COST=[0,2,5,12];
+const JOBS={
+ soldier:{name:'병사',ico:'🛡️',role:'전열 · 방어',hp:160,atk:14,def:6,spd:.9,rng:0,sk:{n:'방패 강타',cd:6,d:'적 1체를 강타하고 기절시킵니다.'}},
+ archer:{name:'궁사',ico:'🏹',role:'원거리 · 연사',hp:90,atk:20,def:2,spd:1.1,rng:1,sk:{n:'일제 사격',cd:5.5,d:'화살 4발을 무작위 적에게 퍼붓습니다.'}},
+ mage:{name:'마법사',ico:'🔮',role:'원거리 · 광역',hp:80,atk:24,def:2,spd:.8,rng:1,sk:{n:'화염 폭발',cd:6.5,d:'적 무리를 폭발로 휩씁니다.'}},
+ priest:{name:'사제',ico:'✨',role:'지원 · 치유',hp:105,atk:9,def:3,spd:.9,rng:1,sk:{n:'치유의 빛',cd:7,d:'아군 전체를 회복시킵니다.'}},
+ rogue:{name:'도적',ico:'🗡️',role:'전열 · 암습',hp:95,atk:22,def:3,spd:1.3,rng:0,sk:{n:'암습',cd:5,d:'체력이 가장 낮은 적을 치명타로 베어냅니다.'}}
+};
+const JOB_KEYS=Object.keys(JOBS);
+const TREE={
+ soldier:{r1:'견습병',A:{n:'수호',st:['방패병','성기사','천공기사','수호왕']},B:{n:'검투',st:['검투사','전쟁군주','용기사','전장의 신']}},
+ archer:{r1:'견습 궁수',A:{n:'저격',st:['저격수','매의 눈','신궁','별빛 궁성']},B:{n:'연사',st:['연발 궁수','질풍 사수','숲의 군주','바람의 화신']}},
+ mage:{r1:'견습 마법사',A:{n:'화염',st:['화염술사','폭염 마도사','화룡술사','태양의 현자']},B:{n:'빙뇌',st:['냉기술사','뇌전술사','별의 마도사','원소의 군주']}},
+ priest:{r1:'수련 사제',A:{n:'치유',st:['치유사','주교','성인','세라핌']},B:{n:'심판',st:['심판관','퇴마사','빛의 집행자','신의 대리인']}},
+ rogue:{r1:'견습 도적',A:{n:'암살',st:['암살자','섀도 블레이드','밤의 군주','그림자 왕']},B:{n:'쌍검',st:['쌍검객','괴도','환영 군주','도적왕']}}
+};
+const stageIdx=r=>r>=10?3:r>=7?2:r>=4?1:0;
+function className(job,path,r){if(r<=1)return TREE[job].r1;const p=TREE[job][path||'A'],si=stageIdx(r),off=r-[2,4,7,10][si];return(off===1?'상급 ':off>=2?'정예 ':'')+p.st[si]}
+const GR=[{n:'일반',m:1,c:'#9aa6bd'},{n:'희귀',m:1.12,c:'#4aa3ff'},{n:'영웅',m:1.3,c:'#b36bff'},{n:'전설',m:1.6,c:'#ffb02e'}];
+const RAR=[{n:'일반',m:1,c:'#9aa6bd'},{n:'고급',m:1.4,c:'#4fd08a'},{n:'희귀',m:2,c:'#4aa3ff'},{n:'영웅',m:3,c:'#b36bff'},{n:'전설',m:4.5,c:'#ffb02e'}];
+const SLOT={weapon:{n:'무기',ico:'🗡️'},armor:{n:'방어구',ico:'🧥'},acc:{n:'장신구',ico:'💍'}};
+const IPRE=['낡은','단단한','빛나는','고귀한','신화의'];
+const IBASE={weapon:['장검','단궁','마법봉','성구','단검'],armor:['판금갑옷','로브','가죽옷','사슬갑옷'],acc:['반지','목걸이','부적','귀걸이']};
+const THEMES=[
+ {n:'별빛 초원',c1:'#173a66',c2:'#5ea6d8',g:'#2f6a3e',t:'#6bd36b',k:['slime','goblin','beast','thief'],s:['초원 입구','바람 언덕','고블린 야영지'],b:['슬라임 킹','고블린 대장','늑대왕 펜리르']},
+ {n:'속삭이는 숲',c1:'#0f2a2a',c2:'#3d7a63',g:'#214a36',t:'#58b08a',k:['goblin','beast','slime','shaman','toxic'],s:['안개 숲길','고목 군락','독버섯 늪'],b:['고목 수호자','독안개 마녀','이끼 거인']},
+ {n:'버려진 폐광',c1:'#1c1a26',c2:'#5a4a66',g:'#3a3140',t:'#b9a07a',k:['skel','goblin','slime','golem','thief'],s:['갱도 입구','수정 광맥','붕괴된 심층'],b:['곡괭이 해골왕','수정 골렘','광부 유령대장']},
+ {n:'붉은 사막',c1:'#4a2a1a',c2:'#e0a45a',g:'#b8803f',t:'#e0b060',k:['beast','skel','orc','sniper','splitter'],s:['모래 언덕','오아시스 폐허','태양 신전'],b:['전갈 군주','모래폭풍 정령','태양의 파라오']},
+ {n:'서리 설원',c1:'#17264a',c2:'#a9d4f2',g:'#cfe3f2',t:'#9fd8ff',k:['beast','imp','orc','frost','golem'],s:['얼어붙은 고개','빙하 동굴','눈보라 요새'],b:['서리 늑대','빙룡의 새끼','설원의 여왕']},
+ {n:'불꽃 화산',c1:'#2a0e0e',c2:'#d2552a',g:'#4a1f1a',t:'#ff7b4a',k:['imp','orc','slime','bomber','berserk'],s:['용암 길','화염 협곡','불의 제단'],b:['용암 거인','화염 군주','불사조 이그니스']},
+ {n:'지하 묘지',c1:'#0c1022',c2:'#3a4470',g:'#262c4a',t:'#aab0d8',k:['skel','imp','beast','summoner','sniper'],s:['오래된 납골당','저주받은 회랑','왕가의 무덤'],b:['리치 견습생','죽음의 기사','망자의 왕']},
+ {n:'구름 위 섬',c1:'#2a5a9a',c2:'#bfe4ff',g:'#7fa86a',t:'#cfe9ff',k:['imp','beast','orc','stalker','shaman'],s:['부유섬 다리','바람의 신전','천공 회랑'],b:['폭풍 그리폰','번개 정령왕','천공의 수호룡']},
+ {n:'마계 균열',c1:'#240a3a',c2:'#8a2ab0',g:'#3a1858',t:'#c05cff',k:['imp','orc','skel','berserk','bomber','stalker'],s:['균열의 문턱','타락한 성채','혼돈의 심장'],b:['임프 대공','타락 기사단장','혼돈의 군주']},
+ {n:'공허의 성',c1:'#05030c',c2:'#3a2a6a',g:'#16102a',t:'#8a5ad8',k:['skel','imp','orc','slime','summoner','frost','splitter','toxic'],s:['그림자 정원','허무의 옥좌 앞','공허의 옥좌'],b:['공허의 사도','심연의 기사','공허의 군주 녹스']}
+];
+const EK={slime:{hp:1.3,atk:.7,def:.2,spd:.8,rng:0,sc:1},goblin:{hp:1,atk:1,def:.5,spd:1,rng:0,sc:1},beast:{hp:.9,atk:1.25,def:.3,spd:1.3,rng:0,sc:1},
+ skel:{hp:1.1,atk:1,def:.9,spd:.9,rng:1,sc:1},imp:{hp:.7,atk:1.4,def:.2,spd:1,rng:1,sc:.95},orc:{hp:2.2,atk:1.2,def:1,spd:.7,rng:0,sc:1.2},
+  shaman:{hp:.9,atk:.6,def:.3,spd:.9,rng:1,sc:1,role:'heal',base:'goblin',hue:150,n:'고블린 주술사'},
+  golem:{hp:3.2,atk:.8,def:1.6,spd:.6,rng:0,sc:1.25,role:'guard',base:'orc',hue:200,sat:.35,n:'바위 골렘'},
+  sniper:{hp:.8,atk:1.9,def:.3,spd:.6,rng:1,sc:1,role:'snipe',base:'skel',hue:30,n:'해골 저격수'},
+  bomber:{hp:.8,atk:1.1,def:.2,spd:1.2,rng:0,sc:.9,role:'bomb',base:'imp',hue:-40,n:'폭탄 임프'},
+  summoner:{hp:1.2,atk:.7,def:.5,spd:.8,rng:1,sc:1,role:'summon',base:'skel',hue:250,n:'해골 강령술사'},
+  stalker:{hp:.9,atk:1.5,def:.3,spd:1.4,rng:0,sc:1,role:'dive',base:'beast',hue:260,n:'그림자 늑대'},
+  berserk:{hp:1.8,atk:1.3,def:.8,spd:.8,rng:0,sc:1.15,role:'rage',base:'orc',hue:-30,n:'광전사 오크'},
+  frost:{hp:1.3,atk:.8,def:.4,spd:.8,rng:1,sc:1,role:'frost',base:'slime',hue:170,n:'서리 슬라임'},
+  toxic:{hp:1.2,atk:.7,def:.3,spd:.9,rng:0,sc:1,role:'poison',base:'slime',hue:80,n:'독 슬라임'},
+  thief:{hp:.6,atk:.9,def:.2,spd:1.6,rng:0,sc:.95,role:'thief',base:'goblin',hue:45,n:'도둑 고블린'},
+  splitter:{hp:1.6,atk:.8,def:.4,spd:.8,rng:0,sc:1.2,role:'split',base:'slime',hue:300,n:'분열 슬라임'}};
+const ENAME={slime:'슬라임',goblin:'고블린',beast:'늑대',skel:'해골 병사',imp:'임프',orc:'오크'};
+const ROLEN={heal:'아군 회복',guard:'주변 아군 피해 -30%',snipe:'체력 낮은 영웅 저격',bomb:'쓰러질 때 폭발',summon:'해골 소환',dive:'후열 기습',rage:'체력 50% 이하 광폭화',frost:'공격 시 둔화',poison:'공격 시 중독',thief:'처치 시 금화 3배',split:'쓰러질 때 분열'};
+const themeOf=s=>THEMES[Math.floor((s-1)/3)];
+const stageName=s=>themeOf(s).s[(s-1)%3];
+const bossName=s=>themeOf(s).b[(s-1)%3];
+const STAR_M=[1,2.4,6];
+const ROMAN=['','Ⅰ','Ⅱ','Ⅲ','Ⅳ','Ⅴ','Ⅵ','Ⅶ','Ⅷ','Ⅸ','Ⅹ'];
+const HYB={'soldier+archer':{n:['궁기사','천궁 기사'],ico:'🐎'},'soldier+mage':{n:['마법검사','마검왕'],ico:'⚔️'},'soldier+priest':{n:['십자군','성전 대원수'],ico:'✝️'},'soldier+rogue':{n:['섀도 나이트','암흑 기사단장'],ico:'🌑'},'archer+mage':{n:['마법궁수','성좌 궁수'],ico:'🌠'},'archer+priest':{n:['성궁사','천사 궁수'],ico:'🕊️'},'archer+rogue':{n:['추적자','그림자 사냥꾼'],ico:'🎯'},'mage+priest':{n:['신성 마도사','대현자'],ico:'🌟'},'mage+rogue':{n:['환술사','환영 마술왕'],ico:'🌀'},'priest+rogue':{n:['암흑 사제','타락 대주교'],ico:'🕯️'}};
+const SP={miyo:{n:'미오',c:'#ff9fc4'},akira:{n:'아키라',c:'#7fb2ff'},you:{n:'지휘관',c:'#ffd36b'},nox:{n:'녹스',c:'#c08aff'}};
+const STORY={
+ prologue:{t:'프롤로그 · 잠든 별의 캡슐',l:[
+  ['miyo','…깨어났구나, 지휘관! 오래 잠들어 있던 “별의 캡슐 머신”이 네 손길에 반응했어!'],
+  ['you','여긴 어디지? 왕국이… 전부 폐허잖아.'],
+  ['miyo','공허의 군주 녹스가 별빛을 삼켜 버렸어. 하지만 캡슐 속에는 아직 별의 영웅들이 잠들어 있어.'],
+  ['akira','(캡슐이 갈라지며) 병사 아키라, 지금부터 지휘관님의 검이 되겠습니다!'],
+  ['miyo','캡슐마다 병사, 궁사, 마법사, 사제, 도적이 잠들어 있어. 전투 전에 캡슐을 돌려 오늘 함께 싸울 영웅을 깨우는 거야!'],
+  ['miyo','같은 직업 둘을 합치면 별이 올라가고, 별 셋이 되면 상위 직업으로 전직해. 다른 직업의 3성끼리 합치면 두 직업의 중간 직업이 되지!'],
+  ['you','좋아, 첫 캡슐부터 돌려 보자.']]},
+ c0:{t:'제1장 · 별빛 초원',l:[['miyo','여기가 첫 번째 별빛 조각이 떨어진 초원이야. 슬라임들이 몰려오고 있어!'],['akira','제가 앞장서겠습니다. 모두 뒤를 부탁드립니다!'],['miyo','전투 시작을 누르면 모두 알아서 싸워. 지휘관은 영웅을 키우고 장비를 맞춰 줘!']]},
+ c1:{t:'제2장 · 속삭이는 숲',l:[['miyo','숲의 나무들이 공허에 물들었어. 독안개를 조심해!'],['akira','사제의 치유가 있으면 오래 버틸 수 있을 겁니다.'],['you','좋아, 균형 잡힌 파티를 짜자.']]},
+ c2:{t:'제3장 · 버려진 폐광',l:[['miyo','이 광산 깊은 곳에 진화석 광맥이 있어. 영웅들을 한 단계 더 성장시킬 수 있지!'],['akira','진화… 저도 더 강해질 수 있다는 뜻이군요.'],['miyo','직업마다 갈래길이 있어. 첫 전직 때 신중하게 골라야 해!']]},
+ c3:{t:'제4장 · 붉은 사막',l:[['miyo','모래 아래에서 오래된 장비들이 반짝여. 강화로 더 날카롭게 벼려 보자.'],['akira','무기는 주인을 닮는 법이죠.'],['you','계속 나아가자.']]},
+ c4:{t:'제5장 · 서리 설원',l:[['miyo','눈보라 때문에 시야가 나빠. 그래도 별빛은 더 선명해졌어.'],['akira','추위쯤이야, 투구 속은 따뜻합니다.'],['miyo','그 파란 깃털, 멋지긴 해.']]},
+ c5:{t:'제6장 · 불꽃 화산',l:[['miyo','화산 한가운데 불의 제단이 있어. 녹스의 수하가 힘을 모으고 있대.'],['akira','서둘러야겠습니다.'],['you','모두, 방심하지 마.']]},
+ c6:{t:'제7장 · 지하 묘지',l:[['miyo','여기는 예전 왕국의 병사들이 잠든 곳이야.'],['akira','선배들의 안식을 방해하는 자를 용서할 수 없습니다.'],['miyo','공허가 그들을 일으켜 세운 거야. 돌려보내 주자.']]},
+ c7:{t:'제8장 · 구름 위 섬',l:[['miyo','하늘섬까지 올라왔네! 저 멀리 녹스의 성이 보여.'],['akira','처음 캡슐에서 깨어났을 때가 아득합니다.'],['you','여기까지 왔어. 끝까지 가 보자.']]},
+ c8:{t:'제9장 · 마계 균열',l:[['miyo','균열 너머에서 목소리가 들려…'],['nox','작은 별빛들이 감히 내 앞까지 왔구나.'],['akira','별빛은 꺼지지 않습니다. 반드시 막겠습니다!']]},
+ c9:{t:'제10장 · 공허의 성',l:[['nox','별을 삼키면 모든 것이 고요해질 것이다.'],['you','고요해지는 건 네 쪽이야.'],['akira','지휘관님, 명령을!'],['miyo','마지막 캡슐을 열자. 모두의 별빛을 모아서!']]},
+ epi:{t:'에필로그 · 돌아온 별빛',l:[['miyo','…별빛이 돌아왔어. 하늘이 다시 반짝이고 있어!'],['akira','지휘관님, 임무 완수입니다.'],['you','모두 함께였기에 가능했어.'],['miyo','그런데 캡슐 머신 안쪽에서 또 다른 빛이 반짝이는데…? 다음 모험이 시작되려나 봐!']]}
+};
