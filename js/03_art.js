@@ -60,6 +60,7 @@ function loadArt(){const ps=[];for(const k of Object.keys(ARTD))ps.push(new Prom
   return Promise.all(ps).then(()=>{for(const k of['gold','blue','darkred']){const a=ASSET['banner_'+k];if(a)document.documentElement.style.setProperty('--bn-'+k,'url('+a.url+')')}
     let nb=0;for(const k of['gold','blue','gray','red']){const a=ASSET['btn_'+k];if(a){document.documentElement.style.setProperty('--btn-'+k,'url('+a.url+')');nb++}}if(nb===4)document.documentElement.classList.add('skin');
     let nf=0;for(let g=0;g<4;g++){const a=ASSET['frame_hero_'+['N','R','SR','SSR'][g]];if(a){document.documentElement.style.setProperty('--fr'+g,'url('+a.url+')');nf++}}if(nf===4)document.documentElement.classList.add('skinf');
+    if(ASSET.bg_run)document.documentElement.style.setProperty('--bg-run','url('+ASSET.bg_run.url+')');
     if(ASSET.ui_panel){document.documentElement.style.setProperty('--panel-img','url('+ASSET.ui_panel.url+')');document.documentElement.classList.add('skinp')}
     if(ASSET.merge_panel)document.documentElement.style.setProperty('--mp-img','url('+ASSET.merge_panel.url+')')})}
 

@@ -68,12 +68,12 @@ function routeHtml(r){const o=routeOpts(r.round),sel=(r.rsel||{})[r.round];retur
 ACT.rsel=d=>{const r=S.run;if(!r||(B&&B.state==='fight'))return;r.rsel=r.rsel||{};r.rsel[r.round]=d.s;save();sfx('route_select');R.draw()};
 /* ---------------- 뽑기 기계 (캔버스) ---------------- */
 const MW=260,MH=300,MC={c:null},MS={b:{},shake:0,drop:null};
-function machGeom(){const em=ASSET.gacha_machine_empty&&ASSET.gacha_machine_empty.img.naturalWidth?ASSET.gacha_machine_empty.img:null;const im=em||(ASSET.gacha_machine&&ASSET.gacha_machine.img&&ASSET.gacha_machine.img.naturalWidth?ASSET.gacha_machine.img:null);MS.empty=!!em;const h=MH-6,w=im?h*im.naturalWidth/im.naturalHeight:h*.59,x=(MW-w)/2,y=3;return{im,x,y,w,h,cx:x+w*.5,cy:y+h*.278,R:w*.45,exitX:x+w*.5,exitY:y+h*.885}}
-function ballSlots(g,br,n){const out=[],R=g.R-br-3;for(let row=0;out.length<n&&row<20;row++){const y=g.cy+R-br-row*br*1.72;if(y<g.cy-R+br)break;const half=Math.sqrt(Math.max(0,R*R-(y-g.cy)**2))-br,k=Math.max(1,Math.floor(half*2/(br*2.02))+1);for(let i=0;i<k&&out.length<n;i++)out.push({x:k===1?g.cx:g.cx-half+i*(half*2/(k-1)),y})}while(out.length<n)out.push({x:g.cx+rand(-20,20),y:g.cy});return out}
+function machGeom(){const em=ASSET.gacha_machine_empty&&ASSET.gacha_machine_empty.img.naturalWidth?ASSET.gacha_machine_empty.img:null;const im=em||(ASSET.gacha_machine&&ASSET.gacha_machine.img&&ASSET.gacha_machine.img.naturalWidth?ASSET.gacha_machine.img:null);MS.empty=!!em;const h=MH-6,w=im?h*im.naturalWidth/im.naturalHeight:h*.59,x=(MW-w)/2,y=3;if(em)return{im,x,y,w,h,cx:x+w*.473,cy:y+h*.365,R:w*.44,floor:y+h*.545,exitX:x+w*.49,exitY:y+h*.885};return{im,x,y,w,h,cx:x+w*.5,cy:y+h*.278,R:w*.45,exitX:x+w*.5,exitY:y+h*.885}}
+function ballSlots(g,br,n){const out=[],R=g.R-br-3;for(let row=0;out.length<n&&row<20;row++){const y=Math.min(g.cy+R-br,(g.floor||1e9)-br-2)-row*br*1.72;if(y<g.cy-R+br)break;const half=Math.sqrt(Math.max(0,R*R-(y-g.cy)**2))-br,k=Math.max(1,Math.floor(half*2/(br*2.02))+1);for(let i=0;i<k&&out.length<n;i++)out.push({x:k===1?g.cx:g.cx-half+i*(half*2/(k-1)),y})}while(out.length<n)out.push({x:g.cx+rand(-20,20),y:g.cy});return out}
 function machStep(dt){const r=S.run;if(!r||!r.pool)return;const g=machGeom(),br=r.pool.length>30?9:r.pool.length>22?10.5:12,sl=ballSlots(g,br,r.pool.length),R=g.R-br-3;const shaking=MS.shake>0;
   if(shaking&&!MS.kick){MS.kick=1;r.pool.forEach(b=>{const q=MS.b[b.id];if(q){q.vx=rand(-160,160);q.vy=-rand(180,420)}})}
   r.pool.forEach((b,i)=>{let q=MS.b[b.id];if(!q)q=MS.b[b.id]={x:g.cx+rand(-20,20),y:g.cy-R*.6,vx:0,vy:0};
-    if(shaking){q.vy+=700*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;const dx=q.x-g.cx,dy=q.y-g.cy,dd=Math.hypot(dx,dy);if(dd>R){const nx=dx/dd,ny=dy/dd;q.x=g.cx+nx*R;q.y=g.cy+ny*R;const vn=q.vx*nx+q.vy*ny;q.vx-=2*vn*nx;q.vy-=2*vn*ny;if(ny>.3){q.vy-=rand(120,300);q.vx+=rand(-90,90)}}}
+    if(shaking){q.vy+=700*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;if(g.floor&&q.y>g.floor-br){q.y=g.floor-br;q.vy=-Math.abs(q.vy)*.7-rand(80,200)}const dx=q.x-g.cx,dy=q.y-g.cy,dd=Math.hypot(dx,dy);if(dd>R){const nx=dx/dd,ny=dy/dd;q.x=g.cx+nx*R;q.y=g.cy+ny*R;const vn=q.vx*nx+q.vy*ny;q.vx-=2*vn*nx;q.vy-=2*vn*ny;if(ny>.3){q.vy-=rand(120,300);q.vx+=rand(-90,90)}}}
     else{const k=1-Math.exp(-dt*7);q.x+=(sl[i].x-q.x)*k;q.y+=(sl[i].y-q.y)*k}});
   if(shaking){MS.shake-=dt;if(MS.shake<=0){MS.shake=0;MS.kick=0}}
   if(MS.drop){MS.drop.t+=dt;if(MS.drop.t>.45)MS.drop=null}}
@@ -84,10 +84,12 @@ function drawBall(c,x,y,br,b,hi){const bi=ASSET['ball_'+['N','R','SR','SSR'][b.g
 function machDraw(){const c=MC.c;if(!c)return;const r=S.run;c.clearRect(0,0,MW,MH);const g=machGeom();
   const sh=MS.shake>0?Math.sin(performance.now()/30)*2:0;c.save();c.translate(sh,0);
   if(g.im)c.drawImage(g.im,g.x,g.y,g.w,g.h);else{c.fillStyle='#c33';c.fillRect(g.x+g.w*.12,g.cy+g.R*.8,g.w*.76,g.h-(g.cy+g.R*.8)+g.y-4)}
-  const gl=c.createRadialGradient(g.cx-g.R*.3,g.cy-g.R*.4,g.R*.1,g.cx,g.cy,g.R);const ga=MS.empty?.18:.97;gl.addColorStop(0,`rgba(240,250,255,${ga})`);gl.addColorStop(1,`rgba(185,215,240,${ga})`);c.fillStyle=gl;c.beginPath();c.arc(g.cx,g.cy,g.R,0,7);c.fill();
+  const gl=c.createRadialGradient(g.cx-g.R*.3,g.cy-g.R*.4,g.R*.1,g.cx,g.cy,g.R);const ga=MS.empty?.18:.97;gl.addColorStop(0,`rgba(240,250,255,${ga})`);gl.addColorStop(1,`rgba(185,215,240,${ga})`);if(!MS.empty){c.fillStyle=gl;c.beginPath();c.arc(g.cx,g.cy,g.R,0,7);c.fill()}
+  c.save();if(MS.empty){c.beginPath();c.rect(0,0,MW,g.floor);c.clip();c.beginPath();c.arc(g.cx,g.cy,g.R+2,0,7);c.clip()}
   if(r&&r.pool){const br=r.pool.length>30?9:r.pool.length>22?10.5:12;const pk=hasCard('scope')&&r.peek!=null?r.pool[r.peek]:null;r.pool.forEach(b=>{const q=MS.b[b.id];if(q)drawBall(c,q.x,q.y,br,b,pk===b)})}
+  c.restore();if(MS.empty){c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=4;c.beginPath();c.arc(g.cx,g.cy,g.R*.86,Math.PI*1.12,Math.PI*1.4);c.stroke()}else{
   c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=4;c.beginPath();c.arc(g.cx,g.cy,g.R*.82,Math.PI*1.08,Math.PI*1.42);c.stroke();
-  c.strokeStyle='rgba(20,30,60,.9)';c.lineWidth=3;c.beginPath();c.arc(g.cx,g.cy,g.R,0,7);c.stroke();
+  c.strokeStyle='rgba(20,30,60,.9)';c.lineWidth=3;c.beginPath();c.arc(g.cx,g.cy,g.R,0,7);c.stroke()}
   if(MS.drop){const q=Math.min(1,MS.drop.t/.45),x=g.cx+(g.exitX-g.cx)*q,y=g.cy+g.R*.7+(g.exitY-g.cy-g.R*.7)*q;drawBall(c,x,y,11,MS.drop.ball)}
   c.restore()}
 

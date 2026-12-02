@@ -135,7 +135,7 @@ function drawUnit(c,u,t){if(u.dead&&u.dd>.6)return;const k=u.lt>0?Math.sin(Math.
   if(!u.dead){const w=24*(u.boss?1.8:1),by=y+6;c.fillStyle='rgba(0,0,0,.6)';c.fillRect(x-w/2-1,by-1,w+2,6);c.fillStyle=u.side==='a'?'#52e08a':'#ff5a6a';c.fillRect(x-w/2,by,w*clamp(u.hp/u.mhp,0,1),4);if(u.side==='a'){c.fillStyle='#ffd36b';c.font='900 9px sans-serif';c.textAlign='center';c.fillText('★'.repeat(u.star),x,by+15)}}
   c.restore()}
 function bDraw(t){const c=CV.c;c.save();c.clearRect(0,0,BW,BH);if(B.shake>0&&S.set.shake)c.translate(rand(-1,1)*B.shake*5,rand(-1,1)*B.shake*5);
-  drawBgScene(c,B.th,t,BW,BH,ASSET['bg_battle_theme'+(Math.floor((B.stage-1)/3)+1)]?'bg_battle_theme'+(Math.floor((B.stage-1)/3)+1):'bg_battle');
+  {const tn=Math.floor((B.stage-1)/3)+1;drawBgScene(c,B.th,t,BW,BH,ASSET['bg_wide_theme'+tn]?'bg_wide_theme'+tn:ASSET['bg_battle_theme'+tn]?'bg_battle_theme'+tn:'bg_battle')}
   if(window.DGON&&B.state==='ready'){c.save();c.fillStyle='rgba(82,224,138,.10)';c.strokeStyle='rgba(82,224,138,.7)';c.setLineDash([6,5]);c.lineWidth=2;c.fillRect(AX0-14,AY0-30,AX1-AX0+28,AY1-AY0+44);c.strokeRect(AX0-14,AY0-30,AX1-AX0+28,AY1-AY0+44);c.restore()}
   for(const w of B.warn){const q=w.t/w.dur;c.save();c.strokeStyle='rgba(255,70,70,.9)';c.lineWidth=2;c.beginPath();c.ellipse(w.x,w.y,w.r,w.r*.5,0,0,7);c.stroke();c.fillStyle=`rgba(255,60,60,${.12+.25*q})`;c.beginPath();c.ellipse(w.x,w.y,w.r*q,w.r*.5*q,0,0,7);c.fill();c.restore()}
   [...B.units].sort((a,b)=>a.y-b.y).forEach(u=>{if(!u.hide)drawUnit(c,u,t)});for(const e of B.enemies)if(!e.dead&&e.role)drawRoleMark(c,e);

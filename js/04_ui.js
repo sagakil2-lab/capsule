@@ -55,7 +55,7 @@ R.title=()=>{
   V.innerHTML=`<div class="screen title"><div class="bgimg" id="tbg"></div><canvas id="cvt"></canvas><div class="ver">v1.0 · 프로토타입</div>
    <div class="logo"><div class="sub">별빛 원정대 · 자동전투 캡슐 RPG</div><h1>캡슐<br>크로니클</h1></div>
    <div class="tbtns"><button class="btn" data-act="start">${hasSave?'이어하기':'게임 시작'}</button>${hasSave?'<button class="btn ghost" data-act="newgame">새로 시작</button>':''}<button class="btn ghost" data-act="goto" data-to="settings">설정</button></div></div>`;
-  if(ASSET.bg_title)$('#tbg').style.backgroundImage=`url(${ASSET.bg_title.url})`;
+  {const tb=ASSET.bg_title_wide||ASSET.bg_title;if(tb)$('#tbg').style.backgroundImage=`url(${tb.url})`}
   let ctx,W,H;const fit=()=>{const r=cvSetup($('#cvt'),0,0);ctx=r.c;W=r.W;H=r.H};fit();curFit=fit;
   const stars=Array.from({length:70},(_,i)=>({x:Math.random(),y:Math.random(),s:rand(.5,2),p:rand(0,6)}));
   const caps=Array.from({length:7},(_,i)=>({x:Math.random(),y:Math.random(),v:rand(.02,.05),p:rand(0,6),c:['#ff8fb8','#7fb2ff','#ffd36b','#8affc0'][i%4]}));
@@ -101,7 +101,7 @@ R.main=()=>{
   </div>${navBar('main')}</div>`;
   let ctx;const MWm=640,MHm=360;const fit=()=>{ctx=cvSetup($('#cvm'),MWm,MHm).c};fit();curFit=fit;
   const lay=r?squadLayout(r.units.filter(u=>u.pos==='f'),[400,330,260],[[250],[215,285],[195,250,305]]):[];let tt=0;
-  anim=(dt)=>{tt+=dt;ctx.clearRect(0,0,MWm,MHm);drawBgScene(ctx,th,tt,MWm,MHm,'bg_main');
+  anim=(dt)=>{tt+=dt;ctx.clearRect(0,0,MWm,MHm);drawBgScene(ctx,th,tt,MWm,MHm,ASSET.bg_main_wide?'bg_main_wide':'bg_main');
     [...lay].sort((a,b)=>a.y-b.y).forEach((p,i)=>drawHeroAuto(ctx,p.x,p.y,1.05,p.u.job,p.u.tier,p.u.path,tt+i,0,p.u.job2));
     if(!lay.length){['#ff8fb8','#7fb2ff','#ffd36b'].forEach((c,i)=>{const x=230+i*90,y=250+Math.sin(tt*2+i)*8;ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,24,0,7);ctx.fill();ctx.strokeStyle='#141a30';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='rgba(255,255,255,.6)';ctx.fillRect(x-24,y-2,48,4)});
       ctx.fillStyle='#fff';ctx.font='900 16px "Noto Sans KR",sans-serif';ctx.textAlign='center';ctx.fillText('캡슐을 돌려 영웅을 깨우세요',MWm/2,330)}}};
