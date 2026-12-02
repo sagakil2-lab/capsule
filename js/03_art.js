@@ -61,16 +61,17 @@ function loadArt(){const ps=[];for(const k of Object.keys(ARTD))ps.push(new Prom
     let nb=0;for(const k of['gold','blue','gray','red']){const a=ASSET['btn_'+k];if(a){document.documentElement.style.setProperty('--btn-'+k,'url('+a.url+')');nb++}}if(nb===4)document.documentElement.classList.add('skin');
     let nf=0;for(let g=0;g<4;g++){const a=ASSET['frame_hero_'+['N','R','SR','SSR'][g]];if(a){document.documentElement.style.setProperty('--fr'+g,'url('+a.url+')');nf++}}if(nf===4)document.documentElement.classList.add('skinf');
     if(ASSET.bg_run)document.documentElement.style.setProperty('--bg-run','url('+ASSET.bg_run.url+')');
+    for(const k of['slot_empty','slot_locked','slot_bag','stage_current','stage_clear','stage_locked','tooltip_frame'])if(ASSET[k]){document.documentElement.style.setProperty('--'+k.replace('_','-'),'url('+ASSET[k].url+')');document.documentElement.classList.add('has-'+k.replace('_','-'))}
     if(ASSET.ui_panel){document.documentElement.style.setProperty('--panel-img','url('+ASSET.ui_panel.url+')');document.documentElement.classList.add('skinp')}
     if(ASSET.merge_panel)document.documentElement.style.setProperty('--mp-img','url('+ASSET.merge_panel.url+')')})}
 
 /* ---------------- 적 스프라이트 ---------------- */
 
-const EBASE={slime:46,goblin:64,beast:54,skeleton:70,imp:62,orc:78};
+const EBASE={slime:46,goblin:64,beast:54,skeleton:70,imp:62,orc:78,shaman:64,golem:84,sniper:70,bomber:58,summoner:72,stalker:56,berserk:80,frost:48,toxic:48,thief:58,splitter:60};
 function loadEspr(){const ps=[],ld=o=>{const im=new Image();o.im=im;ps.push(new Promise(r=>{im.onload=r;im.onerror=r}));im.src=o.u};
   for(const k of Object.keys(ESPRD.k)){const d=ESPRD.k[k];for(const q of Object.keys(d))d[q].forEach(ld)}return Promise.all(ps)}
 function drawEnemySpr(c,u,x,y,t){
-  const ek=EK[u.kind]||{},bk=ek.base||u.kind,key=u.boss?'b'+(u.bi||1):(bk==='skel'?'skeleton':bk),d=ESPRD.k[key];if(!d)return false;
+  const own=!u.boss&&!!ESPRD.k[u.kind],ek=EK[u.kind]||{},bk=own?u.kind:(ek.base||u.kind),key=u.boss?'b'+(u.bi||1):(bk==='skel'?'skeleton':bk),d=ESPRD.k[key];if(!d)return false;
   let f;const p=u.anim&&u.animT<u.animDur?u.animT/u.animDur:-1;
   if(u.dead)f=(d.dead||d.hit)[0];
   else if(u.stun>0||u.hitT>0)f=d.hit[0];
@@ -79,7 +80,7 @@ function drawEnemySpr(c,u,x,y,t){
   if(!f||!f.im||!f.im.complete||!f.im.naturalWidth)return false;
   const H=(u.boss?88:(EBASE[key]||60)),k=H*u.sc/170,bob=u.moving&&!u.dead?-Math.abs(Math.sin(t*10+u.ph))*2:0;
   c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(x,y,20*u.sc,5*u.sc,0,0,7);c.fill();
-  if(ek.hue&&!u.boss)c.filter='hue-rotate('+ek.hue+'deg) saturate('+(ek.sat||1.3)+')';c.drawImage(f.im,x-ESPRD.cw/2*k+f.x*k,y+bob-ESPRD.base*k+f.y*k,f.im.naturalWidth*k,f.im.naturalHeight*k);c.filter='none';return true}
+  if(ek.hue&&!u.boss&&!own)c.filter='hue-rotate('+ek.hue+'deg) saturate('+(ek.sat||1.3)+')';c.drawImage(f.im,x-ESPRD.cw/2*k+f.x*k,y+bob-ESPRD.base*k+f.y*k,f.im.naturalWidth*k,f.im.naturalHeight*k);c.filter='none';return true}
 
 function loadFx(){for(const n of Object.keys(FXD))FXD[n].im=FXD[n].f.map(u=>{const i=new Image();i.src=u;return i})}
 const fxOk=n=>{const d=FXD[n];return!!(d&&d.im&&d.im[0].complete&&d.im[0].naturalWidth)};

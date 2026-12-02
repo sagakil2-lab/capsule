@@ -75,3 +75,13 @@ python3 tools/build_single.py --audio-dir 가벼운음원폴더
 ## 데스크톱(스팀) 버전 연결 지점
 
 `window.capsuleNative.setResolution(w, h)`가 있으면 설정의 해상도 변경이 호출합니다. Electron/Tauri 래퍼에서 이 함수를 노출하면 됩니다.
+
+## 스팀 상점 이미지 (`steam_store/`)
+
+게임에서 읽지 않는 상점 등록용 이미지입니다. 파일 이름에 Steamworks 규격 크기를 붙였습니다.
+`_임시`가 붙은 메인 캡슐은 헤더 그림을 잘라 만든 대체본이므로 정식 이미지로 교체하세요.
+로고는 엠블럼만 있으니 게임 이름 글자를 얹어 사용하세요.
+
+## 미리보기 단일 파일 용량 옵션
+
+`tools/build_single.py`의 `--sprite-scale`, `--fx-scale`, `--portrait-scale`은 미리보기 파일만 작게 만들기 위한 옵션입니다 (Pillow 필요). 폴더 버전에는 영향이 없습니다.

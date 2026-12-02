@@ -41,13 +41,13 @@ function rollCards(n){const out=[],taken=new Set((S.run.cards||[]).map(c=>c.id))
 function cardDesc(c){return CARDS[c.id].d(c)}
 function cardHtml(c,i){const C=CARDS[c.id];const fr=ASSET[['card_frame_common','card_frame_rare','card_frame_epic'][C.r]];return`<button class="card r${C.r}" data-act="cpick" data-i="${i}" style="${fr?`background:url(${fr.url}) center/100% 100% no-repeat;border-color:transparent;padding-top:16px`:''}"><span class="ci">${IC('card_'+c.id,c.id==='job_fav'?JOBS[c.job].ico:C.ico)}</span><b>${C.n}</b><span class="pill" style="background:${['#9aa6bd','#4aa3ff','#b36bff'][C.r]};color:#111">${CRAR[C.r].n}</span><span class="cd">${cardDesc(c)}</span></button>`}
 function cardPick(){const r=S.run;if(!r)return;if(!r.cardOpts)r.cardOpts=rollCards(3);save();showCards()}
-function showCards(){const r=S.run;sfx('card_flip');openModal(`<h2 class="hd" style="text-align:center;margin:0 0 4px">🃏 카드 선택</h2><p class="dim" style="text-align:center;font-size:12px;margin:0 0 10px">ROUND ${r.round-1} 돌파 보상 · 고른 카드는 이번 원정 동안 유지됩니다</p><div class="cards">${r.cardOpts.map(cardHtml).join('')}</div><button class="btn ghost sm" style="width:100%;margin-top:10px" data-act="creroll" ${r.cubes<1?'disabled':''}>🔄 다시 뽑기 🧊1 (보유 ${r.cubes})</button>`,'mid',true);$('#mroot .mod').dataset.lock=1}
-ACT.cpickOld=0;ACT.cpick=d=>{const r=S.run;if(!r||!r.cardOpts)return;const c=r.cardOpts[+d.i];if(!c)return;r.cards=r.cards||[];r.cards.push(c);if(CARDS[c.id].ap)CARDS[c.id].ap(c);r.cardDone=r.cardDone||{};const sch=[4,7,10].includes(r.round)&&!r.cardDone[r.round];if(sch)r.cardDone[r.round]=1;else if(r.extraCard>0)r.extraCard--;r.cardOpts=null;save();sfx('card_pick');closeModal();toast('카드 획득: '+CARDS[c.id].n);if(cur==='draw')R.draw();setTimeout(nextStep,250)};
+function showCards(){const r=S.run;sfx('card_flip');setTimeout(()=>document.querySelectorAll('#mroot .card').forEach((c,i)=>setTimeout(()=>domFx('card_reveal',c,c.getBoundingClientRect().width*1.3,.5),i*90)),30);openModal(`<h2 class="hd" style="text-align:center;margin:0 0 4px">🃏 카드 선택</h2><p class="dim" style="text-align:center;font-size:12px;margin:0 0 10px">ROUND ${r.round-1} 돌파 보상 · 고른 카드는 이번 원정 동안 유지됩니다</p><div class="cards">${r.cardOpts.map(cardHtml).join('')}</div><button class="btn ghost sm" style="width:100%;margin-top:10px" data-act="creroll" ${r.cubes<1?'disabled':''}>🔄 다시 뽑기 🧊1 (보유 ${r.cubes})</button>`,'mid',true);$('#mroot .mod').dataset.lock=1}
+ACT.cpickOld=0;ACT.cpick=d=>{const r=S.run;if(!r||!r.cardOpts)return;{const el=document.querySelectorAll('#mroot .card')[+d.i];if(el)domFx('card_pick',el,el.getBoundingClientRect().width*1.6,.7)}const c=r.cardOpts[+d.i];if(!c)return;r.cards=r.cards||[];r.cards.push(c);if(CARDS[c.id].ap)CARDS[c.id].ap(c);r.cardDone=r.cardDone||{};const sch=[4,7,10].includes(r.round)&&!r.cardDone[r.round];if(sch)r.cardDone[r.round]=1;else if(r.extraCard>0)r.extraCard--;r.cardOpts=null;save();sfx('card_pick');closeModal();toast('카드 획득: '+CARDS[c.id].n);if(cur==='draw')R.draw();setTimeout(nextStep,250)};
 ACT.creroll=()=>{const r=S.run;if(!r||r.cubes<1){sfx('fail');return}r.cubes--;r.cardOpts=rollCards(3);save();sfx('spin');showCards()};
 const CSHOP=[{k:'bag',ico:'🎒',n:'가방 +2',c:2},{k:'b2',ico:'💜',n:'영웅 공 +1',c:2},{k:'b3',ico:'🌟',n:'전설 공 +1',c:5},{k:'clean',ico:'🧹',n:'일반 공 -3',c:1}];
 ACT.cshop=d=>{const r=S.run;if(!r)return;if(B&&B.state==='fight'){toast('전투 중에는 사용할 수 없어요');return}const it=CSHOP.find(x=>x.k===d.k);if(!it)return;if(r.cubes<it.c){toast('🧊 큐브가 부족합니다');sfx('fail');return}
   if(it.k==='bag'){if(r.bagCap>=BAG_MAX){toast('가방이 최대입니다');return}r.bagCap=Math.min(BAG_MAX,r.bagCap+2)}
-  else if(it.k==='b2'||it.k==='b3'){if(r.pool.length>=POOL_MAX){toast('기계가 가득 찼습니다');return}addBalls(it.k==='b2'?2:3,1);MS.shake=.5}
+  else if(it.k==='b2'||it.k==='b3'){if(r.pool.length>=POOL_MAX){toast('기계가 가득 찼습니다');return}addBalls(it.k==='b2'?2:3,1);MS.shake=.5;FXQ.push(['ball_add','#cvm',140,.7])}
   else if(it.k==='clean'){if(!removeBalls(b=>b.grade===0,3)){toast('일반 공이 없습니다');return}refillPool();MS.shake=.5}
   r.cubes-=it.c;save();sfx('open');R.draw()};
 function openCshop(){const r=S.run;if(!r)return;if(B&&B.state==='fight'){toast('전투 중에는 사용할 수 없어요');return}
@@ -87,7 +87,7 @@ function routeMap(){const r=S.run;if(!r||!needRoute())return;const o=routeOpts(r
    <div class="dim" style="text-align:center;font-size:11px;margin-top:6px"><kbd>A</kbd> / <kbd>B</kbd> 키로도 고를 수 있습니다</div>`,'wide',true);$('#mroot .mod').dataset.lock=1;$('#mroot .mod').classList.add('rmapm')}
 ACT.rpick=d=>{const r=S.run;if(!r||!needRoute())return;r.rsel=r.rsel||{};r.rsel[r.round]=d.s;save();sfx('route_select');
   const m=$('#mroot .rmap');if(m){m.classList.add('pick'+d.s);m.querySelectorAll('button').forEach(b=>b.disabled=true)}
-  setTimeout(()=>{closeModal();if(cur==='draw'){R.draw();if(B){for(const e of B.enemies){e.spawnT=.5;ring(e.x,e.y,d.s==='A'?'#52e08a':'#ff5a6a',34,.5)}B.shake=.3}}else go('draw')},550)};
+  setTimeout(()=>{closeModal();if(cur==='draw'){R.draw();if(B){for(const e of B.enemies){e.spawnT=.5;playFx('route_'+d.s,e.x,e.y-14,76,.8)}B.shake=.3}}else go('draw')},550)};
 ACT.rsel=ACT.rpick;
 function nextStep(){const r=S.run;if(!r||$('#mroot .mod'))return;if(r.merchant){openMerchant();return}if(([4,7,10].includes(r.round)&&!(r.cardDone||{})[r.round])||r.extraCard>0){cardPick();return}if(needRoute())routeMap()}
 ACT.rsel=d=>{const r=S.run;if(!r||(B&&B.state==='fight'))return;r.rsel=r.rsel||{};r.rsel[r.round]=d.s;save();sfx('route_select');R.draw()};
@@ -133,6 +133,7 @@ function rollGrade(){const l=S.up.luck,w=[62-9*l,28+3*l,8.5+4*l,1.5+2*l];let x=M
 const baseTier=st=>1+Math.floor((st-1)/5);
 function newPullUnit(ball){const r=S.run,job=ball?ball.job:pick(JOB_KEYS);let t0=baseTier(r?r.stage:1)+(Math.random()<S.up.tierp*.1?1:0);if(r&&r.awaken>0){t0++;r.awaken--}const c=clampClass(job,t0);return{id:S.uid++,job,job2:'',star:1,tier:c.tier,path:c.path,grade:ball?ball.grade:rollGrade(),eq:{}}}
 const starTxt=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+const starHtml=n=>{const a=ASSET['star_'+Math.max(1,Math.min(3,n||1))];return a?`<img class="sti s${n}" src="${a.url}" alt="${n}성">`:starTxt(n)};
 const cardCv=(u,w)=>hcv(u.job,u.tier,u.path,w,u.job2);
 const unitCard=(u,i)=>`<div class="hc reveal" style="--gc:${GR[u.grade].c};animation-delay:${(i||0)*.08}s"><span class="tr">${GR[u.grade].n}</span><span class="tl">${starTxt(u.star||1)}</span>${cardCv(u,78)}<b>${unitName(u)}</b></div>`;
 let pulling=false,LAST=null,msel=0;
@@ -174,7 +175,7 @@ function synHtml(units,compact){const c=synCount(units),h=JOB_KEYS.every(j=>c[j]
   if(compact)return chips||'<span class="dim" style="font-size:11px">시너지 없음</span>';
   const act=JOB_KEYS.filter(j=>synLv(c[j])).map(j=>`<div>${SYN[j].ico} <b>${SYN[j].n}</b> — ${SYN[j].d[synLv(c[j])-1]}</div>`).join('')+(h?'<div>🌈 <b>조화</b> — 다섯 직업이 모두 편성되어 모든 능력치 +10%</div>':'');
   return`<div class="syn">${chips||'<span class="dim" style="font-size:11px">영웅을 편성하면 직업 시너지가 표시됩니다 (같은 직업 2명·4명)</span>'}</div>${act?`<div style="font-size:11px;line-height:1.6">${act}</div>`:''}`}
-const tile=u=>`<div class="hc du" data-uid="${u.id}" data-tip="${unitTip(u)}" style="--gc:${GR[u.grade].c}"><span class="tl" style="color:#e0a22a">${starTxt(u.star||1)}</span><span class="tr" style="font-size:9px">${['N','R','SR','SSR'][u.grade]}</span>${cardCv(u,56)}<b style="font-size:10px">${unitName(u)}</b></div>`;
+const tile=u=>`<div class="hc du" data-uid="${u.id}" data-tip="${unitTip(u)}" style="--gc:${GR[u.grade].c}"><span class="tl" style="color:#e0a22a">${starHtml(u.star||1)}</span><span class="tr" style="font-size:9px">${['N','R','SR','SSR'][u.grade]}</span>${cardCv(u,56)}<b style="font-size:10px">${unitName(u)}</b></div>`;
 R.draw=()=>{const r=S.run;if(!r){go('main');return}normRun();if(!r.pool){r.pool=[];r.cards=r.cards||[];r.cardDone=r.cardDone||{};refillPool()}
   const fighting=!!(B&&B.state==='fight'&&B.stage===r.stage&&B.round===r.round);
   if(!fighting){B=newBattle(r.stage,r.round);bgm('draw')}
@@ -206,6 +207,7 @@ R.draw=()=>{const r=S.run;if(!r){go('main');return}normRun();if(!r.pool){r.pool=
   if(A)V.querySelectorAll('.du').forEach(t=>{const b=r.units.find(u=>u.id===+t.dataset.uid);if(b===A)t.classList.add('sel');else if(b&&canMerge(A,b).ok)t.classList.add('mok');else t.style.opacity=.4});
   const fit=()=>{const a=$('#cvb'),m=$('#cvm');if(a)CV.c=cvSetup(a,BW,BH).c;if(m)MC.c=cvSetup(m,MW,MH).c};fit();curFit=fit;let tt=0;
   anim=dt=>{tt+=dt;if(B){let rem=dt*(B.state==='fight'?B.speed:1);while(rem>0){const st=Math.min(rem,.033);bUpdate(st);rem-=st}if(CV.c)bDraw(tt);const ec2=$('#ecount');if(ec2)ec2.textContent='적 '+alive('e').length+'/'+B.enemies.length}machStep(dt);machDraw();tutT=(tutT||0)+dt;if(tutT>.35){tutT=0;tutTick()}};
+  if(typeof FXQ!=='undefined'&&FXQ.length){const q=FXQ.splice(0);setTimeout(()=>q.forEach(([n,sel,sz,du])=>{const el=$(sel);if(el)domFx(n,el,sz,du)}),40)}
   if($('#mroot .cshopm'))openCshop();
   if(r.cardOpts&&!$('#mroot .cards'))showCards();else if(!$('#mroot .mod')&&!fighting)setTimeout(nextStep,0)};
 R.battle=()=>go('draw');
@@ -215,12 +217,12 @@ ACT.draw=()=>{const r=S.run,c=pullCost();if(!pullGate())return;if(r.gold<c){toas
 const PULL_P={hero:76,item:10,enemy:7,miss:7};
 function pullOutcome(ball){const r=S.run;if(r.pulls<=3)return'hero';const x=Math.random()*100;let a=0;for(const k of['hero','item','enemy','miss']){a+=PULL_P[k];if(x<a)return k}return'hero'}
 function pullOther(oc,ball){const r=S.run;let tag,ico,name,col='#9aa6bd';
-  if(oc==='item'){const it=genItem(r.stage,Math.min(3,ball.grade));if(addItem(it)){tag='장비가 나왔어요!';name=it.name+' · '+RAR[it.r].n}else{tag='보관함이 가득 차 장비를 팔았어요';name=it.name}ico=it.ico;col=RAR[it.r].c;sfx('coin')}
+  if(oc==='item'){const it=genItem(r.stage,Math.min(3,ball.grade));if(addItem(it)){tag='장비가 나왔어요!';name=it.name+' · '+RAR[it.r].n}else{tag='보관함이 가득 차 장비를 팔았어요';name=it.name}ico=itemIco(it);col=RAR[it.r].c;sfx('coin')}
   else if(oc==='enemy'){const th=themeOf(r.stage),k=pick(th.k);r.foes=r.foes||{};(r.foes[r.round]=r.foes[r.round]||[]).push(k);tag='적이 튀어나왔어요! 이번 라운드 적 +1';ico='👾';name=(EK[k]&&EK[k].n)||ENAME[k]||k;col='#e25a6a';sfx('crit')}
   else{tag='꽝! 빈 캡슐이에요';ico='💨';name='아무것도 들어 있지 않습니다';sfx('fail')}
   LAST={tag,ico,name,col};save();pulling=false;toast(tag);
-  if(cur==='draw'){const cm=$('#cvm');if(cm){const rr=cm.getBoundingClientRect();domFx(oc==='miss'?'enhance_fail':'capsule_open',cm,120,.6,{dy:rr.height*.38})}R.draw();if(oc==='enemy'&&B){const e=B.enemies[B.enemies.length-1];if(e){e.spawnT=.5;ring(e.x,e.y,'#ff5a6a',40,.6);B.shake=.3}}}}
-function doDraw(){const r=S.run;pulling=true;msel=0;sfx('ball_shuffle');MS.shake=.9;MS.kick=0;
+  if(cur==='draw'){const cm=$('#cvm');if(cm){const rr=cm.getBoundingClientRect();domFx(oc==='miss'?'enhance_fail':'capsule_open',cm,120,.6,{dy:rr.height*.38})}R.draw();if(oc==='enemy'&&B){const e=B.enemies[B.enemies.length-1];if(e){e.spawnT=.5;playFx('summon_portal',e.x,e.y-14,80,.8);B.shake=.3}}}}
+function doDraw(){const r=S.run;pulling=true;msel=0;sfx('ball_shuffle');{const cm=$('#cvm');if(cm)domFx('ball_shuffle',cm,180,.9,{dy:-cm.getBoundingClientRect().height*.18})}MS.shake=.9;MS.kick=0;
   const idx=hasCard('scope')&&r.peek!=null&&r.pool[r.peek]?r.peek:Math.floor(Math.random()*r.pool.length),ball=r.pool[idx];
   const ge=$('.runwrap');if(ge)ge.classList.add('busy');
   setTimeout(()=>{r.pool.splice(r.pool.indexOf(ball),1);delete MS.b[ball.id];refillPool();r.peek=null;MS.drop={ball,t:0};sfx('ball_drop');
@@ -229,7 +231,7 @@ function doDraw(){const r=S.run;pulling=true;msel=0;sfx('ball_shuffle');MS.shake
       const tw=relicLv('twin'),tc=hasCard('twin');if(((tw&&Math.random()<.04+.02*tw)||(tc&&Math.random()<.15))&&bUnits().length<r.bagCap){r.units.push(Object.assign({},u,{id:S.uid++,eq:{}}));tag='쌍둥이! 같은 영웅 2명'}
       LAST={u,tag};save();pulling=false;sfx('open');setTimeout(()=>sfx('g'+u.grade),150);
       if(cur==='draw'){const cm=$('#cvm');if(cm){const rr=cm.getBoundingClientRect();domFx('capsule_open',cm,120,.6,{dy:rr.height*.38})}R.draw();if(u.grade>=3)setTimeout(()=>domFx('legend_reveal',$('.lastp')||$('#cvm'),240,1),80)}},450)},900)}
-let DG=null,tutT=0;
+let DG=null,tutT=0;const FXQ=[];
 function ghostEl(u){const g=document.createElement('div');g.className='ghostdrag bare';g.innerHTML=cardCv(u,64);paintAll(g);return g}
 function bindDnD(){V.querySelectorAll('.du').forEach(el=>{
   el.addEventListener('pointerdown',e=>{if(e.button>0||pulling)return;DG={id:+el.dataset.uid,el,x:e.clientX,y:e.clientY,drag:false};try{el.setPointerCapture(e.pointerId)}catch(_){}});
@@ -267,7 +269,7 @@ function moveUnit(u,z){const r=S.run;if(!u||u.pos===z)return;if(z==='f'&&fUnits(
 ACT.upos=d=>{const u=S.run&&S.run.units.find(x=>x.id===+d.id);closeModal();moveUnit(u,d.z)};
 ACT.slotup=()=>{const r=S.run;if(!r)return;if(r.slots>=SLOT_MAX){toast('편성 칸이 최대입니다');return}if(B&&B.state==='fight'){toast('전투 중에는 해금할 수 없어요');return}
   const c=SLOT_COST[r.slots-4];if(r.cubes<c){toast('🧊 큐브가 부족합니다 (필요 '+c+'). 라운드 승리와 적 처치로 얻습니다');sfx('fail');return}
-  r.cubes-=c;r.slots++;sfx('slot_unlock');toast('편성 칸 '+r.slots+'칸 해금!');
+  r.cubes-=c;r.slots++;sfx('slot_unlock');FXQ.push(['slot_unlock','#cvb',260,.8]);toast('편성 칸 '+r.slots+'칸 해금!');
   if(cur==='battle'){const best=bUnits().sort((a,b)=>stats(b).pw-stats(a).pw)[0];if(best){best.pos='f';toast(unitName(best)+' 자동 배치')}save();R.battle();return}save();R.draw()};
 ACT.bagup=()=>{const r=S.run;if(!r||r.bagCap>=BAG_MAX)return;if(r.cubes<2){toast('🧊 큐브가 부족합니다');sfx('fail');return}r.cubes-=2;r.bagCap=Math.min(BAG_MAX,r.bagCap+2);save();sfx('open');R.draw()};
 ACT.mcancel=()=>{sfx('back');msel=0;R.draw()};
@@ -286,11 +288,11 @@ function pathModal(a,b){const T=TREE[a.job];sfx('evolve');
    <div class="grid2">${['A','B'].map(p=>{const own=true;return`<div class="hc ${own?'':'lock'}" style="--gc:${p==='A'?'#ffd36b':'#6fe0ff'};padding:8px 4px">${hcv(a.job,2,p,84)}<b>${own?T[p].st[0]:'???'} <span class="dim" style="font-size:10px">${T[p].n}계</span></b><span class="dim" style="font-size:11px;line-height:1.4">${T[p].st.join(' → ')}</span><div style="font-size:11px;margin:4px 0">${p==='A'?'체력 +15% · 방어 +20%':'공격 +15% · 공속 +6%'}</div>${own?`<button class="btn sm" style="width:100%" data-act="mpath" data-a="${a.id}" data-b="${b.id}" data-p="${p}">선택</button>`:'<div class="dim" style="font-size:11px">🔒 미보유 캐릭터</div>'}</div>`}).join('')}</div><button class="btn ghost" style="width:100%;margin-top:10px" data-act="close">취소</button>`)}
 ACT.mpath=d=>{const r=S.run,a=r.units.find(u=>u.id===+d.a),b=r.units.find(u=>u.id===+d.b);if(a&&b)doMerge(a,b,'rank',d.p)};
 function doMerge(a,b,type,path){const r=S.run,nu=previewMerge(a,b,type,path);nu.id=S.uid++;nu.pos=b.pos||'b';nu.fx=b.fx;nu.fy=b.fy;markOwned(nu);const det=inheritEq(a,b,nu);r.units=r.units.filter(u=>u!==a&&u!==b);r.units.push(nu);msel=0;
-  LAST={u:nu,tag:MTAG[type]+'!'+(det?' (장비 '+det+'개 탈착)':'')};save();sfx(type==='star'?'merge':'evolve');closeModal();if(cur==='draw'){R.draw();setTimeout(()=>{const el=V.querySelector('.du[data-uid="'+nu.id+'"]');if(el){domFx('merge',el,120,.55);domFx(type==='star'?'star_up':type==='rank'?'promote':'hybrid',el,type==='star'?100:140,.8)}},30)}}
+  LAST={u:nu,tag:MTAG[type]+'!'+(det?' (장비 '+det+'개 탈착)':'')};save();sfx(type==='star'?'star_up':type==='hybrid'?'merge':'evolve');closeModal();if(cur==='draw'){R.draw();setTimeout(()=>{const el=V.querySelector('.du[data-uid="'+nu.id+'"]');if(el){domFx('merge',el,120,.55);domFx(type==='star'?'star_up':type==='rank'?'promote':'hybrid',el,type==='star'?100:140,.8)}},30)}}
 ACT.unit=d=>{sfx('click');unitModal(+d.id)};
 function unitModal(id){const r=S.run,u=r&&r.units.find(x=>x.id===id);if(!u){closeModal();return}const s=stats(u),jb=[u.job].concat(u.job2?[u.job2]:[]);
   const partners=r.units.filter(x=>x!==u&&canMerge(u,x).ok).length;
-  const slots=['weapon','armor','acc'].map(k=>{const it=itemById((u.eq||{})[k]);return`<button class="slot" style="${it?`border:2px solid ${RAR[it.r].c}`:''}" data-act="ueq" data-id="${u.id}" data-s="${k}"><span>${it?it.ico:SLOT[k].ico}</span><b>${it?it.name+' +'+it.lv:SLOT[k].n+' 비어있음'}</b></button>`}).join('');
+  const slots=['weapon','armor','acc'].map(k=>{const it=itemById((u.eq||{})[k]);return`<button class="slot" style="${it?`border:2px solid ${RAR[it.r].c}`:''}" data-act="ueq" data-id="${u.id}" data-s="${k}"><span>${it?itemIco(it):SLOT[k].ico}</span><b>${it?it.name+' +'+it.lv:SLOT[k].n+' 비어있음'}</b></button>`}).join('');
   const evo=evoInfo(u).map(e=>`<div style="font-size:12px;line-height:1.7">${e.own?'✅':'🔒'} <span class="dim">${e.t}</span> → <b>${e.n}</b></div>`).join('')||'<div class="dim" style="font-size:12px">최종 단계입니다</div>';
   openModal(`<div class="row" style="align-items:flex-start"><div class="hc" style="--gc:${GR[u.grade].c};width:104px;flex:none"><span class="tr">${GR[u.grade].n}</span>${cardCv(u,92)}</div>
    <div style="flex:1;min-width:0"><div class="hd" style="font-size:21px">${unitName(u)}</div><div class="dim" style="font-size:12px">${jb.map(k=>JOBS[k].ico+' '+JOBS[k].name).join(' + ')}${u.path?' · '+TREE[u.job][u.path].n+'계':''}</div><div style="margin:4px 0;font-size:13px"><b>단계 ${u.tier}/10</b> · <span style="color:#e0a22a">${starTxt(u.star||1)}</span></div><div class="dim" style="font-size:12px">⚡ 전투력 ${fmt(s.pw)}<br>합성 가능한 영웅 ${partners}명</div></div></div>
@@ -302,7 +304,7 @@ function unitModal(id){const r=S.run,u=r&&r.units.find(x=>x.id===id);if(!u){clos
    <button class="btn ghost" style="width:100%;margin-top:8px" data-act="close">닫기</button>`)}
 ACT.ueq=d=>{const u=S.run.units.find(x=>x.id===+d.id),sl=d.s;if(!u)return;sfx('click');
   const list=S.items.filter(i=>i.slot===sl&&weaponOk(u,i)).sort(rarBetter);
-  openModal(`<h2 class="hd">${unitName(u)} · ${SLOT[sl].n}</h2><div class="col">${(u.eq||{})[sl]?`<button class="btn ghost sm" data-act="uunq" data-u="${u.id}" data-s="${sl}">현재 장비 해제</button>`:''}${list.map(it=>`<button class="item" style="--gc:${RAR[it.r].c}" data-act="udoeq" data-u="${u.id}" data-i="${it.id}"><span class="ic">${it.ico}</span><span class="tx"><b style="color:${RAR[it.r].c}">${it.name} +${it.lv}</b><br>${itemTxt(it)}${it.on?`<br><span class="dim">${it.on===u.id?'장착 중':ownerName(it.on)+' 장착 중 (이동)'}</span>`:''}</span></button>`).join('')||'<div class="dim">장착할 수 있는 장비가 없습니다. 적이 떨어뜨립니다.</div>'}</div><button class="btn ghost" style="width:100%;margin-top:10px" data-act="unit" data-id="${u.id}">돌아가기</button>`)};
+  openModal(`<h2 class="hd">${unitName(u)} · ${SLOT[sl].n}</h2><div class="col">${(u.eq||{})[sl]?`<button class="btn ghost sm" data-act="uunq" data-u="${u.id}" data-s="${sl}">현재 장비 해제</button>`:''}${list.map(it=>`<button class="item" style="--gc:${RAR[it.r].c}" data-act="udoeq" data-u="${u.id}" data-i="${it.id}"><span class="ic">${itemIco(it)}</span><span class="tx"><b style="color:${RAR[it.r].c}">${it.name} +${it.lv}</b><br>${itemTxt(it)}${it.on?`<br><span class="dim">${it.on===u.id?'장착 중':ownerName(it.on)+' 장착 중 (이동)'}</span>`:''}</span></button>`).join('')||'<div class="dim">장착할 수 있는 장비가 없습니다. 적이 떨어뜨립니다.</div>'}</div><button class="btn ghost" style="width:100%;margin-top:10px" data-act="unit" data-id="${u.id}">돌아가기</button>`)};
 ACT.udoeq=d=>{const u=S.run.units.find(x=>x.id===+d.u),it=itemById(+d.i);if(!u||!it)return;if(!equipUnit(u,it)){toast('이 영웅은 사용할 수 없는 장비입니다');return}save();sfx('ok');unitModal(u.id);if(cur==='draw')R.draw()};
 ACT.uunq=d=>{const u=S.run.units.find(x=>x.id===+d.u);if(!u)return;unequipUnit(u,d.s);save();sfx('click');unitModal(u.id);if(cur==='draw')R.draw()};
 ACT.autoeq=()=>{autoEquipAll();save();sfx('ok');toast('장비를 자동으로 장착했습니다');R.draw()};

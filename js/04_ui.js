@@ -53,7 +53,7 @@ R.title=()=>{
   bgm('title');
   const hasSave=S.started;
   V.innerHTML=`<div class="screen title"><div class="bgimg" id="tbg"></div><canvas id="cvt"></canvas><div class="ver">v1.0 · 프로토타입</div>
-   <div class="logo"><div class="sub">별빛 원정대 · 자동전투 캡슐 RPG</div><h1>캡슐<br>크로니클</h1></div>
+   <div class="logo">${ASSET.logo_emblem?`<img class="emb" src="${ASSET.logo_emblem.url}" alt="">`:''}<div class="sub">별빛 원정대 · 자동전투 캡슐 RPG</div><h1>캡슐<br>크로니클</h1></div>
    <div class="tbtns"><button class="btn" data-act="start">${hasSave?'이어하기':'게임 시작'}</button>${hasSave?'<button class="btn ghost" data-act="newgame">새로 시작</button>':''}<button class="btn ghost" data-act="goto" data-to="settings">설정</button></div></div>`;
   {const tb=ASSET.bg_title_wide||ASSET.bg_title;if(tb)$('#tbg').style.backgroundImage=`url(${tb.url})`}
   let ctx,W,H;const fit=()=>{const r=cvSetup($('#cvt'),0,0);ctx=r.c;W=r.W;H=r.H};fit();curFit=fit;

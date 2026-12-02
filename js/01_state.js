@@ -19,6 +19,9 @@ const isOwned=id=>!!S.owned[id];
 const nameOfClass=id=>CLS[id]?CLS[id].name:id;
 const rarBetter=(a,b)=>b.r-a.r||b.lv-a.lv||b.st-a.st;
 const WNAME={soldier:['장검','롱소드'],archer:['단궁','장궁'],mage:['마법봉','수정 지팡이'],priest:['성구','메이스'],rogue:['단검','쌍단검']};
+const EQK={weapon:{soldier:'sword',archer:'bow',mage:'staff',priest:'mace',rogue:'dagger'},armor:{'판금갑옷':'plate','로브':'robe','가죽옷':'leather','사슬갑옷':'helmet'},acc:{'반지':'ring','목걸이':'necklace','부적':'amulet','귀걸이':'earring'}};
+function itemKey(it){if(!it)return'';if(it.slot==='weapon')return'equip_'+(EQK.weapon[it.cls]||'sword');const m=EQK[it.slot]||{};for(const b in m)if(it.name&&it.name.endsWith(b))return'equip_'+m[b];return''}
+function itemIco(it){const k=itemKey(it);return k&&ASSET[k]?`<img class="ici" src="${ASSET[k].url}" alt="">`:it.ico}
 const WICO={soldier:'🗡️',archer:'🏹',mage:'🪄',priest:'🔨',rogue:'🔪'};
 function clampClass(job,t){const sg=stageOfTier(t);return sg<2?{tier:1,path:''}:{tier:Math.min(t,STAGE_MAX[sg]),path:pick(['A','B'])}}
 function clampClassOld(job,t){let stg=stageOfTier(t);while(stg>=2){const ps=['A','B'].filter(p=>S.owned[job+'_'+stg+p]);if(ps.length)return{tier:Math.min(t,STAGE_MAX[stg]),path:pick(ps)};stg=stg===10?7:stg===7?4:stg===4?2:1}return{tier:1,path:''}}

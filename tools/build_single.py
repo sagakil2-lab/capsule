@@ -18,12 +18,15 @@ def data_uri(path):
     return 'data:%s;base64,%s' % (mime, base64.b64encode(open(path, 'rb').read()).decode())
 
 SPRITE_SCALE = 1.0
+FX_SCALE = 1.0
+PORTRAIT_SCALE = 1.0
 
-def shrunk_uri(path):
+def shrunk_uri(path, scale=None):
+    scale = scale or SPRITE_SCALE
     from PIL import Image  # 선택 기능: --sprite-scale 사용 시에만 필요
     import io
     im = Image.open(path)
-    im = im.resize((max(1, round(im.width * SPRITE_SCALE)), max(1, round(im.height * SPRITE_SCALE))), Image.LANCZOS)
+    im = im.resize((max(1, round(im.width * scale)), max(1, round(im.height * scale))), Image.LANCZOS)
     b = io.BytesIO(); im.save(b, 'WEBP', quality=72, alpha_quality=80, method=6)
     return 'data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode()
 
@@ -35,6 +38,10 @@ def inline_assets(obj, audio_dir, key=None):
         return out
     if isinstance(obj, list):
         return [inline_assets(v, audio_dir) for v in obj]
+    if isinstance(obj, str) and PORTRAIT_SCALE < 1 and re.match(r'assets/img/(soldier|archer|mage|priest|rogue)_', obj):
+        return shrunk_uri(os.path.join(ROOT, obj), PORTRAIT_SCALE)
+    if isinstance(obj, str) and FX_SCALE < 1 and obj.startswith('assets/fx/'):
+        return shrunk_uri(os.path.join(ROOT, obj), FX_SCALE)
     if isinstance(obj, str) and obj.startswith('assets/'):
         if audio_dir and key and obj.startswith('assets/sound/'):
             for f in os.listdir(audio_dir):
@@ -47,10 +54,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--audio-dir', help='같은 이름(키)의 가벼운 음원 폴더')
     ap.add_argument('--sprite-scale', type=float, default=1.0, help='전직 캐릭터 프레임 축소 비율 (미리보기 용량 줄이기, Pillow 필요)')
+    ap.add_argument('--fx-scale', type=float, default=1.0, help='이펙트 프레임 축소 비율 (미리보기 용량 줄이기, Pillow 필요)')
+    ap.add_argument('--portrait-scale', type=float, default=1.0, help='전직 초상화 축소 비율 (미리보기 용량 줄이기, Pillow 필요)')
     ap.add_argument('--out', default=os.path.join(ROOT, 'dist', 'capsule_chronicle.html'))
     a = ap.parse_args()
     global SPRITE_SCALE
     SPRITE_SCALE = a.sprite_scale
+    global FX_SCALE
+    FX_SCALE = a.fx_scale
+    global PORTRAIT_SCALE
+    PORTRAIT_SCALE = a.portrait_scale
     html = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
     css = open(os.path.join(ROOT, 'css', 'style.css'), encoding='utf-8').read()
     html = html.replace('<link rel="stylesheet" href="css/style.css">', '<style>\n' + css + '</style>')
