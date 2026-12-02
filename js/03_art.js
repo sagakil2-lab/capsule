@@ -91,7 +91,7 @@ function loadSpr(){const pend=[],ld=o=>{const im=new Image();o.im=im;pend.push(n
   for(const j of Object.keys(SPRD.spr)){const d=SPRD.spr[j];for(const k of Object.keys(d)){if(k==='atk')d.atk.forEach(q=>q.forEach(ld));else d[k].forEach(ld)}}
   for(const j of Object.keys(SPRD.por)){const im=new Image();PORT[j]=im;pend.push(new Promise(r=>{im.onload=r;im.onerror=r}));im.src=SPRD.por[j]}
   return Promise.all(pend)}
-function pickFrame(job,an,t){const d=SPRD.spr[job];if(!d)return null;an=an||{st:'idle'};let f=null;
+function pickFrame(job,an,t,dd){const d=dd||SPRD.spr[job];if(!d)return null;an=an||{st:'idle'};let f=null;
   const pi=a=>a[Math.min(a.length-1,Math.max(0,Math.floor((an.p||0)*a.length)))];
   if(an.st==='atk'&&d.atk)f=pi(d.atk[(an.v||0)%d.atk.length]);
   else if(an.st==='skl'&&d.skill)f=pi(d.skill);
@@ -111,15 +111,22 @@ function sprFx(c,x,y,s,tier,path,t,job,job2,back){
     if(tier>=7){c.fillStyle=acc;for(let i=0;i<4;i++){const a=t*1.6+i*1.57,px=x+Math.cos(a)*26*s,py=y-40*s+Math.sin(a*1.3)*28*s;c.globalAlpha=.5+.5*Math.sin(t*5+i);c.beginPath();c.arc(px,py,1.8*s,0,7);c.fill()}c.globalAlpha=1}
     if(tier>=10){c.strokeStyle='#ffe27a';c.lineWidth=2.6*s;c.beginPath();c.ellipse(x,y-84*s,12*s,3.6*s,0,0,7);c.stroke()}
   }}
-function drawSprHero(c,x,y,s,job,tier,path,t,job2,an){
-  const f=pickFrame(job,an,t);if(!f||!f.im||!f.im.complete||!f.im.naturalWidth)return false;
+function sprCls(job,tier,path,job2){if(typeof SPRC==='undefined'||(tier===1&&!job2))return null;const key=artKey(job,tier,path,job2),d=SPRC[key];if(!d)return null;
+  if(!d._ld){d._ld=1;d.fl=(typeof SPRC_FLIP!=='undefined'&&SPRC_FLIP[key])||{};for(const a of[d.idle,d.walk,d.skill,d.react,...d.atk])for(const f of a)if(!f.im){f.im=new Image();f.im.src=f.u}}
+  return d}
+function drawSprHero(c,x,y,s,job,tier,path,t,job2,an,dd){
+  const f=pickFrame(job,an,t,dd);if(!f||!f.im||!f.im.complete||!f.im.naturalWidth)return false;
   const k=s*0.42;
-  sprFx(c,x,y,s,tier,path,t,job,job2,true);
+  if(!dd)sprFx(c,x,y,s,tier,path,t,job,job2,true);else if(job2){c.strokeStyle=JCOL[job2].t;c.lineWidth=2.5*s;c.beginPath();c.ellipse(x,y,21*s,7*s,0,0,7);c.stroke()}
   c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(x,y,17*s,5*s,0,0,7);c.fill();
-  c.drawImage(f.im,x-SPRD.cw/2*k+f.x*k,y-SPRD.base*k+f.y*k,f.im.naturalWidth*k,f.im.naturalHeight*k);
-  sprFx(c,x,y,s,tier,path,t,job,job2,false);
+  const flip=dd&&dd.fl&&(f.s==='1'?dd.fl.m:f.s==='2'?dd.fl.a:dd.fl.r);
+  const iw=f.im.naturalWidth/(f.r||1)*k,ih=f.im.naturalHeight/(f.r||1)*k;
+  if(flip){c.save();c.translate(x,0);c.scale(-1,1);c.drawImage(f.im,-SPRD.cw/2*k+f.x*k,y-SPRD.base*k+f.y*k,iw,ih);c.restore()}
+  else c.drawImage(f.im,x-SPRD.cw/2*k+f.x*k,y-SPRD.base*k+f.y*k,iw,ih);
+  if(!dd)sprFx(c,x,y,s,tier,path,t,job,job2,false);
   return true}
 function drawHeroAuto(c,x,y,s,job,tier,path,t,sw,job2,an){
+  const dd=an&&an.card?null:sprCls(job,tier,path,job2);if(dd&&drawSprHero(c,x,y,s,job,tier,path,t,job2,an,dd))return;
   const animated=tier===1&&!job2&&SPRD.spr[job],im0=animated?null:heroImg(job,tier,job2,path);
   if(!im0&&drawSprHero(c,x,y,s,job,tier,path,t,job2,an))return;
   c.save();c.translate(x,y);c.scale(s,s);const im=im0;

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>전직 캐릭터 미리보기</title>
+<style>
+:root{--bg:#f4f5f8;--card:#fff;--ink:#1b2033;--dim:#6b7186;--line:#d9dce5}
+@media (prefers-color-scheme:dark){:root{--bg:#121522;--card:#1c2133;--ink:#eef1fa;--dim:#9aa1b8;--line:#2c3350}}
+body{margin:0;font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;background:var(--bg);color:var(--ink)}
+header{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+h1{font-size:16px;margin:0 8px 0 0}
+.note{font-size:12px;color:var(--dim)}
+select,button{font:inherit;font-size:13px;padding:5px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;padding:14px 16px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:4px}
+.c b{font-size:12px}
+.c canvas{width:100%;height:auto;border-radius:8px;background:rgba(120,140,200,.07)}
+.c label{font-size:12px;display:flex;gap:4px;align-items:center;color:var(--dim)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.st{font-size:11px;color:var(--dim)}
+.out{padding:0 16px 20px}
+textarea{width:100%;height:120px;font-family:ui-monospace,monospace;font-size:12px;box-sizing:border-box;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>전직 캐릭터 미리보기</h1>
+  <span class="note">아군은 오른쪽(적 방향)을 봐야 합니다. 왼쪽을 보는 동작이 있으면 그 시트의 반전을 켜세요.</span>
+  <select id="mode">
+    <option value="cycle">전체 순환</option><option value="idle">대기</option><option value="walk">걷기</option>
+    <option value="skill">공격·스킬</option><option value="react">피격·승리·무릎·쓰러짐</option>
+  </select>
+  <button id="copy">class_flip.js 내용 만들기</button>
+</header>
+<div class="grid" id="grid"></div>
+<div class="out"><textarea id="txt" readonly placeholder="버튼을 누르면 js/data/class_flip.js에 그대로 덮어쓸 내용이 여기에 나옵니다."></textarea></div>
+<script src="../js/data/classes.js"></script>
+<script src="../js/data/class_flip.js"></script>
+<script>
+const CW=300,BASE=270,FLIP=JSON.parse(JSON.stringify(SPRC_FLIP||{}));
+const CYC=[['idle',1.2],['walk',1.2],['skill',1],['react',3]];
+const cards=[];
+for(const [key,d] of Object.entries(SPRC)){
+  for(const a of [d.idle,d.walk,d.skill,d.react])for(const f of a){f.im=new Image();f.im.src='../'+f.u}
+  const fl=FLIP[key]||(FLIP[key]={m:0,a:0,r:0});
+  const el=document.createElement('div');el.className='c';
+  el.innerHTML=`<b>${key}</b><canvas width="300" height="240"></canvas><div class="st"></div><div class="row">${[['m','대기·걷기'],['a','공격'],['r','피격·쓰러짐']].map(([k,n])=>`<label><input type="checkbox" data-k="${k}" ${fl[k]?'checked':''}>${n} 반전</label>`).join('')}</div>`;
+  el.querySelectorAll('input').forEach(i=>i.onchange=()=>{FLIP[key][i.dataset.k]=i.checked?1:0});
+  document.getElementById('grid').appendChild(el);cards.push({key,d,cv:el.querySelector('canvas'),st:el.querySelector('.st')});
+}
+const NAME={idle:'대기',walk:'걷기',skill:'공격·스킬'},RN=['피격','승리','무릎','쓰러짐'];
+function frameAt(d,mode,t){
+  if(mode==='cycle'){const tot=CYC.reduce((s,c)=>s+c[1],0);let x=t%tot;for(const [m,dur] of CYC){if(x<dur)return frameAt(d,m,x);x-=dur}}
+  if(mode==='react'){const i=Math.floor(t*1.33)%d.react.length;return [d.react[i],RN[i]||'']}
+  const a=d[mode],fps=mode==='skill'?7:mode==='walk'?7:3;return [a[Math.floor(t*fps)%a.length],NAME[mode]]}
+const t0=performance.now();
+function loop(now){const t=(now-t0)/1000,mode=document.getElementById('mode').value;
+  for(const c of cards){const g=c.cv.getContext('2d');g.clearRect(0,0,300,240);
+    g.strokeStyle='rgba(120,140,200,.4)';g.beginPath();g.moveTo(0,215);g.lineTo(300,215);g.stroke();
+    g.fillStyle='rgba(220,70,70,.8)';g.font='bold 13px sans-serif';g.fillText('적 →',252,22);
+    const [f,label]=frameAt(c.d,mode,t);c.st.textContent=label;
+    if(!f||!f.im.complete||!f.im.naturalWidth)continue;
+    const k=.82,x=150,y=215,fl=FLIP[c.key],flip=f.s==='1'?fl.m:f.s==='2'?fl.a:fl.r;
+    g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.ellipse(x,y,40,10,0,0,7);g.fill();
+    if(flip){g.save();g.translate(x,0);g.scale(-1,1);g.drawImage(f.im,-CW/2*k+f.x*k,y-BASE*k+f.y*k,f.im.naturalWidth*k,f.im.naturalHeight*k);g.restore()}
+    else g.drawImage(f.im,x-CW/2*k+f.x*k,y-BASE*k+f.y*k,f.im.naturalWidth*k,f.im.naturalHeight*k)}
+  requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+document.getElementById('copy').onclick=()=>{
+  const body=Object.keys(FLIP).sort().map(k=>`  "${k}":{"m":${FLIP[k].m?1:0},"a":${FLIP[k].a?1:0},"r":${FLIP[k].r?1:0}}`).join(',\n');
+  const txt=`/* 클래스별 좌우 반전 (1이면 반전): m = 대기·걷기, a = 공격·스킬, r = 피격·승리·쓰러짐. tools/sprite_preview.html에서 확인 후 수정하세요. */\nconst SPRC_FLIP={\n${body}\n};\n`;
+  const ta=document.getElementById('txt');ta.value=txt;ta.select();try{navigator.clipboard.writeText(txt)}catch(e){}};
+</script>
+</body>
+</html>

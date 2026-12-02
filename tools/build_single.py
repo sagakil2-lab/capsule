@@ -17,9 +17,22 @@ def data_uri(path):
     mime = MIME.get(ext) or mimetypes.guess_type(path)[0] or 'application/octet-stream'
     return 'data:%s;base64,%s' % (mime, base64.b64encode(open(path, 'rb').read()).decode())
 
+SPRITE_SCALE = 1.0
+
+def shrunk_uri(path):
+    from PIL import Image  # 선택 기능: --sprite-scale 사용 시에만 필요
+    import io
+    im = Image.open(path)
+    im = im.resize((max(1, round(im.width * SPRITE_SCALE)), max(1, round(im.height * SPRITE_SCALE))), Image.LANCZOS)
+    b = io.BytesIO(); im.save(b, 'WEBP', quality=72, alpha_quality=80, method=6)
+    return 'data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode()
+
 def inline_assets(obj, audio_dir, key=None):
     if isinstance(obj, dict):
-        return {k: inline_assets(v, audio_dir, k) for k, v in obj.items()}
+        out = {k: inline_assets(v, audio_dir, k) for k, v in obj.items()}
+        if SPRITE_SCALE < 1 and isinstance(obj.get('u'), str) and obj['u'].startswith('assets/sprites/classes/'):
+            out['u'] = shrunk_uri(os.path.join(ROOT, obj['u'])); out['r'] = SPRITE_SCALE
+        return out
     if isinstance(obj, list):
         return [inline_assets(v, audio_dir) for v in obj]
     if isinstance(obj, str) and obj.startswith('assets/'):
@@ -33,8 +46,11 @@ def inline_assets(obj, audio_dir, key=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--audio-dir', help='같은 이름(키)의 가벼운 음원 폴더')
+    ap.add_argument('--sprite-scale', type=float, default=1.0, help='전직 캐릭터 프레임 축소 비율 (미리보기 용량 줄이기, Pillow 필요)')
     ap.add_argument('--out', default=os.path.join(ROOT, 'dist', 'capsule_chronicle.html'))
     a = ap.parse_args()
+    global SPRITE_SCALE
+    SPRITE_SCALE = a.sprite_scale
     html = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
     css = open(os.path.join(ROOT, 'css', 'style.css'), encoding='utf-8').read()
     html = html.replace('<link rel="stylesheet" href="css/style.css">', '<style>\n' + css + '</style>')

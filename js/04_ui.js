@@ -12,7 +12,7 @@ function goldIcons(root){emoIcons(root);const a=ASSET.icon_gold;if(!a||!root)ret
   for(const n of ns){const f=document.createDocumentFragment();n.nodeValue.split('🏅').forEach((p,i)=>{if(i){const im=document.createElement('img');im.className='gi';im.src=a.url;im.alt='금화';f.appendChild(im)}f.appendChild(document.createTextNode(p))});n.parentNode.replaceChild(f,n)}}
 function paintAll(root){goldIcons(root);
   root.querySelectorAll('.hc').forEach(el=>{const g=el.style.getPropertyValue('--gc').trim().toLowerCase();const m={'#9aa6bd':0,'#4aa3ff':1,'#b36bff':2,'#ffb02e':3}[g];if(m!==undefined)el.classList.add('fr'+m)});
-  root.querySelectorAll('canvas[data-h]').forEach(cv=>{const[j,t,p,j2]=cv.dataset.h.split(',');const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);const s=cv.width/105;drawHeroAuto(c,cv.width/2,cv.height-8,s,j,+t,p,0,0,j2||'')});
+  root.querySelectorAll('canvas[data-h]').forEach(cv=>{const[j,t,p,j2]=cv.dataset.h.split(',');const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);const s=cv.width/105;drawHeroAuto(c,cv.width/2,cv.height-8,s,j,+t,p,0,0,j2||'',{card:1})});
   root.querySelectorAll('canvas[data-sp]').forEach(cv=>drawSpeaker(cv,cv.dataset.sp))}
 function drawSpeaker(cv,who){const c=cv.getContext('2d'),W=cv.width,H=cv.height;c.clearRect(0,0,W,H);
   if(who==='akira'&&PORT.soldier&&PORT.soldier.complete&&PORT.soldier.naturalWidth){const im=PORT.soldier,r=Math.min(W*.92/im.naturalWidth,H*.86/im.naturalHeight);c.drawImage(im,(W-im.naturalWidth*r)/2,H-im.naturalHeight*r-8,im.naturalWidth*r,im.naturalHeight*r);return}
