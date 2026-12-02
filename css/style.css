@@ -255,3 +255,34 @@ textarea{width:100%;height:120px;background:var(--panel2);color:var(--ink);borde
 @media (prefers-reduced-motion:reduce){.sheet,.hc.reveal{animation:none}.mach.spin .caps{animation:none}}
 
 .runwrap{background:var(--bg-run,none) center/cover no-repeat}
+/* v27: 지도식 길 선택, 큐브 상점 창, 드래그 고스트 */
+.sheet.wide{border-radius:20px;margin:auto 14px;width:min(720px,calc(100% - 28px));border:3px solid var(--gold2)}
+.sheet.mid{max-width:560px}
+.rmap{position:relative;aspect-ratio:2/1;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 30% 40%,#3c4a2c 0%,#24301e 55%,#161d14 100%);border:2px solid #6b5a33;box-shadow:inset 0 0 40px rgba(0,0,0,.55)}
+.rmap svg{position:absolute;inset:0;width:100%;height:100%}
+.rmap .road{fill:none;stroke-width:9;stroke-linecap:round;stroke-dasharray:2 14}
+.rmap .road.A{stroke:#7fe0a0}.rmap .road.B{stroke:#ff8a8a}
+.rmap .road.far{stroke:rgba(230,220,190,.35);stroke-width:6;stroke-dasharray:2 12}
+.rmap .camp{fill:#f6c850;stroke:#3a2a10;stroke-width:3}
+.rmap .fnode{fill:rgba(230,220,190,.35);stroke:rgba(0,0,0,.4);stroke-width:2}.rmap .fnode.boss{fill:#7a2030;stroke:#ffb0b0}
+.rmap .lbl{fill:#f3ead0;font-size:13px;font-weight:800;paint-order:stroke;stroke:#141a10;stroke-width:3}
+.rnode{position:absolute;left:31%;width:46%;height:36%;display:flex;gap:10px;align-items:center;text-align:left;padding:6px 10px;border-radius:14px;border:3px solid;cursor:pointer;color:#fff;transition:transform .15s,opacity .3s,filter .3s;font:inherit}
+.rnode.A{background:linear-gradient(135deg,rgba(30,90,55,.94),rgba(20,60,40,.94));border-color:#5fd08a}
+.rnode.B{background:linear-gradient(135deg,rgba(110,30,40,.94),rgba(70,20,28,.94));border-color:#ff6a7a}
+.rnode:hover:not(:disabled){transform:scale(1.03);filter:brightness(1.12)}
+.rnode .ri{font-size:30px;flex:none;width:44px;text-align:center}.rnode .ri .ici{width:42px;height:42px}
+.rnode .rtx{display:flex;flex-direction:column;gap:1px;min-width:0;font-size:12px;line-height:1.35}
+.rnode .rt{font-size:10px;font-weight:900;opacity:.85}.rnode b{font-size:15px}.rnode .rd{opacity:.85;font-size:11px}
+.rmap.pickA .rnode.B,.rmap.pickB .rnode.A{opacity:.15}.rmap.pickA .road.B,.rmap.pickB .road.A{opacity:.15}
+.rmap.pickA .rnode.A,.rmap.pickB .rnode.B{transform:scale(1.06);box-shadow:0 0 0 4px rgba(255,230,140,.6)}
+.rnode:disabled{cursor:default}
+.cso{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px}
+.cso .csi{font-size:24px;width:36px;flex:none;text-align:center}.cso .csi .ici{width:34px;height:34px}
+.cso .tx{flex:1;display:flex;flex-direction:column;font-size:12px;line-height:1.4}.cso .tx b{font-size:14px}
+.cso .cc{font-weight:900;white-space:nowrap}
+.cshopbtn{padding:4px 10px}
+.ghostdrag.bare{background:none;border:none;box-shadow:none;padding:0;width:80px;filter:drop-shadow(0 8px 10px rgba(0,0,0,.45))}
+.ghostdrag.bare canvas{width:100%;height:auto;display:block}
+.rnow{font-size:12px}
+@media(max-width:600px){.rnode{left:30%;width:68%}.rnode .rd{display:none}}
+.cso .tx .dim{color:#f1f4ff;opacity:.92;text-shadow:0 1px 2px rgba(0,0,0,.85);font-size:11.5px}.cso .tx b{text-shadow:0 1px 2px rgba(0,0,0,.8)}

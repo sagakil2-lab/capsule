@@ -42,7 +42,7 @@ function cardDesc(c){return CARDS[c.id].d(c)}
 function cardHtml(c,i){const C=CARDS[c.id];const fr=ASSET[['card_frame_common','card_frame_rare','card_frame_epic'][C.r]];return`<button class="card r${C.r}" data-act="cpick" data-i="${i}" style="${fr?`background:url(${fr.url}) center/100% 100% no-repeat;border-color:transparent;padding-top:16px`:''}"><span class="ci">${IC('card_'+c.id,c.id==='job_fav'?JOBS[c.job].ico:C.ico)}</span><b>${C.n}</b><span class="pill" style="background:${['#9aa6bd','#4aa3ff','#b36bff'][C.r]};color:#111">${CRAR[C.r].n}</span><span class="cd">${cardDesc(c)}</span></button>`}
 function cardPick(){const r=S.run;if(!r)return;if(!r.cardOpts)r.cardOpts=rollCards(3);save();showCards()}
 function showCards(){const r=S.run;sfx('card_flip');openModal(`<h2 class="hd" style="text-align:center;margin:0 0 4px">🃏 카드 선택</h2><p class="dim" style="text-align:center;font-size:12px;margin:0 0 10px">ROUND ${r.round-1} 돌파 보상 · 고른 카드는 이번 원정 동안 유지됩니다</p><div class="cards">${r.cardOpts.map(cardHtml).join('')}</div><button class="btn ghost sm" style="width:100%;margin-top:10px" data-act="creroll" ${r.cubes<1?'disabled':''}>🔄 다시 뽑기 🧊1 (보유 ${r.cubes})</button>`,'mid',true);$('#mroot .mod').dataset.lock=1}
-ACT.cpickOld=0;ACT.cpick=d=>{const r=S.run;if(!r||!r.cardOpts)return;const c=r.cardOpts[+d.i];if(!c)return;r.cards=r.cards||[];r.cards.push(c);if(CARDS[c.id].ap)CARDS[c.id].ap(c);r.cardDone=r.cardDone||{};const sch=[4,7,10].includes(r.round)&&!r.cardDone[r.round];if(sch)r.cardDone[r.round]=1;else if(r.extraCard>0)r.extraCard--;r.cardOpts=null;save();sfx('card_pick');closeModal();toast('카드 획득: '+CARDS[c.id].n);if(cur==='draw')R.draw();if(r.extraCard>0)setTimeout(cardPick,250)};
+ACT.cpickOld=0;ACT.cpick=d=>{const r=S.run;if(!r||!r.cardOpts)return;const c=r.cardOpts[+d.i];if(!c)return;r.cards=r.cards||[];r.cards.push(c);if(CARDS[c.id].ap)CARDS[c.id].ap(c);r.cardDone=r.cardDone||{};const sch=[4,7,10].includes(r.round)&&!r.cardDone[r.round];if(sch)r.cardDone[r.round]=1;else if(r.extraCard>0)r.extraCard--;r.cardOpts=null;save();sfx('card_pick');closeModal();toast('카드 획득: '+CARDS[c.id].n);if(cur==='draw')R.draw();setTimeout(nextStep,250)};
 ACT.creroll=()=>{const r=S.run;if(!r||r.cubes<1){sfx('fail');return}r.cubes--;r.cardOpts=rollCards(3);save();sfx('spin');showCards()};
 const CSHOP=[{k:'bag',ico:'🎒',n:'가방 +2',c:2},{k:'b2',ico:'💜',n:'영웅 공 +1',c:2},{k:'b3',ico:'🌟',n:'전설 공 +1',c:5},{k:'clean',ico:'🧹',n:'일반 공 -3',c:1}];
 ACT.cshop=d=>{const r=S.run;if(!r)return;if(B&&B.state==='fight'){toast('전투 중에는 사용할 수 없어요');return}const it=CSHOP.find(x=>x.k===d.k);if(!it)return;if(r.cubes<it.c){toast('🧊 큐브가 부족합니다');sfx('fail');return}
@@ -50,6 +50,13 @@ ACT.cshop=d=>{const r=S.run;if(!r)return;if(B&&B.state==='fight'){toast('전투 
   else if(it.k==='b2'||it.k==='b3'){if(r.pool.length>=POOL_MAX){toast('기계가 가득 찼습니다');return}addBalls(it.k==='b2'?2:3,1);MS.shake=.5}
   else if(it.k==='clean'){if(!removeBalls(b=>b.grade===0,3)){toast('일반 공이 없습니다');return}refillPool();MS.shake=.5}
   r.cubes-=it.c;save();sfx('open');R.draw()};
+function openCshop(){const r=S.run;if(!r)return;if(B&&B.state==='fight'){toast('전투 중에는 사용할 수 없어요');return}
+  const row=(act,k,ico,n,c,dis,tip)=>`<button class="btn ghost cso" data-act="${act}" ${k?`data-k="${k}"`:''} ${dis?'disabled':''}><span class="csi">${ico}</span><span class="tx"><b>${n}</b><span class="dim">${tip}</span></span><span class="cc">🧊${c}</span></button>`;
+  openModal(`<h2 class="hd" style="text-align:center;margin:0">🧊 큐브 상점</h2><p class="dim" style="text-align:center;font-size:12px;margin:2px 0 10px">보유 큐브 <b style="color:var(--ink)">${r.cubes}</b>개 · 이번 원정에서만 쓰입니다</p><div class="col">
+   ${r.slots<SLOT_MAX?row('slotup','',IC('shop_slot','🔓'),'편성 칸 +1 ('+r.slots+' → '+(r.slots+1)+')',SLOT_COST[r.slots-4],r.cubes<SLOT_COST[r.slots-4],'전장에 세울 수 있는 영웅 수가 늘어납니다'):''}
+   ${CSHOP.map(it=>row('cshop',it.k,IC({bag:'shop_bag',b2:'shop_ball_epic',b3:'shop_ball_legend',clean:'shop_clean'}[it.k],it.ico),it.n,it.c,r.cubes<it.c,{bag:'가방 칸이 2개 늘어납니다 (최대 '+BAG_MAX+')',b2:'뽑기 기계에 영웅 등급 공을 넣습니다',b3:'뽑기 기계에 전설 등급 공을 넣습니다',clean:'기계 속 일반 공을 3개 빼냅니다'}[it.k])).join('')}
+  </div><button class="btn ghost" style="width:100%;margin-top:10px" data-act="close">닫기</button>`,'mid');$('#mroot .mod').classList.add('cshopm')}
+ACT.cshopo=()=>{sfx('click');openCshop()};
 const ROUTES={
  flat:{n:'평탄한 길',ico:'🌿',em:1,n2:0,gm:1,im:1,d:'기본 난이도 · 기본 보상'},
  short:{n:'지름길',ico:'🏃',em:.8,n2:-1,gm:.6,im:0,d:'적 1명 감소·능력치 -20% · 처치 금화 -40% · 장비 드랍 없음'},
@@ -63,8 +70,26 @@ const ROUTES={
  bossB:{n:'분노한 보스',ico:'🔥',em:1.35,n2:0,gm:1.3,im:1,boss:1.6,d:'보스 능력치 +35% · 클리어 골드 ×1.6'},
  merchant:{n:'상인의 길',ico:'🧳',em:1,n2:0,gm:.8,im:1,merchant:1,d:'처치 금화 -20% · 승리 후 떠돌이 상인 방문'}};
 function routeOpts(rd){const r=S.run;r.routes=r.routes||{};if(!r.routes[rd])r.routes[rd]=rd===CFG.rounds?['bossA','bossB']:[pick(['flat','short','supply','lucky','merchant']),pick(['elite','horde','canyon','curse'])];return r.routes[rd]}
-function curRoute(){const r=S.run;if(!r||!r.rsel||!r.rsel[r.round])return null;const o=routeOpts(r.round);return ROUTES[o[r.rsel[r.round]==='A'?0:1]]}
-function routeHtml(r){const o=routeOpts(r.round),sel=(r.rsel||{})[r.round];return`<div class="routes lockable">${['A','B'].map((k,i)=>{const R=ROUTES[o[i]];return`<button class="route ${k}${sel===k?' on':''}" data-act="rsel" data-s="${k}"><span class="ri">${IC('route_'+o[i],R.ico)}</span><span><span class="rt">${k} · ${k==='A'?'안전':'도전'}</span><b>${R.n}</b><br><span class="dim">${R.d}</span></span></button>`}).join('')}</div>`}
+function needRoute(){const r=S.run;return !!(r&&r.round>1&&!(r.rsel||{})[r.round])}
+function curRoute(){const r=S.run;if(r&&r.round===1)return ROUTES.flat;if(!r||!r.rsel||!r.rsel[r.round])return null;const o=routeOpts(r.round);return ROUTES[o[r.rsel[r.round]==='A'?0:1]]}
+function routeHtml(r){const R=curRoute();return R&&r.round>1?`<span class="chip rnow" data-tip="${qa('<b>'+R.n+'</b><br>'+R.d)}">${IC('route_'+routeOpts(r.round)[(r.rsel||{})[r.round]==='B'?1:0],R.ico)} ${R.n}</span>`:''}
+function routeMap(){const r=S.run;if(!r||!needRoute())return;const o=routeOpts(r.round),rd=r.round,boss=rd===CFG.rounds;
+  const far=Array.from({length:CFG.rounds-rd},(_,i)=>rd+1+i);
+  const node=(k,i)=>{const RT=ROUTES[o[i]];return`<button class="rnode ${k}" data-act="rpick" data-s="${k}" style="top:${i?'60%':'4%'}"><span class="ri">${IC('route_'+o[i],RT.ico)}</span><span class="rtx"><span class="rt">${k} · ${k==='A'?'안전':'도전'}</span><b>${RT.n}</b><span class="rd">${RT.d}</span></span></button>`};
+  openModal(`<h2 class="hd" style="text-align:center;margin:0">🗺️ ${boss?'보스로 가는 길':'ROUND '+rd+' · 갈림길'}</h2><p class="dim" style="text-align:center;font-size:12px;margin:2px 0 8px">한 번 고른 길은 되돌릴 수 없습니다. 고르면 바로 적이 나타납니다.</p>
+   <div class="rmap"><svg viewBox="0 0 600 300" preserveAspectRatio="none" aria-hidden="true">
+    <path class="road A" d="M70 150 C120 150,130 62,186 62"/><path class="road B" d="M70 150 C120 150,130 238,186 238"/>
+    ${far.length?`<path class="road far" d="M462 62 C500 62,500 150,522 150 M462 238 C500 238,500 150,522 150 M522 150 L560 150"/>`:''}
+    <circle class="camp" cx="70" cy="150" r="20"/><text x="70" y="157" text-anchor="middle" font-size="20">⛺</text>
+    ${far.length?`<circle class="fnode" cx="522" cy="150" r="9"/><circle class="fnode boss" cx="565" cy="150" r="17"/><text x="565" y="157" text-anchor="middle" font-size="18">💀</text>`:''}
+    <text x="70" y="190" text-anchor="middle" class="lbl">ROUND ${rd-1} 클리어</text>${far.length?`<text x="560" y="190" text-anchor="middle" class="lbl">보스</text>`:''}
+   </svg>${node('A',0)}${node('B',1)}</div>
+   <div class="dim" style="text-align:center;font-size:11px;margin-top:6px"><kbd>A</kbd> / <kbd>B</kbd> 키로도 고를 수 있습니다</div>`,'wide',true);$('#mroot .mod').dataset.lock=1;$('#mroot .mod').classList.add('rmapm')}
+ACT.rpick=d=>{const r=S.run;if(!r||!needRoute())return;r.rsel=r.rsel||{};r.rsel[r.round]=d.s;save();sfx('route_select');
+  const m=$('#mroot .rmap');if(m){m.classList.add('pick'+d.s);m.querySelectorAll('button').forEach(b=>b.disabled=true)}
+  setTimeout(()=>{closeModal();if(cur==='draw'){R.draw();if(B){for(const e of B.enemies){e.spawnT=.5;ring(e.x,e.y,d.s==='A'?'#52e08a':'#ff5a6a',34,.5)}B.shake=.3}}else go('draw')},550)};
+ACT.rsel=ACT.rpick;
+function nextStep(){const r=S.run;if(!r||$('#mroot .mod'))return;if(r.merchant){openMerchant();return}if(([4,7,10].includes(r.round)&&!(r.cardDone||{})[r.round])||r.extraCard>0){cardPick();return}if(needRoute())routeMap()}
 ACT.rsel=d=>{const r=S.run;if(!r||(B&&B.state==='fight'))return;r.rsel=r.rsel||{};r.rsel[r.round]=d.s;save();sfx('route_select');R.draw()};
 /* ---------------- 뽑기 기계 (캔버스) ---------------- */
 const MW=260,MH=300,MC={c:null},MS={b:{},shake:0,drop:null};
@@ -165,44 +190,54 @@ R.draw=()=>{const r=S.run;if(!r){go('main');return}normRun();if(!r.pool){r.pool=
     <div class="mcwrap lockable" data-act="draw" title="눌러서 뽑기"><canvas id="cvm"></canvas></div>
     <button class="btn lockable" data-act="draw" style="width:100%">🎰 뽑기 🏅${fmt(ec)}</button>
     <div class="dim" style="font-size:10px;text-align:center;margin-top:-3px">${r.pulls+1}번째 뽑기 · 기본가 +${Math.round(PULL_INC*(r.freeze!=null?Math.min(r.pulls,r.freeze):r.pulls)*100)}%${hasCard('discount')?' · 할인 -20%':''}${r.freeze!=null?' · 가격 동결':''}${r.awaken?' · 각성 '+r.awaken+'회':''}</div>
-    <div class="panel" style="padding:6px 8px"><div style="font-size:12px;font-weight:900;margin-bottom:3px">기계 속 공 ${r.pool.length}개</div><div class="poolg">${gc.map((n,g)=>`<span data-tip="${qa('<b>'+GR[g].n+' 공 '+n+'개</b><br>다음 뽑기에서 나올 확률 '+Math.round(n/Math.max(1,r.pool.length)*100)+'%')}"><i style="background:${BALLC[g]}"></i>${['','●','◆','★'][g]}${GR[g].n} ${n}</span>`).join('')}</div><div class="poolg" style="margin-top:3px">${JOB_KEYS.map(j=>`<span>${JOBS[j].ico}${jc[j]}</span>`).join('')}</div></div>
-    ${LAST?`<div class="panel lastp" style="padding:5px 8px"><div class="row"><div style="width:48px;flex:none">${cardCv(LAST.u,46)}</div><div style="font-size:11px;line-height:1.4"><b>${LAST.tag}</b><br>${unitName(LAST.u)} · ${GR[LAST.u.grade].n}</div></div></div>`:''}
+    <div class="panel" style="padding:6px 8px"><div style="font-size:12px;font-weight:900;margin-bottom:3px">기계 속 공 ${r.pool.length}개</div><div class="poolg">${gc.map((n,g)=>`<span data-tip="${qa('<b>'+GR[g].n+' 공 '+n+'개</b><br>다음 뽑기에서 나올 확률 '+Math.round(n/Math.max(1,r.pool.length)*100)+'%')}"><i style="background:${BALLC[g]}"></i>${['','●','◆','★'][g]}${GR[g].n} ${n}</span>`).join('')}</div><div class="poolg" style="margin-top:3px">${JOB_KEYS.map(j=>`<span>${JOBS[j].ico}${jc[j]}</span>`).join('')}</div><div class="dim" style="font-size:10px;margin-top:3px">캡슐 내용 확률 · 캐릭터 ${PULL_P.hero}% · 장비 ${PULL_P.item}% · 적 ${PULL_P.enemy}% · 꽝 ${PULL_P.miss}%${r.pulls<3?' (첫 3회는 캐릭터 보장)':''}</div></div>
+    ${LAST?`<div class="panel lastp" style="padding:5px 8px"><div class="row"><div style="width:48px;flex:none;text-align:center">${LAST.u?cardCv(LAST.u,46):`<span style="font-size:32px;line-height:48px;filter:drop-shadow(0 0 6px ${LAST.col})">${LAST.ico}</span>`}</div><div style="font-size:11px;line-height:1.4"><b>${LAST.tag}</b><br>${LAST.u?unitName(LAST.u)+' · '+GR[LAST.u.grade].n:LAST.name}</div></div></div>`:''}
     <div class="panel" style="padding:6px 8px"><div style="font-size:12px;font-weight:900;margin-bottom:4px">🃏 원정 카드 ${r.cards.length}장 <span class="dim" style="font-weight:400;font-size:10px">3·6·9라운드 승리 후 선택</span></div><div class="cardlist">${r.cards.map(c=>`<span class="chip" data-tip="${qa('<b>'+CARDS[c.id].n+'</b><br>'+cardDesc(c))}">${IC('card_'+c.id,c.id==='job_fav'?JOBS[c.job].ico:CARDS[c.id].ico)} ${CARDS[c.id].n}</span>`).join('')||'<span class="dim" style="font-size:11px">아직 없음</span>'}</div></div>
     ${A?`<div class="panel" style="padding:6px 8px;font-size:12px"><b>${unitName(A)}</b> 와(과) 합성할 영웅을 누르세요 <button class="btn ghost sm" data-act="mcancel">취소</button></div>`:''}
     <div class="grid2"><button class="btn ghost sm lockable" data-act="autoeq">🎒 장비 자동</button><button class="btn ghost sm lockable" data-act="giveup">원정 포기</button></div>
    </div>
    <div class="rcol">
-    <div class="rtool"><button class="btn big${fighting?' off':''}" id="bstart" data-act="bstart">${fighting?'전투 중…':'⚔️ 전투 시작'}</button><button class="btn ghost sm" data-act="bspd" id="bspd">x${S.set.speed}</button><span class="chip" id="ecount"></span><button class="btn ghost sm" data-act="lstat" data-tip="지난 전투 통계 (S)">📊</button><div class="syn">${synHtml(F,true)}</div><span class="keys"><kbd>Space</kbd>전투 <kbd>R</kbd>뽑기 <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd>속도 <kbd>A</kbd><kbd>B</kbd>길</span></div>
-    ${routeHtml(r)}<div class="cvwrap"><canvas id="cvb"></canvas></div>
+    <div class="rtool"><button class="btn big${fighting?' off':''}" id="bstart" data-act="bstart">${fighting?'전투 중…':'⚔️ 전투 시작'}</button><button class="btn ghost sm" data-act="bspd" id="bspd">x${S.set.speed}</button><span class="chip" id="ecount"></span>${routeHtml(r)}<button class="btn ghost sm" data-act="lstat" data-tip="지난 전투 통계 (S)">📊</button><div class="syn">${synHtml(F,true)}</div><span class="keys"><kbd>Space</kbd>전투 <kbd>R</kbd>뽑기 <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd>속도</span></div>
+    <div class="cvwrap"><canvas id="cvb"></canvas></div>
     <div class="zhead">⚔️ 편성 ${F.length}/${r.slots} · 전투력 ${fmt(runPower())} <span class="dim" style="font-weight:400">· 가방의 영웅을 전장 왼쪽에 끌어다 놓아 배치 · 영웅끼리 겹치면 합성 · 전장의 영웅을 가방으로 끌면 해제</span></div>
-    <div class="row" style="align-items:stretch;gap:8px"><div style="flex:1;min-width:0"><div class="zhead">🎒 가방 ${BG.length}/${r.bagCap}</div><div class="zone b lockable" data-zone="b">${bz}</div></div>
-     <div class="cshop lockable"><div class="zhead">🧊 큐브 상점 (${r.cubes})</div>${r.slots<SLOT_MAX?`<button class="btn ghost sm" data-act="slotup"><span>${IC('shop_slot','🔓')} 편성 칸 +1</span><span>🧊${SLOT_COST[r.slots-4]}</span></button>`:''}${CSHOP.map(it=>`<button class="btn ghost sm" data-act="cshop" data-k="${it.k}" data-tip="${qa('<b>'+it.n+'</b><br>큐브 '+it.c+'개 · 이번 원정에서만 유효')}" ${r.cubes<it.c?'disabled':''}><span>${IC({bag:'shop_bag',b2:'shop_ball_epic',b3:'shop_ball_legend',clean:'shop_clean'}[it.k],it.ico)} ${it.n}</span><span>🧊${it.c}</span></button>`).join('')}</div></div>
+    <div class="row" style="align-items:stretch;gap:8px"><div style="flex:1;min-width:0"><div class="zhead" style="display:flex;align-items:center;gap:8px">🎒 가방 ${BG.length}/${r.bagCap}<button class="btn sm cshopbtn lockable" data-act="cshopo" style="margin-left:auto">🧊 큐브 상점 <b>${r.cubes}</b></button></div><div class="zone b lockable" data-zone="b">${bz}</div></div></div>
    </div></div></div>`;
   paintAll(V);bindDnD();bindCanvasDnD();{const cvb=$('#cvb');if(cvb){cvb.addEventListener('mousemove',canvasTip);cvb.addEventListener('mouseleave',()=>{TIP.dataset.cv='';TIPH()})}}
   if(A)V.querySelectorAll('.du').forEach(t=>{const b=r.units.find(u=>u.id===+t.dataset.uid);if(b===A)t.classList.add('sel');else if(b&&canMerge(A,b).ok)t.classList.add('mok');else t.style.opacity=.4});
   const fit=()=>{const a=$('#cvb'),m=$('#cvm');if(a)CV.c=cvSetup(a,BW,BH).c;if(m)MC.c=cvSetup(m,MW,MH).c};fit();curFit=fit;let tt=0;
   anim=dt=>{tt+=dt;if(B){let rem=dt*(B.state==='fight'?B.speed:1);while(rem>0){const st=Math.min(rem,.033);bUpdate(st);rem-=st}if(CV.c)bDraw(tt);const ec2=$('#ecount');if(ec2)ec2.textContent='적 '+alive('e').length+'/'+B.enemies.length}machStep(dt);machDraw();tutT=(tutT||0)+dt;if(tutT>.35){tutT=0;tutTick()}};
-  if(r.cardOpts&&!$('#mroot .cards'))showCards()};
+  if($('#mroot .cshopm'))openCshop();
+  if(r.cardOpts&&!$('#mroot .cards'))showCards();else if(!$('#mroot .mod')&&!fighting)setTimeout(nextStep,0)};
 R.battle=()=>go('draw');
 function pullGate(){const r=S.run;if(pulling)return false;if(B&&B.state==='fight'){toast('전투 중에는 뽑을 수 없어요');return false}if(bUnits().length>=r.bagCap){toast('가방이 가득 찼습니다. 합성·배치·판매로 자리를 만드세요');sfx('fail');return false}return true}
 ACT.draw=()=>{const r=S.run,c=pullCost();if(!pullGate())return;if(r.gold<c){toast('금화가 부족합니다. 전투로 금화를 모으세요');sfx('fail');return}r.gold-=c;r.pulls++;
   if(hasCard('gamble')){const x=Math.random();if(x<.3){r.gold+=c;toast('🪙 동전 앞면! 비용 반환')}else if(x<.45){r.gold=Math.max(0,r.gold-c);toast('💀 동전 뒷면! 비용 한 번 더')}}doDraw()};
+const PULL_P={hero:76,item:10,enemy:7,miss:7};
+function pullOutcome(ball){const r=S.run;if(r.pulls<=3)return'hero';const x=Math.random()*100;let a=0;for(const k of['hero','item','enemy','miss']){a+=PULL_P[k];if(x<a)return k}return'hero'}
+function pullOther(oc,ball){const r=S.run;let tag,ico,name,col='#9aa6bd';
+  if(oc==='item'){const it=genItem(r.stage,Math.min(3,ball.grade));if(addItem(it)){tag='장비가 나왔어요!';name=it.name+' · '+RAR[it.r].n}else{tag='보관함이 가득 차 장비를 팔았어요';name=it.name}ico=it.ico;col=RAR[it.r].c;sfx('coin')}
+  else if(oc==='enemy'){const th=themeOf(r.stage),k=pick(th.k);r.foes=r.foes||{};(r.foes[r.round]=r.foes[r.round]||[]).push(k);tag='적이 튀어나왔어요! 이번 라운드 적 +1';ico='👾';name=(EK[k]&&EK[k].n)||ENAME[k]||k;col='#e25a6a';sfx('crit')}
+  else{tag='꽝! 빈 캡슐이에요';ico='💨';name='아무것도 들어 있지 않습니다';sfx('fail')}
+  LAST={tag,ico,name,col};save();pulling=false;toast(tag);
+  if(cur==='draw'){const cm=$('#cvm');if(cm){const rr=cm.getBoundingClientRect();domFx(oc==='miss'?'enhance_fail':'capsule_open',cm,120,.6,{dy:rr.height*.38})}R.draw();if(oc==='enemy'&&B){const e=B.enemies[B.enemies.length-1];if(e){e.spawnT=.5;ring(e.x,e.y,'#ff5a6a',40,.6);B.shake=.3}}}}
 function doDraw(){const r=S.run;pulling=true;msel=0;sfx('ball_shuffle');MS.shake=.9;MS.kick=0;
   const idx=hasCard('scope')&&r.peek!=null&&r.pool[r.peek]?r.peek:Math.floor(Math.random()*r.pool.length),ball=r.pool[idx];
   const ge=$('.runwrap');if(ge)ge.classList.add('busy');
   setTimeout(()=>{r.pool.splice(r.pool.indexOf(ball),1);delete MS.b[ball.id];refillPool();r.peek=null;MS.drop={ball,t:0};sfx('ball_drop');
+    const oc=pullOutcome(ball);if(oc!=='hero'){setTimeout(()=>{pullOther(oc,ball)},450);return}
     setTimeout(()=>{const u=newPullUnit(ball);u.pos='b';r.units.push(u);markOwned(u);let tag='새 영웅이 가방에 들어왔어요!';
       const tw=relicLv('twin'),tc=hasCard('twin');if(((tw&&Math.random()<.04+.02*tw)||(tc&&Math.random()<.15))&&bUnits().length<r.bagCap){r.units.push(Object.assign({},u,{id:S.uid++,eq:{}}));tag='쌍둥이! 같은 영웅 2명'}
       LAST={u,tag};save();pulling=false;sfx('open');setTimeout(()=>sfx('g'+u.grade),150);
       if(cur==='draw'){const cm=$('#cvm');if(cm){const rr=cm.getBoundingClientRect();domFx('capsule_open',cm,120,.6,{dy:rr.height*.38})}R.draw();if(u.grade>=3)setTimeout(()=>domFx('legend_reveal',$('.lastp')||$('#cvm'),240,1),80)}},450)},900)}
 let DG=null,tutT=0;
+function ghostEl(u){const g=document.createElement('div');g.className='ghostdrag bare';g.innerHTML=cardCv(u,64);paintAll(g);return g}
 function bindDnD(){V.querySelectorAll('.du').forEach(el=>{
   el.addEventListener('pointerdown',e=>{if(e.button>0||pulling)return;DG={id:+el.dataset.uid,el,x:e.clientX,y:e.clientY,drag:false};try{el.setPointerCapture(e.pointerId)}catch(_){}});
   el.addEventListener('pointermove',e=>{if(!DG||DG.el!==el)return;if(!DG.drag&&Math.hypot(e.clientX-DG.x,e.clientY-DG.y)>8)dgStart();if(DG&&DG.drag){DG.gh.style.left=e.clientX+'px';DG.gh.style.top=e.clientY+'px';dgHover(e.clientX,e.clientY)}});
   el.addEventListener('pointerup',e=>{if(!DG||DG.el!==el)return;const st=DG;DG=null;if(!st.drag){if(msel){ACT.mpick({id:st.id});return}sfx('click');unitModal(st.id);return}dgEnd(st,e.clientX,e.clientY)});
   el.addEventListener('pointercancel',()=>{dgClear();DG=null})})}
 function dgStart(){const r=S.run,a=r.units.find(u=>u.id===DG.id);if(!a){DG=null;return}if(B&&B.state==='fight'&&cur==='draw'){toast('전투 중에는 편성을 바꿀 수 없어요');DG=null;return}DG.drag=true;DG.a=a;sfx('click');
-  const g=DG.el.cloneNode(true);g.classList.add('ghostdrag');g.classList.remove('du');const oc=DG.el.querySelectorAll('canvas'),nc=g.querySelectorAll('canvas');nc.forEach((c,i)=>{try{c.getContext('2d').drawImage(oc[i],0,0)}catch(_){}});g.style.width=DG.el.offsetWidth+'px';g.style.left=DG.x+'px';g.style.top=DG.y+'px';document.body.appendChild(g);DG.gh=g;DG.el.classList.add('dragging');
+  const g=ghostEl(a);g.style.left=DG.x+'px';g.style.top=DG.y+'px';document.body.appendChild(g);DG.gh=g;DG.el.classList.add('dragging');
   V.querySelectorAll('.du').forEach(t=>{const b=r.units.find(u=>u.id===+t.dataset.uid);if(b&&b!==a&&canMerge(a,b).ok)t.classList.add('mok')});
   window.DGON=true;const fFree=fUnits().length<r.slots,bFree=bUnits().length<r.bagCap;V.querySelectorAll('.dz[data-zone]').forEach(z=>{const zz=z.dataset.zone;if(zz!==a.pos&&(zz==='f'?fFree:bFree))z.classList.add('on')})}
 function dgHover(x,y){V.querySelectorAll('.hov').forEach(e=>e.classList.remove('hov'));const el=document.elementFromPoint(x,y),t=el&&(el.closest('.du')||el.closest('.dz'));if(t&&DG&&t!==DG.el)t.classList.add('hov')}
@@ -213,7 +248,7 @@ function allyAt(px,py,ex){if(!B||!B.allies)return null;let best=null,bd=26;for(c
 function freeSpot(){const F=fUnits();for(const y of[200,140,260,170,230])for(const x of[250,200,150,100,60]){if(!F.some(u=>u.fx!=null&&Math.hypot(u.fx-x,u.fy-y)<38))return{x,y}}return{x:rand(AX0,AX1),y:rand(AY0,AY1)}}
 function bindCanvasDnD(){const cv=$('#cvb');if(!cv)return;let st=null;
   cv.addEventListener('pointerdown',e=>{if(!B||B.state!=='ready'||pulling)return;const p=cvPos(e.clientX,e.clientY),al=allyAt(p.x,p.y);if(!al)return;st={id:al.id,x:e.clientX,y:e.clientY,drag:false,al};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
-  cv.addEventListener('pointermove',e=>{if(!st)return;if(!st.drag&&Math.hypot(e.clientX-st.x,e.clientY-st.y)>6){const u=S.run.units.find(v=>v.id===st.id);if(!u){st=null;return}st.drag=true;st.al.hide=true;window.DGON=true;const g=document.createElement('div');g.className='hc ghostdrag';g.style.cssText=`--gc:${GR[u.grade].c};width:64px;left:${e.clientX}px;top:${e.clientY}px`;g.innerHTML=cardCv(u,54);document.body.appendChild(g);paintAll(g);st.gh=g;sfx('click');
+  cv.addEventListener('pointermove',e=>{if(!st)return;if(!st.drag&&Math.hypot(e.clientX-st.x,e.clientY-st.y)>6){const u=S.run.units.find(v=>v.id===st.id);if(!u){st=null;return}st.drag=true;st.al.hide=true;window.DGON=true;const g=ghostEl(u);g.style.left=e.clientX+'px';g.style.top=e.clientY+'px';document.body.appendChild(g);st.gh=g;sfx('click');
       V.querySelectorAll('.du').forEach(t=>{const b=S.run.units.find(v=>v.id===+t.dataset.uid);if(b&&canMerge(u,b).ok)t.classList.add('mok')});V.querySelectorAll('.dz[data-zone=b]').forEach(z=>{if(bUnits().length<S.run.bagCap)z.classList.add('on')})}
     if(st&&st.drag&&st.gh){st.gh.style.left=e.clientX+'px';st.gh.style.top=e.clientY+'px'}});
   cv.addEventListener('pointerup',e=>{if(!st)return;const s=st;st=null;if(!s.drag){sfx('click');unitModal(s.id);return}const u=S.run.units.find(v=>v.id===s.id),el=document.elementFromPoint(e.clientX,e.clientY);dgClear();dropOn(u,el,e.clientX,e.clientY)});

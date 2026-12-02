@@ -20,9 +20,9 @@ function canvasTip(e){if(!B||(window.DGON))return;const p=cvPos(e.clientX,e.clie
 document.addEventListener('keydown',e=>{if(e.target&&/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const k=e.key,m=$('#mroot .mod');
   if(k==='F11'||(e.altKey&&k==='Enter')){e.preventDefault();ACT.fs();return}
   if(k==='Escape'){if(m&&!m.dataset.lock){closeModal();return}if(!m&&cur!=='main'&&cur!=='title')ACT.navback();return}
-  const cards=$('#mroot .cards');if(cards&&/^[1-3]$/.test(k)){const b=cards.querySelectorAll('[data-act=cpick],[data-act=mbuy]')[+k-1];if(b&&!b.disabled)b.click();return}
+  if($('#mroot .rmap')&&/^[abAB]$/.test(k)){ACT.rpick({s:k.toUpperCase()});return}const cards=$('#mroot .cards');if(cards&&/^[1-3]$/.test(k)){const b=cards.querySelectorAll('[data-act=cpick],[data-act=mbuy]')[+k-1];if(b&&!b.disabled)b.click();return}
   if(k==='Enter'){const nb=$('#mroot [data-act=nextround]')||$('#mroot [data-act=nextstage]')||$('#mroot [data-act=retry]');if(nb){nb.click();return}}
-  if(cur==='draw'&&!m){if(k===' '){e.preventDefault();ACT.bstart()}else if(k==='r'||k==='R')ACT.draw();else if(k==='1'||k==='2'||k==='3'){S.set.speed=+k;if(B)B.speed=+k;save();const b=$('#bspd');if(b)b.textContent='x'+k}else if(k==='a'||k==='A')ACT.rsel({s:'A'});else if(k==='b'||k==='B')ACT.rsel({s:'B'});else if(k==='e'||k==='E')ACT.autoeq();else if(k==='s'||k==='S')ACT.lstat()}});
+  if(cur==='draw'&&!m){if(k===' '){e.preventDefault();ACT.bstart()}else if(k==='r'||k==='R')ACT.draw();else if(k==='1'||k==='2'||k==='3'){S.set.speed=+k;if(B)B.speed=+k;save();const b=$('#bspd');if(b)b.textContent='x'+k}else if(k==='c'||k==='C')openCshop();else if(k==='e'||k==='E')ACT.autoeq();else if(k==='s'||k==='S')ACT.lstat()}});
 function statList(){if(!B||!B.allies)return[];return B.allies.map(a=>{const o=(B.stat||{})[a.id]||{d:0,h:0,t:0};return{name:a.name,d:Math.round(o.d),h:Math.round(o.h),t:Math.round(o.t),dead:a.dead}}).sort((a,b)=>b.d-a.d)}
 function statsHtml(L){if(!L||!L.length)return'';const mx=Math.max(1,...L.map(o=>Math.max(o.d,o.h,o.t)));
   return`<div class="panel" style="padding:8px 10px;margin:6px 0"><div style="font-size:12px;font-weight:900;margin-bottom:4px">📊 전투 통계 <span class="dim" style="font-weight:400"><i style="display:inline-block;width:10px;height:6px;background:#e2843a;border-radius:3px"></i> 피해 <i style="display:inline-block;width:10px;height:6px;background:#52d08a;border-radius:3px"></i> 치유 <i style="display:inline-block;width:10px;height:6px;background:#e25a6a;border-radius:3px"></i> 받은 피해</span></div>${L.map(o=>`<div class="statrow"><span style="${o.dead?'opacity:.5':''}">${o.name}</span><span class="bars"><i style="width:${o.d/mx*100}%;background:#e2843a"></i>${o.h?`<i style="width:${o.h/mx*100}%;background:#52d08a"></i>`:''}<i style="width:${o.t/mx*100}%;background:#e25a6a"></i></span><span style="text-align:right">${fmt(o.d)}</span></div>`).join('')}</div>`}
@@ -33,12 +33,11 @@ const TUT=[
  {sel:'.lcol [data-act=draw].btn',txt:'🎰 <b>뽑기</b>를 눌러 첫 영웅을 뽑으세요. 기계 속 공 하나하나가 다음에 나올 영웅입니다. (단축키 R)',done:()=>S.run.units.length>0},
  {sel:'.zone.b .du',txt:'가방에 들어온 영웅을 <b>전장 왼쪽</b>으로 끌어다 놓으면 배치됩니다. 원하는 위치에 자유롭게 놓으세요.',done:()=>fUnits().length>0},
  {sel:'.lcol [data-act=draw].btn',txt:'<b>같은 직업·같은 성급</b> 영웅끼리 겹쳐 놓으면 합성되어 별이 오릅니다. 3성끼리 합치면 상위 직업으로 전직합니다. 몇 번 더 뽑아 보세요.',done:()=>S.run.pulls>=4||S.run.units.some(u=>(u.star||1)>1),manual:1},
- {sel:'.routes',txt:'전투 전에 <b>길</b>을 고르세요. A는 안전하지만 보상이 적고, B는 어렵지만 보상이 큽니다. (단축키 A/B)',done:()=>!!(S.run.rsel||{})[S.run.round]},
  {sel:'#bstart',txt:'준비가 되면 <b>전투 시작</b>! 영웅들이 알아서 싸웁니다. (Space)',done:()=>S.run.round>1||(B&&B.state!=='ready')},
- {sel:'.cshop',txt:'라운드를 이기면 <b>🧊 큐브</b>를 얻습니다. 큐브는 이번 원정에서만 쓰며, 편성 칸 해금·가방 확장·공 추가에 씁니다.',done:()=>S.run.round>2,manual:1},
+ {sel:'.cshopbtn',txt:'라운드를 이기면 <b>🧊 큐브</b>를 얻습니다. 큐브는 이번 원정에서만 쓰며, 편성 칸 해금·가방 확장·공 추가에 씁니다.',done:()=>S.run.round>2,manual:1},
  {sel:'.cardlist',txt:'3·6·9라운드를 이기면 <b>카드</b>를 1장 고릅니다. 카드 효과는 이번 원정 내내 유지되고, 마우스를 올리면 설명이 보입니다.',done:()=>S.run.round>3,manual:1}];
 function tutClear(){const b=$('#tutbox'),r=$('#tutring');if(b)b.style.display='none';if(r)r.style.display='none'}
-function tutTick(){if(cur!=='draw'||!S.run||S.tutDone||$('#mroot .mod')||(B&&B.state==='fight'&&S.tut!==4)){tutClear();return}
+function tutTick(){if(cur!=='draw'||!S.run||S.tutDone||$('#mroot .mod')||(B&&B.state==='fight'&&S.tut!==3)){tutClear();return}
   S.tut=S.tut||0;while(S.tut<TUT.length&&TUT[S.tut].done()){S.tut++;save()}
   if(S.tut>=TUT.length){S.tutDone=true;save();tutClear();return}
   const st=TUT[S.tut],el=$(st.sel);if(!el){tutClear();return}
