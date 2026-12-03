@@ -59,7 +59,9 @@ const PORT={};
 /* 선택 에셋: 파일을 assets/img/ 에 넣으면 자동으로 쓰이고, 없으면 기존 그림으로 대체됩니다 */
 const ARTO={por_miyo:'assets/img/por_miyo.png',por_miyo_tut:'assets/img/por_miyo_tut.png',por_you:'assets/img/por_you.png',por_nox:'assets/img/por_nox.png',main_capsules:'assets/img/main_capsules.png'};
 function loadOptArt(){for(const k of Object.keys(ARTO)){if(ARTD[k])continue;const im=new Image();im.onload=()=>{ASSET[k]={img:im,url:im.src}};im.onerror=()=>{};im.src=ARTO[k]}}
-function loadArt(){try{loadOptArt()}catch(e){}const ps=[];for(const k of Object.keys(ARTD))ps.push(new Promise(res=>{const im=new Image();im.onload=()=>{ASSET[k]={img:im,url:im.src};res()};im.onerror=res;im.src=ARTD[k]}));
+/* 로딩 진행률: 각 이미지 로드를 LDR에 등록합니다 */
+const LDR={tot:0,done:0,cb:null,add(p){this.tot++;p.then(()=>{this.done++;if(this.cb)this.cb()});return p},img(o,src){return this.add(new Promise(r=>{const im=o||new Image();im.onload=im.onerror=()=>r(im);im.src=src}))}};
+function loadArt(){try{loadOptArt()}catch(e){}const ps=[];for(const k of Object.keys(ARTD))ps.push(LDR.add(new Promise(res=>{const im=new Image();im.onload=()=>{ASSET[k]={img:im,url:im.src};res()};im.onerror=res;im.src=ARTD[k]})));
   return Promise.all(ps).then(()=>{for(const k of['gold','blue','darkred']){const a=ASSET['banner_'+k];if(a)document.documentElement.style.setProperty('--bn-'+k,'url('+a.url+')')}
     let nb=0;for(const k of['gold','blue','gray','red']){const a=ASSET['btn_'+k];if(a){document.documentElement.style.setProperty('--btn-'+k,'url('+a.url+')');nb++}}if(nb===4)document.documentElement.classList.add('skin');
     let nf=0;for(let g=0;g<4;g++){const a=ASSET['frame_hero_'+['N','R','SR','SSR'][g]];if(a){document.documentElement.style.setProperty('--fr'+g,'url('+a.url+')');nf++}}if(nf===4)document.documentElement.classList.add('skinf');
@@ -71,11 +73,11 @@ function loadArt(){try{loadOptArt()}catch(e){}const ps=[];for(const k of Object.
 /* ---------------- 적 스프라이트 ---------------- */
 
 const EBASE={slime:46,goblin:64,beast:54,skeleton:70,imp:62,orc:78,shaman:64,golem:84,sniper:70,bomber:58,summoner:72,stalker:56,berserk:80,frost:48,toxic:48,thief:58,splitter:60};
-function loadEspr(){const ps=[],ld=o=>{const im=new Image();o.im=im;ps.push(new Promise(r=>{im.onload=r;im.onerror=r}));im.src=o.u};
+function loadEspr(){const ps=[],ld=o=>{const im=new Image();o.im=im;ps.push(LDR.add(new Promise(r=>{im.onload=r;im.onerror=r})));im.src=o.u};
   for(const k of Object.keys(ESPRD.k)){const d=ESPRD.k[k];for(const q of Object.keys(d))d[q].forEach(ld)}return Promise.all(ps)}
 /* 적 스프라이트 좌우 반전표: 원본 프레임이 오른쪽을 보는 경우 1 → 모든 적이 왼쪽(아군 방향)을 보도록 */
 const EF_ALL={idle0:1,idle1:1,atk0:1,atk1:1,hit:1};
-const EFLIP={beast:{idle0:1,idle1:1,atk0:1,hit:1},golem:EF_ALL,shaman:EF_ALL,summoner:EF_ALL,slime:{atk0:1,atk1:1,hit:1},sniper:{atk0:1,atk1:1}};
+const EFLIP={beast:{idle0:1,idle1:1,atk0:1,hit:1},golem:EF_ALL,shaman:EF_ALL,summoner:EF_ALL,slime:EF_ALL,sniper:{atk0:1,atk1:1}};
 function drawEnemySpr(c,u,x,y,t){
   const own=!u.boss&&!!ESPRD.k[u.kind],ek=EK[u.kind]||{},bk=own?u.kind:(ek.base||u.kind),key=u.boss?'b'+(u.bi||1):(bk==='skel'?'skeleton':bk),d=ESPRD.k[key];if(!d)return false;
   let f;const p=u.anim&&u.animT<u.animDur?u.animT/u.animDur:-1;
@@ -90,15 +92,17 @@ function drawEnemySpr(c,u,x,y,t){
   c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(x,y,20*u.sc,5*u.sc,0,0,7);c.fill();
   if(ek.hue&&!u.boss&&!own)c.filter='hue-rotate('+ek.hue+'deg) saturate('+(ek.sat||1.3)+')';if(fl){c.save();c.translate(x,0);c.scale(-1,1);c.drawImage(f.im,-ESPRD.cw/2*k+f.x*k,y+bob-ESPRD.base*k+f.y*k,f.im.naturalWidth*k,f.im.naturalHeight*k);c.restore()}else c.drawImage(f.im,x-ESPRD.cw/2*k+f.x*k,y+bob-ESPRD.base*k+f.y*k,f.im.naturalWidth*k,f.im.naturalHeight*k);c.filter='none';return true}
 
-function loadFx(){for(const n of Object.keys(FXD))FXD[n].im=FXD[n].f.map(u=>{const i=new Image();i.src=u;return i})}
+function loadFx(){const ps=[];for(const n of Object.keys(FXD))FXD[n].im=FXD[n].f.map(u=>{const i=new Image();ps.push(LDR.img(i,u));return i});return Promise.all(ps)}
+/* 전직 캐릭터 애니메이션 프레임을 미리 모두 불러옵니다 (전투 중 그림이 늦게 뜨는 현상 방지) */
+function loadCls(){if(typeof SPRC==='undefined')return Promise.resolve();const ps=[];for(const key of Object.keys(SPRC)){const d=SPRC[key];if(d._ld)continue;d._ld=1;d.fl=(typeof SPRC_FLIP!=='undefined'&&SPRC_FLIP[key])||{};for(const a of[d.idle,d.walk,d.skill,d.react,...d.atk])for(const f of a)if(!f.im){f.im=new Image();ps.push(LDR.img(f.im,f.u))}}return Promise.all(ps)}
 const fxOk=n=>{const d=FXD[n];return!!(d&&d.im&&d.im[0].complete&&d.im[0].naturalWidth)};
 function playFx(n,x,y,size,dur=.45,o={}){if(!B||!B.fx||!fxOk(n))return;B.fx.push({n,x,y,size,dur,t:0,from:o.from||0,to:o.to==null?5:o.to,flip:o.flip,a:o.a||0})}
 function domFx(n,el,size,dur=.6,o={}){if(!fxOk(n)||!el)return;const r=el.getBoundingClientRect(),d=FXD[n],im0=d.im[0],w=size?size*UIZ:r.width*1.4,h=w*im0.naturalHeight/im0.naturalWidth,dpr=Math.min(2,window.devicePixelRatio||1);
   const c=document.createElement('canvas');c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);c.style.cssText=`position:fixed;left:${r.left+r.width/2-w/2+(o.dx||0)*UIZ}px;top:${r.top+r.height/2-h/2+(o.dy||0)*UIZ}px;width:${w}px;height:${h}px;pointer-events:none;z-index:1000`;document.body.appendChild(c);
   const x=c.getContext('2d'),t0=performance.now();(function step(now){const p=(now-t0)/1000/dur;if(p>=1){c.remove();return}const f=d.im[Math.min(d.im.length-1,Math.floor(p*d.im.length))];x.clearRect(0,0,c.width,c.height);if(f&&f.complete)x.drawImage(f,0,0,c.width,c.height);requestAnimationFrame(step)})(t0)}
-function loadSpr(){const pend=[],ld=o=>{const im=new Image();o.im=im;pend.push(new Promise(r=>{im.onload=r;im.onerror=r}));im.src=o.u};
+function loadSpr(){const pend=[],ld=o=>{const im=new Image();o.im=im;pend.push(LDR.add(new Promise(r=>{im.onload=r;im.onerror=r})));im.src=o.u};
   for(const j of Object.keys(SPRD.spr)){const d=SPRD.spr[j];for(const k of Object.keys(d)){if(k==='atk')d.atk.forEach(q=>q.forEach(ld));else d[k].forEach(ld)}}
-  for(const j of Object.keys(SPRD.por)){const im=new Image();PORT[j]=im;pend.push(new Promise(r=>{im.onload=r;im.onerror=r}));im.src=SPRD.por[j]}
+  for(const j of Object.keys(SPRD.por)){const im=new Image();PORT[j]=im;pend.push(LDR.add(new Promise(r=>{im.onload=r;im.onerror=r})));im.src=SPRD.por[j]}
   return Promise.all(pend)}
 function pickFrame(job,an,t,dd){const d=dd||SPRD.spr[job];if(!d)return null;an=an||{st:'idle'};let f=null;
   const pi=a=>a[Math.min(a.length-1,Math.max(0,Math.floor((an.p||0)*a.length)))];

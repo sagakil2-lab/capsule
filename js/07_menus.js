@@ -47,7 +47,7 @@ const TREE_N=[
  {b:2,k:'killg',n:'전리품 감정',ico:'💰',max:8,c0:1600,d:l=>'처치 금화 +'+(l*6)+'%'},
  {b:2,k:'luck',n:'행운의 별',ico:'🍀',max:5,c0:1800,d:l=>'영웅 '+(8.5+4*l)+'% · 전설 '+(1.5+2*l)+'%'},
  {b:2,k:'discount',n:'흥정술',ico:'🏷️',max:8,c0:3000,d:l=>'뽑기 비용 -'+(l*2)+'%'},
- {b:2,k:'tierp',n:'각성 소환',ico:'💠',max:5,c0:3800,d:l=>'한 단계 높은 영웅 '+(l*10)+'%'},
+ {b:2,k:'tierp',n:'각성 소환',ico:'💠',max:5,c0:3800,d:l=>'뽑기에서 전직 영웅 등장 확률 '+(2+3*l)+'%'},
  {b:3,k:'sol',n:'병사 교본',ico:'🛡️',max:6,c0:1200,d:l=>'병사 계열 체력·방어 +'+(l*6)+'%'},
  {b:3,k:'arc',n:'궁사 교본',ico:'🏹',max:6,c0:1800,d:l=>'궁사 계열 공격 +'+(l*6)+'%'},
  {b:3,k:'mag',n:'마법사 교본',ico:'🔮',max:6,c0:2600,d:l=>'마법사 계열 스킬 피해 +'+(l*8)+'%'},
@@ -115,13 +115,53 @@ function grantRelic(){const ids=Object.keys(RELICS),un=ids.filter(i=>!S.relics[i
   if(S.requip.length<relicSlots()&&!S.requip.includes(id))S.requip.push(id);sfx('relic_get');return{id,lv:S.relics[id]}}
 function relicCard(o){setTimeout(()=>{const el=$('#mroot .relicc');if(el)domFx('relic_get',el,160,1)},80);const R=RELICS[o.id];return`<div class="panel relicc" style="margin-bottom:8px"><div class="row"><span style="font-size:34px">${IC('relic_'+o.id,R.ico)}</span><div style="font-size:13px;line-height:1.5"><b>🏺 유물 ${o.lv>1?'레벨 업':'획득'}</b><br><span class="hd" style="font-size:17px">${R.n} Lv.${o.lv}</span><br><span class="dim">${R.d(o.lv)}</span></div></div></div>`}
 R.lab=()=>{const tabs=`<div class="tabs"><button class="tab ${labTab==='tree'?'on':''}" data-act="ltab" data-k="tree">🌳 스킬트리</button><button class="tab ${labTab==='relic'?'on':''}" data-act="ltab" data-k="relic">🏺 유물</button></div>`;let body='';
-  if(labTab==='tree'){body=`<div class="dim" style="font-size:12px;margin-bottom:8px">🪙 골드로 배우고 강화합니다. 아래 노드는 바로 위 노드가 Lv.2 이상이어야 열립니다.</div><div class="tree">${TB.map((b,bi)=>`<div class="tbr"><div class="tbh">${b.ico} ${b.n}</div>${TREE_N.filter(n=>n.b===bi).map((nd,i)=>{const l=S.up[nd.k],mx=l>=nd.max,op=nodeOpen(nd),c=treeCost(nd,l);return`${i?'<div class="tln"></div>':''}<div class="tnode ${op?'':'lock'} ${l?'got':''}"><div class="ti">${IC('tree_'+nd.k,nd.ico)}</div><b>${nd.n}</b><span class="pill">Lv.${l}/${nd.max}</span><div class="td">${nd.d(Math.max(l,1))}${!mx&&l?'<br><span class="dim">→ '+nd.d(l+1)+'</span>':''}</div>${mx?'<div class="dim" style="font-size:11px">MAX</div>':op?`<button class="btn sm" data-act="tup" data-k="${nd.k}" ${S.gold<c?'disabled':''}>🪙 ${fmt(c)}</button>`:'<div class="dim" style="font-size:10px">🔒 위 노드 Lv.2</div>'}</div>`}).join('')}</div>`).join('')}</div>`}
-  else{const sl=relicSlots(),eq=S.requip;
-    body=`<h3 style="margin-top:0">장착 ${eq.length}/${sl} <span class="dim" style="font-weight:400;font-size:11px">장착한 유물만 원정에서 효과가 있습니다</span></h3><div class="grid3" style="grid-template-columns:repeat(6,1fr);gap:6px">${Array.from({length:6},(_,i)=>{const id=eq[i];return i<sl?(id?`<button class="slot" data-act="runeq" data-k="${id}" style="border:2px solid var(--gold2)"><span>${IC('relic_'+id,RELICS[id].ico)}</span><b>${RELICS[id].n}</b><span class="dim" style="font-size:10px">Lv.${S.relics[id]} · 해제</span></button>`:'<div class="slot"><span>➕</span><b>빈 칸</b></div>'):'<div class="slot" style="opacity:.5"><span>🔒</span><b style="font-size:10px">스킬트리<br>유물 공명</b></div>'}).join('')}</div>
-     <h3>보유 유물 ${Object.keys(S.relics).length}/${Object.keys(RELICS).length}</h3><div class="col">${Object.keys(RELICS).map(id=>{const R=RELICS[id],l=S.relics[id]||0,on=eq.includes(id);if(!l)return`<div class="item" style="cursor:default;opacity:.55"><span class="ic">❔</span><span class="tx"><b>???</b><br><span class="dim">3·6·9… 스테이지 첫 클리어 보상 또는 상점 유물 상자로 획득</span></span></div>`;const mx=l>=RELIC_MAX,c=relicCost(l);return`<div class="item" style="cursor:default;${on?'border-color:var(--gold2)':''}"><span class="ic">${IC('relic_'+id,R.ico)}</span><span class="tx"><b>${R.n}</b> <span class="pill">Lv.${l}/${RELIC_MAX}</span>${on?' <span class="pill" style="background:var(--gold2);color:#111">장착</span>':''}<br>${R.d(l)}${mx?'':'<br><span class="dim">→ '+R.d(l+1)+'</span>'}</span><div class="col" style="gap:4px;flex:none"><button class="btn sm ${on?'ghost':'blue'}" data-act="${on?'runeq':'reqp'}" data-k="${id}">${on?'해제':'장착'}</button>${mx?'':`<button class="btn sm" data-act="rup" data-k="${id}" ${S.gold<c?'disabled':''}>🪙 ${fmt(c)}</button>`}</div></div>`}).join('')}</div>`}
+  if(labTab==='tree'){body=treeView()}
+  else body=relicView();
   V.innerHTML=`<div class="screen">${curBar()}<div class="body"><h2 class="hd">성장</h2>${tabs}${body}</div>${navBar('lab')}</div>`;paintAll(V)};
 ACT.ltab=d=>{labTab=d.k;sfx('click');R.lab()};
-ACT.tup=d=>{const nd=TREE_N.find(n=>n.k===d.k),l=S.up[d.k],c=treeCost(nd,l);if(l>=nd.max||!nodeOpen(nd)||S.gold<c){sfx('fail');return}S.gold-=c;S.up[d.k]++;save();sfx('tree_up');FXQ.push(['tree_up','[data-act=tup][data-k="'+d.k+'"]',120,.8]);setTimeout(()=>{const q=FXQ.splice(0);q.forEach(([n,sel,sz,du])=>{const el=$(sel);if(el)domFx(n,el,sz,du)})},60);toast(nd.n+' Lv.'+S.up[d.k]);R.lab()};
+/* ---------- 스킬트리: 나무 모양 ---------- 좌표는 1000×860 기준 (줄기 아래 → 가지 끝) */
+const TGEO=[
+ {b:0,p:[[455,700],[250,760],[40,600]],lab:[70,560]},
+ {b:1,p:[[460,520],[250,520],[70,300]],lab:[90,262]},
+ {b:2,p:[[470,360],[380,260],[250,70]],lab:[250,32]},
+ {b:3,p:[[545,700],[750,760],[960,600]],lab:[930,560]},
+ {b:4,p:[[540,520],[750,520],[930,300]],lab:[910,262]},
+ {b:5,p:[[530,360],[620,260],[750,70]],lab:[750,32]},
+ {b:6,p:[[500,190],[500,140],[500,70]],lab:[500,24]}];
+const qb=(p,t)=>{const u=1-t;return[u*u*p[0][0]+2*u*t*p[1][0]+t*t*p[2][0],u*u*p[0][1]+2*u*t*p[1][1]+t*t*p[2][1]]};
+let labSel='atk';
+function treeView(){const W=1000,H=860;let svg='',nodes='',labs='';
+  svg+=`<path d="M470 860 C 480 700, 470 400, 490 160 L 510 160 C 530 400, 520 700, 530 860 Z" fill="url(#bark)"/>`;
+  svg+=`<path d="M380 860 Q 500 820 620 860" fill="#3d2a18"/><ellipse cx="500" cy="200" rx="120" ry="80" fill="rgba(140,220,140,.18)"/>`;
+  for(const g of TGEO){const ns=TREE_N.filter(n=>n.b===g.b);if(!ns.length)continue;const br=TB[g.b];
+    svg+=`<path d="M${g.p[0][0]} ${g.p[0][1]} Q ${g.p[1][0]} ${g.p[1][1]} ${g.p[2][0]} ${g.p[2][1]}" stroke="#5b3d22" stroke-width="${g.b===6?14:22}" fill="none" stroke-linecap="round"/><path d="M${g.p[0][0]} ${g.p[0][1]} Q ${g.p[1][0]} ${g.p[1][1]} ${g.p[2][0]} ${g.p[2][1]}" stroke="#8a6234" stroke-width="${g.b===6?5:8}" fill="none" stroke-linecap="round" opacity=".7"/>`;
+    ns.forEach((nd,i)=>{const t=g.b===6?1:.24+.76*i/Math.max(1,ns.length-1),[x,y]=qb(g.p,t),l=S.up[nd.k],op=nodeOpen(nd),mx=l>=nd.max,can=op&&!mx&&S.gold>=treeCost(nd,l);
+      if(i&&S.up[ns[i-1].k]>=2)svg+=`<circle cx="${x}" cy="${y}" r="40" fill="rgba(120,230,140,.12)"/>`;
+      nodes+=`<button class="tn ${op?'':'lock'} ${l?'got':''} ${mx?'max':''} ${can?'can':''} ${labSel===nd.k?'sel':''}" style="left:${x/W*100}%;top:${y/H*100}%" data-act="tsel" data-k="${nd.k}" aria-label="${nd.n}"><span class="ti2">${IC('tree_'+nd.k,nd.ico)}</span><em>${nd.max>99?l:l+'/'+nd.max}</em>${op?'':'<i class="lk">🔒</i>'}</button>`});
+    labs+=`<div class="tbl" style="left:${g.lab[0]/W*100}%;top:${g.lab[1]/H*100}%">${br.ico} ${br.n}</div>`}
+  const nd=TREE_N.find(n=>n.k===labSel)||TREE_N[0],l=S.up[nd.k],mx=l>=nd.max,op=nodeOpen(nd),c=treeCost(nd,l),br=TREE_N.filter(x=>x.b===nd.b),pi=br.indexOf(nd),prev=pi>0?br[pi-1]:null;
+  const det=`<div class="tdet panel"><div class="tdi">${IC('tree_'+nd.k,nd.ico)}</div><div class="tdt"><div class="row" style="gap:6px;align-items:baseline;flex-wrap:wrap"><b class="hd" style="font-size:18px">${nd.n}</b><span class="pill">${TB[nd.b].ico} ${TB[nd.b].n}</span><span class="pill">Lv.${l}${nd.max>99?'':'/'+nd.max}</span></div>
+    <div style="font-size:13px;margin-top:4px">${l?'현재: <b>'+nd.d(l)+'</b>':'<span class="dim">아직 배우지 않음</span>'}</div>${mx?'':`<div style="font-size:13px;color:#3fcf6a">다음: <b>${nd.d(l+1)}</b></div>`}
+    ${op?'':`<div class="dim" style="font-size:12px;margin-top:2px">🔒 ${nd.k==='star'?'30스테이지를 클리어하면 열립니다':'먼저 「'+prev.n+'」을 Lv.2까지 올리세요'}</div>`}</div>
+    <div class="tdb">${mx?'<b class="dim">MAX</b>':`<button class="btn" data-act="tup" data-k="${nd.k}" ${!op||S.gold<c?'disabled':''}>🪙 ${fmt(c)}<br><span style="font-size:11px">${l?'강화':'배우기'}</span></button>`}</div></div>`;
+  return`<div class="dim" style="font-size:12px;margin-bottom:6px">🪙 골드로 배우고 강화합니다. 아이콘을 누르면 효과를 볼 수 있어요. 줄기에서 가까운 노드를 Lv.2로 올려야 다음 노드가 열립니다.</div>
+   <div class="tlay"><div class="tview"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="bark" x1="0" x2="1"><stop offset="0" stop-color="#4a3019"/><stop offset=".5" stop-color="#7a5430"/><stop offset="1" stop-color="#3e2914"/></linearGradient></defs>${svg}</svg>${labs}${nodes}</div>${det}</div>`}
+ACT.tsel=d=>{labSel=d.k;sfx('click');R.lab();setTimeout(()=>{const e=$('.tdet');if(e&&e.getBoundingClientRect().top>innerHeight-120)e.scrollIntoView({behavior:'smooth',block:'nearest'})},30)};
+/* ---------- 유물: 카드형 ---------- */
+let relFilter='all';
+function relicCardHtml(id,small){const R=RELICS[id],l=S.relics[id]||0,on=S.requip.includes(id);
+  if(!l)return`<div class="rcard unk"><div class="rci"><span class="evq" style="width:56px;height:56px">?</span></div><b>???</b><span class="dim rcd">스테이지 3·6·9… 첫 클리어 보상 또는 상점 유물 상자</span></div>`;
+  const mx=l>=RELIC_MAX,c=relicCost(l);
+  return`<div class="rcard${on?' on':''}"><div class="rcl">Lv.${l}/${RELIC_MAX}</div>${on?'<div class="rce">장착</div>':''}<div class="rci">${IC('relic_'+id,R.ico)}</div><b>${R.n}</b><span class="rcd">${R.d(l)}</span>${mx?'':`<span class="rcn">→ ${R.d(l+1)}</span>`}
+    <div class="rcb"><button class="btn sm ${on?'ghost':'blue'}" data-act="${on?'runeq':'reqp'}" data-k="${id}">${on?'해제':'장착'}</button>${mx?'<span class="dim" style="font-size:11px">MAX</span>':`<button class="btn sm" data-act="rup" data-k="${id}" ${S.gold<c?'disabled':''}>🪙 ${fmt(c)}</button>`}</div></div>`}
+function relicView(){const sl=relicSlots(),eq=S.requip,ids=Object.keys(RELICS),own=ids.filter(i=>S.relics[i]);
+  const list=relFilter==='own'?own:relFilter==='eq'?eq.slice():ids;
+  return`<h3 style="margin-top:0">장착 ${eq.length}/${sl} <span class="dim" style="font-weight:400;font-size:11px">장착한 유물만 원정에서 효과가 있습니다</span></h3>
+   <div class="rslots">${Array.from({length:6},(_,i)=>{const id=eq[i];return i<sl?(id?`<button class="rslot on" data-act="runeq" data-k="${id}" data-tip="${qa('<b>'+RELICS[id].n+' Lv.'+S.relics[id]+'</b><br>'+RELICS[id].d(S.relics[id])+'<br><span class=dim>누르면 해제</span>')}">${IC('relic_'+id,RELICS[id].ico)}<span>${RELICS[id].n}</span></button>`:'<div class="rslot"><span class="dim">빈 칸</span></div>'):'<div class="rslot lk" data-tip="스킬트리 「유물 공명」으로 열림">🔒</div>'}).join('')}</div>
+   <div class="row" style="gap:6px;margin:10px 0 6px;align-items:center"><b>보유 ${own.length}/${ids.length}</b><span style="flex:1"></span>${[['all','전체'],['own','보유'],['eq','장착']].map(([k,n])=>`<button class="chip ${relFilter===k?'on':''}" data-act="rflt" data-k="${k}">${n}</button>`).join('')}</div>
+   <div class="rgrid">${list.map(id=>relicCardHtml(id)).join('')}</div>`}
+ACT.rflt=d=>{relFilter=d.k;sfx('click');R.lab()};
+ACT.tup=d=>{const nd=TREE_N.find(n=>n.k===d.k),l=S.up[d.k],c=treeCost(nd,l);if(l>=nd.max||!nodeOpen(nd)||S.gold<c){sfx('fail');return}S.gold-=c;S.up[d.k]++;save();sfx('tree_up');FXQ.push(['tree_up','.tn[data-k="'+d.k+'"]',150,.8]);setTimeout(()=>{const q=FXQ.splice(0);q.forEach(([n,sel,sz,du])=>{const el=$(sel);if(el)domFx(n,el,sz,du)})},60);toast(nd.n+' Lv.'+S.up[d.k]);R.lab()};
 ACT.reqp=d=>{if(S.requip.length>=relicSlots()){toast('유물 칸이 가득 찼습니다. 먼저 해제하세요');sfx('fail');return}if(!S.requip.includes(d.k))S.requip.push(d.k);save();sfx('ok');R.lab()};
 ACT.runeq=d=>{S.requip=S.requip.filter(x=>x!==d.k);save();sfx('click');R.lab()};
 ACT.rup=d=>{const l=S.relics[d.k];if(!l||l>=RELIC_MAX)return;const c=relicCost(l);if(S.gold<c){sfx('fail');return}S.gold-=c;S.relics[d.k]++;save();sfx('tree_up');R.lab();setTimeout(()=>{const el=$('[data-act=rup][data-k="'+d.k+'"]');if(el)domFx('tree_up',el,120,.8)},60)};

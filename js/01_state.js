@@ -7,6 +7,9 @@ function load(){try{const r=localStorage.getItem(KEY);if(r){const o=Object.assig
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const itemById=id=>S.items.find(i=>i.id===id);
 /* ---------------- 캐릭터 도감 / 장비 장착 / 합성 제한 ---------------- */
+/* 전직 단계: 합성 전직은 1→2→4→7→10 (견습·1차·2차·3차·4차)으로 한 계단씩, 능력치는 계단(RK) + 원정 강화(lv)로 계산 */
+const NT=t=>t<2?2:t<4?4:t<7?7:10,RK=t=>t>=10?4:t>=7?3:t>=4?2:t>=2?1:0,RKN=['견습','1차 전직','2차 전직','3차 전직','4차 전직'];
+const skmU=u=>{const s=RK(u.tier)+(u.lv||0);return 1+(s>=3?.2:0)+(s>=6?.25:0)+(s>=9?.35:0)};
 const stageOfTier=t=>t>=10?10:t>=7?7:t>=4?4:t>=2?2:1;
 const STAGE_MAX={1:1,2:3,4:6,7:9,10:10};
 const STORY_REWARD={};const STORY_REWARD_OLD={1:'soldier_2A',2:'archer_2B',3:'mage_2A',4:'priest_2A',5:'rogue_2B',6:'soldier_2B',7:'archer_2A',8:'mage_2B',9:'priest_2B',10:'rogue_2A',12:'soldier_4A',15:'priest_4A',18:'mage_4A',21:'archer_4B',24:'rogue_4B',27:'soldier_4B',30:'priest_4B'};
@@ -25,7 +28,7 @@ function itemIco(it){const k=itemKey(it);return k&&ASSET[k]?`<img class="ici" sr
 const WICO={soldier:'🗡️',archer:'🏹',mage:'🪄',priest:'🔨',rogue:'🔪'};
 function clampClass(job,t){const sg=stageOfTier(t);return sg<2?{tier:1,path:''}:{tier:Math.min(t,STAGE_MAX[sg]),path:pick(['A','B'])}}
 function clampClassOld(job,t){let stg=stageOfTier(t);while(stg>=2){const ps=['A','B'].filter(p=>S.owned[job+'_'+stg+p]);if(ps.length)return{tier:Math.min(t,STAGE_MAX[stg]),path:pick(ps)};stg=stg===10?7:stg===7?4:stg===4?2:1}return{tier:1,path:''}}
-function resultIds(a,b,type){if(type==='star')return[];const nt=a.tier+1;
+function resultIds(a,b,type){if(type==='star')return[];const nt=NT(a.tier);
   if(type==='hybrid'){const[j1,j2]=[a.job,b.job].sort((x,y)=>JOB_KEYS.indexOf(x)-JOB_KEYS.indexOf(y));return[j1+'_'+j2+'_'+(nt>=6?6:2)]}
   if(a.job2)return nt===6?[a.job+'_'+a.job2+'_6']:[];
   if(stageOfTier(nt)===stageOfTier(a.tier))return[];
@@ -33,7 +36,7 @@ function resultIds(a,b,type){if(type==='star')return[];const nt=a.tier+1;
   return[a.job+'_'+stageOfTier(nt)+a.path]}
 function evoInfo(u){const out=[],st=u.star||1;
   if(st<3){out.push({t:'같은 직업·같은 성급 합성',n:'★'+(st+1)+'성으로 상승',own:true});return out}
-  if(u.tier>=10)return out;const nt=u.tier+1,ids=resultIds(u,u,'rank');
+  if(u.tier>=10)return out;const nt=NT(u.tier),ids=resultIds(u,u,'rank');
   if(!ids.length)out.push({t:'같은 직업 3성 합성',n:className(u.job,u.path,nt)+' (같은 계열)',own:true});
   else ids.forEach(id=>out.push({t:u.tier===1?'같은 직업 3성 합성 (계통 선택)':'같은 직업 3성 합성',n:nameOfClass(id),own:true}));
   if(!u.job2)JOB_KEYS.filter(j=>j!==u.job).forEach(j=>{const[a,b]=[u.job,j].sort((x,y)=>JOB_KEYS.indexOf(x)-JOB_KEYS.indexOf(y)),id=a+'_'+b+'_'+(nt>=6?6:2);out.push({t:JOBS[j].name+' 3성과 합성',n:nameOfClass(id),own:true})});
@@ -65,7 +68,7 @@ function itemVal(it){const rm=RAR[it.r].m,q=1+it.lv*.25;
   return{crit:Math.min(40,3*rm*(1+it.lv*.1)),cdr:Math.min(30,2*rm*(1+it.lv*.1))}}
 /* 별빛 공명: 소환 단계는 4스테이지마다 오르므로, 그 사이 스테이지마다 영웅 능력치를 조금씩 올려 난이도 벽(5·10·15…)을 완만하게 만듭니다 */
 const resLv=()=>{if(!S.run)return 0;const st=S.run.stage;return st>CFG.tierEvery*7?Math.min(st-CFG.tierEvery*7-1,3):(st-1)%CFG.tierEvery},resM=()=>Math.pow(CFG.resGrowth,resLv());
-function stats(u){const tm=Math.pow(CFG.tierGrowth,u.tier-1),sm=STAR_M[(u.star||1)-1],gm=gmOf(u),gs=[u.job].concat(u.job2?[u.job2]:[]),n=gs.length,hb=u.job2?1.12:1;
+function stats(u){const tm=Math.pow(CFG.tierGrowth,RK(u.tier)+(u.lv||0)),sm=STAR_M[(u.star||1)-1],gm=gmOf(u),gs=[u.job].concat(u.job2?[u.job2]:[]),n=gs.length,hb=u.job2?1.12:1;
   const av=f=>gs.reduce((a,k)=>a+JOBS[k][f],0)/n,spd0=av('spd');
   let hp=av('hp')*tm*sm*gm*hb,atk=av('atk')*tm*sm*gm*hb,def=av('def')*tm*sm*gm*hb,spd=spd0,crit=5,cdr=0,hP=0,aP=0,dP=0;
   const x={critD:0,ls:0,dodge:0,dr:0,skP:0,healP:0,shP:0,spdP:0};
