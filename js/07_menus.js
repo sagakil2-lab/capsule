@@ -67,7 +67,18 @@ const TREE_N=[
  {b:6,k:'star',n:'별의 각인',ico:'🌟',max:999,c0:30000,g:1.3,d:l=>'모든 영웅 체력·공격·방어 ×'+Math.pow(1.03,l).toFixed(2)+' (30스테이지 클리어 후 · 무한 강화)'},
  {b:5,k:'clearG',n:'개선 행진',ico:'🏆',max:8,c0:8000,d:l=>'스테이지 클리어 골드 +'+(l*8)+'%'}];
 const treeCost=(nd,l)=>Math.round(nd.c0*Math.pow(nd.g||CFG.treeG,l));
-const nodeOpen=nd=>{if(nd.k==='star')return S.best>=CFG.stages;const br=TREE_N.filter(x=>x.b===nd.b),i=br.indexOf(nd);return i===0||S.up[br[i-1].k]>=2};
+/* 격자형 스킬 트리: [열,행,부모들,모양(c원·s사각·o팔각)] — 11열×9행 */
+const TPOS={atk:[1,0,[],'c'],hp:[3,0,[],'c'],gold0:[5,0,[],'c'],bag0:[7,0,[],'c'],winG:[9,0,[],'c'],
+ crit:[0,1,['atk'],'c'],spd:[2,1,['atk'],'c'],def:[3,1,['hp'],'c'],cube0:[5,1,['gold0'],'c'],killg:[6,1,['gold0'],'c'],mercy:[7,1,['bag0'],'c'],cubeW:[9,1,['winG'],'c'],
+ critd:[0,2,['crit'],'c'],skill:[2,2,['spd'],'c'],shield:[4,2,['def'],'s'],luck:[6,2,['cube0','killg'],'c'],ballR:[8,2,['mercy'],'c'],elite:[10,2,['cubeW'],'c'],
+ pierce:[1,3,['critd','skill'],'c'],regen:[3,3,['shield'],'c'],discount:[5,3,['luck'],'c'],tierp:[7,3,['luck','ballR'],'s'],bossd:[9,3,['elite'],'s'],
+ opening:[0,4,['pierce'],'s'],dodge:[2,4,['regen','pierce'],'c'],rslot:[4,4,['regen','discount'],'s'],slot0:[8,4,['tierp'],'s'],clearG:[10,4,['bossd'],'c'],
+ life:[1,5,['dodge'],'s'],guard:[3,5,['dodge','rslot'],'c'],ballE:[7,5,['slot0','tierp'],'s'],
+ sol:[1,6,['life'],'c'],arc:[3,6,['guard'],'c'],mag:[5,6,['rslot','ballE'],'c'],pri:[7,6,['ballE'],'c'],rog:[9,6,['clearG'],'c'],
+ hyb:[5,7,['arc','mag','pri'],'s'],star:[5,8,['hyb'],'o']};
+const TCOLS=11,TROWS=9;
+const parReady=k=>{const p=TREE_N.find(x=>x.k===k);return S.up[k]>=Math.min(2,p.max)};
+const nodeOpen=nd=>{const t=TPOS[nd.k];if(nd.k==='star'&&S.best<CFG.stages)return false;if(!t||!t[2].length)return true;return t[2].some(parReady)};
 const RELICS={drum:{n:'전쟁의 북',ico:'🥁',d:l=>`전투 시작 8초간 아군 공격 속도 +${20+10*l}%`},
  phoenix:{n:'불사조 깃털',ico:'🪶',d:l=>`전투마다 처음 쓰러진 아군 1명이 체력 ${20+10*l}%로 부활`},
  greed:{n:'탐욕의 주머니',ico:'💰',d:l=>`처치 금화 +${10+5*l}%`},
@@ -121,33 +132,27 @@ R.lab=()=>{const tabs=`<div class="tabs"><button class="tab ${labTab==='tree'?'o
   else body=relicView();
   V.innerHTML=`<div class="screen">${curBar()}<div class="body"><h2 class="hd">성장</h2>${tabs}${body}</div>${navBar('lab')}</div>`;paintAll(V)};
 ACT.ltab=d=>{labTab=d.k;sfx('click');R.lab()};
-/* ---------- 스킬트리: 나무 모양 ---------- 좌표는 1000×860 기준 (줄기 아래 → 가지 끝) */
-const TGEO=[
- {b:0,p:[[455,700],[250,760],[40,600]],lab:[70,560]},
- {b:1,p:[[460,520],[250,520],[70,300]],lab:[90,262]},
- {b:2,p:[[470,360],[380,260],[250,70]],lab:[250,32]},
- {b:3,p:[[545,700],[750,760],[960,600]],lab:[930,560]},
- {b:4,p:[[540,520],[750,520],[930,300]],lab:[910,262]},
- {b:5,p:[[530,360],[620,260],[750,70]],lab:[750,32]},
- {b:6,p:[[500,190],[500,140],[500,70]],lab:[500,24]}];
-const qb=(p,t)=>{const u=1-t;return[u*u*p[0][0]+2*u*t*p[1][0]+t*t*p[2][0],u*u*p[0][1]+2*u*t*p[1][1]+t*t*p[2][1]]};
+/* ---------- 스킬트리: 격자 네트워크 ---------- */
 let labSel='atk';
-function treeView(){const W=1000,H=860;let svg='',nodes='',labs='';
-  svg+=`<path d="M470 860 C 480 700, 470 400, 490 160 L 510 160 C 530 400, 520 700, 530 860 Z" fill="url(#bark)"/>`;
-  svg+=`<path d="M380 860 Q 500 820 620 860" fill="#3d2a18"/><ellipse cx="500" cy="200" rx="120" ry="80" fill="rgba(140,220,140,.18)"/>`;
-  for(const g of TGEO){const ns=TREE_N.filter(n=>n.b===g.b);if(!ns.length)continue;const br=TB[g.b];
-    svg+=`<path d="M${g.p[0][0]} ${g.p[0][1]} Q ${g.p[1][0]} ${g.p[1][1]} ${g.p[2][0]} ${g.p[2][1]}" stroke="#5b3d22" stroke-width="${g.b===6?14:22}" fill="none" stroke-linecap="round"/><path d="M${g.p[0][0]} ${g.p[0][1]} Q ${g.p[1][0]} ${g.p[1][1]} ${g.p[2][0]} ${g.p[2][1]}" stroke="#8a6234" stroke-width="${g.b===6?5:8}" fill="none" stroke-linecap="round" opacity=".7"/>`;
-    ns.forEach((nd,i)=>{const t=g.b===6?1:.24+.76*i/Math.max(1,ns.length-1),[x,y]=qb(g.p,t),l=S.up[nd.k],op=nodeOpen(nd),mx=l>=nd.max,can=op&&!mx&&S.gold>=treeCost(nd,l);
-      if(i&&S.up[ns[i-1].k]>=2)svg+=`<circle cx="${x}" cy="${y}" r="40" fill="rgba(120,230,140,.12)"/>`;
-      nodes+=`<button class="tn ${op?'':'lock'} ${l?'got':''} ${mx?'max':''} ${can?'can':''} ${labSel===nd.k?'sel':''}" style="left:${x/W*100}%;top:${y/H*100}%" data-act="tsel" data-k="${nd.k}" aria-label="${nd.n}"><span class="ti2">${IC('tree_'+nd.k,nd.ico)}</span><em>${nd.max>99?l:l+'/'+nd.max}</em>${op?'':'<i class="lk">🔒</i>'}</button>`});
-    labs+=`<div class="tbl" style="left:${g.lab[0]/W*100}%;top:${g.lab[1]/H*100}%">${br.ico} ${br.n}</div>`}
-  const nd=TREE_N.find(n=>n.k===labSel)||TREE_N[0],l=S.up[nd.k],mx=l>=nd.max,op=nodeOpen(nd),c=treeCost(nd,l),br=TREE_N.filter(x=>x.b===nd.b),pi=br.indexOf(nd),prev=pi>0?br[pi-1]:null;
-  const det=`<div class="tdet panel"><div class="tdi">${IC('tree_'+nd.k,nd.ico)}</div><div class="tdt"><div class="row" style="gap:6px;align-items:baseline;flex-wrap:wrap"><b class="hd" style="font-size:18px">${nd.n}</b><span class="pill">${TB[nd.b].ico} ${TB[nd.b].n}</span><span class="pill">Lv.${l}${nd.max>99?'':'/'+nd.max}</span></div>
+const TBC=['#ff7a5c','#5cb8ff','#ffd35c','#c48bff','#5cffb0','#ff9ee0','#fff1a8'];
+function treeView(){const CW=100,RH=100,W=TCOLS*CW,H=TROWS*RH+40,px=c=>c*CW+CW/2,py=r=>r*RH+RH/2+30;let lines='',lit='',nodes='',labs='';
+  for(const nd of TREE_N){const t=TPOS[nd.k];if(!t)continue;
+    for(const pk of t[2]){const q=TPOS[pk],rd=parReady(pk),on=rd&&S.up[nd.k]>0,ln=`x1="${px(q[0])}" y1="${py(q[1])}" x2="${px(t[0])}" y2="${py(t[1])}"`;
+      if(on)lit+=`<line ${ln} stroke="#f5b82e" stroke-width="7" stroke-linecap="round"/>`;
+      else lines+=`<line ${ln} stroke="${rd?'#8d96a8':'#4a5468'}" stroke-width="${rd?6:5}" stroke-linecap="round"/>`}}
+  for(const nd of TREE_N){const t=TPOS[nd.k];if(!t)continue;const l=S.up[nd.k],op=nodeOpen(nd),mx=l>=nd.max,can=op&&!mx&&S.gold>=treeCost(nd,l);
+    nodes+=`<button class="tn sh-${t[3]} ${op?'op':'lock'} ${l?'got':''} ${mx?'max':''} ${can?'can':''} ${labSel===nd.k?'sel':''}" style="left:${px(t[0])/W*100}%;top:${py(t[1])/H*100}%;--bc:${TBC[nd.b]}" data-act="tsel" data-k="${nd.k}" aria-label="${nd.n}"><span class="ti2">${IC('tree_'+nd.k,nd.ico)}</span><em>${nd.max>99?l:l+'/'+nd.max}</em></button>`;
+    if(!t[2].length)labs+=`<div class="tbl" style="left:${px(t[0])/W*100}%;top:${(py(t[1])-58)/H*100}%;color:${TBC[nd.b]}">${TB[nd.b].n}</div>`}
+  labs+=`<div class="tbl" style="left:${px(0)/W*100}%;top:${py(6)/H*100}%;color:${TBC[3]}">${TB[3].n}</div>`;
+  const nd=TREE_N.find(n=>n.k===labSel)||TREE_N[0],l=S.up[nd.k],mx=l>=nd.max,op=nodeOpen(nd),c=treeCost(nd,l),pars=(TPOS[nd.k]||[0,0,[]])[2].map(k=>TREE_N.find(x=>x.k===k));
+  const sh={c:'패시브',s:'핵심',o:'궁극'}[(TPOS[nd.k]||[])[3]]||'';
+  const det=`<div class="tdet panel"><div class="tdi">${IC('tree_'+nd.k,nd.ico)}</div><div class="tdt"><div class="row" style="gap:6px;align-items:baseline;flex-wrap:wrap"><b class="hd" style="font-size:18px">${nd.n}</b><span class="pill">${TB[nd.b].ico} ${TB[nd.b].n}</span><span class="pill">${sh}</span><span class="pill">Lv.${l}${nd.max>99?'':'/'+nd.max}</span></div>
     <div style="font-size:13px;margin-top:4px">${l?'현재: <b>'+nd.d(l)+'</b>':'<span class="dim">아직 배우지 않음</span>'}</div>${mx?'':`<div style="font-size:13px;color:#3fcf6a">다음: <b>${nd.d(l+1)}</b></div>`}
-    ${op?'':`<div class="dim" style="font-size:12px;margin-top:2px">🔒 ${nd.k==='star'?'30스테이지를 클리어하면 열립니다':'먼저 「'+prev.n+'」을 Lv.2까지 올리세요'}</div>`}</div>
+    ${op?'':`<div class="dim" style="font-size:12px;margin-top:2px">🔒 ${nd.k==='star'&&S.best<CFG.stages?'30스테이지를 클리어하면 열립니다':pars.map(p=>'「'+p.n+'」').join(' 또는 ')+'을(를) Lv.'+Math.min(2,pars[0].max)+'까지 올리세요'}</div>`}</div>
     <div class="tdb">${mx?'<b class="dim">MAX</b>':`<button class="btn" data-act="tup" data-k="${nd.k}" ${!op||S.gold<c?'disabled':''}>🪙 ${fmt(c)}<br><span style="font-size:11px">${l?'강화':'배우기'}</span></button>`}</div></div>`;
-  return`<div class="dim" style="font-size:12px;margin-bottom:6px">🪙 골드로 배우고 강화합니다. 아이콘을 누르면 효과를 볼 수 있어요. 줄기에서 가까운 노드를 Lv.2로 올려야 다음 노드가 열립니다.</div>
-   <div class="tlay"><div class="tview"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="bark" x1="0" x2="1"><stop offset="0" stop-color="#4a3019"/><stop offset=".5" stop-color="#7a5430"/><stop offset="1" stop-color="#3e2914"/></linearGradient></defs>${svg}</svg>${labs}${nodes}</div>${det}</div>`}
+  const spent=TREE_N.reduce((a,n)=>a+S.up[n.k],0);
+  return`<div class="dim" style="font-size:12px;margin-bottom:6px">🪙 골드로 배우고 강화합니다. 맨 위 5개에서 시작하고, 연결된 노드를 <b>Lv.2</b>(최대 1이면 Lv.1)까지 올리면 선 아래 노드가 열립니다. 사용한 포인트 ${spent}</div>
+   <div class="tlay"><div class="tview tgrid" style="aspect-ratio:${W}/${H}"><svg viewBox="0 0 ${W} ${H}">${lines}${lit}</svg>${labs}${nodes}</div>${det}</div>`}
 ACT.tsel=d=>{labSel=d.k;sfx('click');R.lab();setTimeout(()=>{const e=$('.tdet');if(e&&e.getBoundingClientRect().top>innerHeight-120)e.scrollIntoView({behavior:'smooth',block:'nearest'})},30)};
 /* ---------- 유물: 카드형 ---------- */
 let relFilter='all';

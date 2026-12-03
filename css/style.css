@@ -504,3 +504,24 @@ body.stage .sheet:not(.mid):not(.wide){max-width:780px;margin-left:auto;margin-r
 /* v36 뽑기 화면 장비 막대 */
 .eqbar .eqgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:4px;max-height:92px;overflow-y:auto}
 .eqbar .eqi{border-width:2px;border-radius:8px}.eqbar .eqi .emo{font-size:18px}.eqbar .eqi em{font-size:8px}
+/* ===== 격자형 스킬 트리 (v38) ===== */
+.tview.tgrid{background:#1a2740;max-width:1000px;border:1px solid #2c3d5c;box-shadow:inset 0 0 60px rgba(0,0,0,.45)}
+.tlay .tview.tgrid{width:min(100%,800px)}
+.tgrid .tn{width:6.4%;border-radius:50%;border:3px solid #5a6378;background:#0e1626;box-shadow:0 2px 6px rgba(0,0,0,.6);overflow:visible}
+.tgrid .tn.sh-s{border-radius:16%}
+.tgrid .tn.sh-o{clip-path:none;border-radius:30%;width:7.4%}
+.tgrid .tn .ti2{width:84%;height:84%;border-radius:inherit;overflow:hidden;filter:grayscale(1) brightness(.85)}
+.tgrid .tn.sh-c .ti2{border-radius:50%}.tgrid .tn.sh-s .ti2{border-radius:12%}
+.tgrid .tn.lock{filter:none}.tgrid .tn.lock .ti2{filter:grayscale(1) brightness(.4)}.tgrid .tn.lock{border-color:#3a4256}
+.tgrid .tn.op:not(.got){border-color:#9aa3b5}
+.tgrid .tn.got .ti2{filter:none}
+.tgrid .tn.got{border-color:#4fd36b;box-shadow:0 0 8px rgba(79,211,107,.55)}
+.tgrid .tn.max{border-color:#f5b82e;box-shadow:0 0 10px rgba(245,184,46,.75)}
+.tgrid .tn.sh-o.max,.tgrid .tn.sh-o.got{box-shadow:0 0 16px rgba(255,241,168,.9)}
+.tgrid .tn em{bottom:-11px;background:none;border:0;font-size:12px;color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 2px #000;padding:0}
+.tgrid .tn.lock em{color:#9aa0ab}
+.tgrid .tn.can{animation:tcan2 1.6s ease-in-out infinite}@keyframes tcan2{0%,100%{box-shadow:0 0 0 0 rgba(245,184,46,0)}50%{box-shadow:0 0 0 5px rgba(245,184,46,.35)}}
+.tgrid .tn.sel{outline:3px solid #fff;outline-offset:3px}
+.tgrid .tn.sh-s::before,.tgrid .tn.sh-s::after{content:'';position:absolute;top:50%;width:0;height:0;border:5px solid transparent;transform:translateY(-50%);opacity:.0}
+.tgrid .tbl{background:rgba(10,16,30,.8);border:1px solid #33435f;font-size:11px;padding:1px 8px}
+@media(max-width:600px){.tgrid .tn{width:7.6%;border-width:2px}.tgrid .tn em{font-size:10px;bottom:-10px}.tgrid .tbl{font-size:9px;padding:0 5px}}
