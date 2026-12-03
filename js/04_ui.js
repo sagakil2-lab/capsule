@@ -162,7 +162,7 @@ R.main=()=>{
     {const bu={boss:true,bi:thIdx(st)+1,kind:'boss',sc:1.25*MHm/360,ph:0,anim:'',animT:9,stun:0,hitT:0,moving:false,dead:false};const bx=MWm*.8,by=gy()+6;
       if(st>S.best){ctx.save();ctx.globalAlpha=.9;drawEnemySpr(ctx,bu,bx,by,tt);ctx.restore()}else drawEnemySpr(ctx,bu,bx,by,tt);
       ctx.fillStyle='#fff';ctx.font='900 13px "Noto Sans KR",sans-serif';ctx.textAlign='center';ctx.shadowColor='#000';ctx.shadowBlur=6;ctx.fillText('BOSS · '+bossName(st),bx,by+24);ctx.shadowBlur=0}
-    if(!lay.length){const mc=ASSET.main_capsules;if(mc&&mc.img.naturalWidth){const h=MHm*.34,w=h*mc.img.naturalWidth/mc.img.naturalHeight,y=gy()-h+10+Math.sin(tt*1.6)*3;ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(MWm*.36,gy()+10,w*.42,9,0,0,7);ctx.fill();ctx.drawImage(mc.img,MWm*.36-w/2,y,w,h)}
+    if(!lay.length){const mc=ASSET.main_capsules;if(mc&&mc.img.naturalWidth){const h=MHm*.25,w=h*mc.img.naturalWidth/mc.img.naturalHeight,y=gy()-h+10+Math.sin(tt*1.6)*3;ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(MWm*.36,gy()+10,w*.42,9,0,0,7);ctx.fill();ctx.drawImage(mc.img,MWm*.36-w/2,y,w,h)}
       ctx.fillStyle='#fff';ctx.font='900 15px "Noto Sans KR",sans-serif';ctx.textAlign='center';ctx.shadowColor='#000';ctx.shadowBlur=6;ctx.fillText('캡슐을 돌려 영웅을 깨우세요',MWm*.36,gy()+45);ctx.shadowBlur=0}}};
 ACT.stgo=d=>{S.sel=+d.n;save();sfx('click');R.main()};
 ACT.stg=d=>{sfx('click');S.sel+=+d.d;save();R.main()};

@@ -20,6 +20,7 @@ def data_uri(path):
 SPRITE_SCALE = 1.0
 FX_SCALE = 1.0
 PORTRAIT_SCALE = 1.0
+ICON_SCALE = 1.0
 
 def shrunk_uri(path, scale=None):
     scale = scale or SPRITE_SCALE
@@ -40,6 +41,8 @@ def inline_assets(obj, audio_dir, key=None):
         return [inline_assets(v, audio_dir) for v in obj]
     if isinstance(obj, str) and PORTRAIT_SCALE < 1 and re.match(r'assets/img/(soldier|archer|mage|priest|rogue)_', obj):
         return shrunk_uri(os.path.join(ROOT, obj), PORTRAIT_SCALE)
+    if isinstance(obj, str) and ICON_SCALE < 1 and re.match(r'assets/img/(tree_|relic_|card_|role_|route_|por_|main_|equip_|syn_|shop_)', obj):
+        return shrunk_uri(os.path.join(ROOT, obj), ICON_SCALE)
     if isinstance(obj, str) and FX_SCALE < 1 and obj.startswith('assets/fx/'):
         return shrunk_uri(os.path.join(ROOT, obj), FX_SCALE)
     if isinstance(obj, str) and obj.startswith('assets/'):
@@ -57,7 +60,10 @@ def main():
     ap.add_argument('--fx-scale', type=float, default=1.0, help='이펙트 프레임 축소 비율 (미리보기 용량 줄이기, Pillow 필요)')
     ap.add_argument('--portrait-scale', type=float, default=1.0, help='전직 초상화 축소 비율 (미리보기 용량 줄이기, Pillow 필요)')
     ap.add_argument('--out', default=os.path.join(ROOT, 'dist', 'capsule_chronicle.html'))
+    ap.add_argument('--icon-scale', type=float, default=1.0, help='아이콘·대화 초상 축소 비율 (미리보기 용량 줄이기, Pillow 필요)')
     a = ap.parse_args()
+    global ICON_SCALE
+    ICON_SCALE = a.icon_scale
     global SPRITE_SCALE
     SPRITE_SCALE = a.sprite_scale
     global FX_SCALE

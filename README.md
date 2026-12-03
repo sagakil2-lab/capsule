@@ -57,10 +57,10 @@ tools/build_single.py   미리보기용 단일 HTML 만들기
 - **같은 이름으로 교체**: `assets/` 안의 파일을 같은 이름·형식으로 덮어쓰면 됩니다.
 - **형식이 바뀌는 경우** (예: `.wav` → `.mp3`): `js/data/` 안의 해당 경로도 함께 고칩니다.
 - **새 효과음**: `assets/sound/sfx/`에 넣고 `js/data/sound.js`에 `"키":"assets/sound/sfx/파일"`을 추가합니다. 키 이름은 게임의 `sfx('키')` 호출과 같아야 합니다.
-- **선택 그림** (없어도 실행됨, 넣으면 자동 사용 · PNG 투명 배경):
-  - `assets/img/por_miyo.png` 미오 대화 초상 · `assets/img/por_miyo_tut.png` 튜토리얼 안내용 미오
-  - `assets/img/por_you.png` 지휘관 대화 초상 · `assets/img/por_nox.png` 녹스 대화 초상
-  - `assets/img/main_capsules.png` 스테이지 선택 화면의 캡슐 더미
+- **대화 초상·캡슐 더미** (v32부터 포함, `js/data/art.js`에 등록됨 · 교체하려면 같은 이름 .webp로 덮어쓰기):
+  - `assets/img/por_miyo.webp` 미오 대화 초상 · `assets/img/por_miyo_tut.webp` 튜토리얼 안내용 미오
+  - `assets/img/por_you.webp` 지휘관 대화 초상 · `assets/img/por_nox.webp` 녹스 대화 초상
+  - `assets/img/main_capsules.webp` 스테이지 선택 화면의 캡슐 더미
 - 게임 안 **설정 → 에셋 불러오기**로 넣은 파일은 브라우저 저장소(IndexedDB)에만 저장되고, 이 폴더에는 반영되지 않습니다.
 
 ## 단일 HTML 미리보기 만들기
