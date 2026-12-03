@@ -2,7 +2,7 @@
 let B=null,CV={},CURST=1;
 function newBattle(st,rd){
   CURST=st;
-  const th=themeOf(st),boss=rd===CFG.rounds;let scale=CFG.eBase*(st===1?.8:st===2?.9:st>4?CFG.midEase:1)*themePow(th)*stG(st)*(1+(rd-1)*.1)*CFG.diff[S.set.diff]*Math.pow(1.15,cardN('cursed'));const RT=curRoute()||ROUTES.flat;scale*=RT.em>1?1+(RT.em-1)*(1-.1*S.up.elite)*(1-.05*relicLv('compass')):RT.em;
+  const th=themeOf(st),boss=rd===CFG.rounds;let scale=CFG.eBase*(st===1?.8:st===2?.9:st>4?CFG.midEase:1)*wallM(st)*themePow(th)*stG(st)*(1+(rd-1)*.1)*CFG.diff[S.set.diff]*Math.pow(1.15,cardN('cursed'));const RT=curRoute()||ROUTES.flat;scale*=RT.em>1?1+(RT.em-1)*(1-.1*S.up.elite)*(1-.05*relicLv('compass')):RT.em;
   const FU=S.run.units.filter(u=>u.pos==='f');squadLayout(FU.filter(u=>u.fx==null),[250,195,140],[[200],[165,235],[135,200,265]]).forEach(p=>{p.u.fx=p.x;p.u.fy=p.y});const allies=FU.map(u=>mkAlly(u,clamp(u.fx,AX0,AX1),clamp(u.fy,AY0,AY1),FU.length>6?.84:.95));
   const enemies=[];
   /* 라운드마다 적 구성은 한 번만 정하고 저장 (뽑기·재배치로 화면을 다시 그려도 적이 바뀌지 않음) */
@@ -11,7 +11,7 @@ function newBattle(st,rd){
   else{const n=Math.max(1,Math.min(7,2+Math.ceil(rd*.5)+(st>=3?1:0)+(st>=10?1:0)+RT.n2-(st===1&&rd<=2?1:0)));const sl=[[390,200],[390,262],[390,138],[445,170],[445,232],[500,140],[500,260]];for(let i=0;i<n;i++)enemies.push(mkEnemy(ek[i],scale,sl[i][0],sl[i][1],th))}
   const xf=(S.run&&S.run.foes&&S.run.foes[rd])||[],xs=[[455,112],[455,288],[520,200],[540,120],[540,280],[575,200]];xf.forEach((k,i)=>{const p=xs[i%xs.length];enemies.push(mkEnemy(EK[k]?k:pick(th.k),scale,p[0]+(i>=xs.length?-20:0),p[1],th))});
   const Bn={route:RT,stage:st,round:rd,boss,th,allies,enemies,units:[...allies,...enemies],proj:[],parts:[],flo:[],ev:[],drops:[],fx:[],warn:[],stat:{},loot:{gold:0,items:[],sold:0,cubes:0},time:0,fightT:0,state:'ready',speed:S.set.speed,shake:0,flash:0,endT:0,done:false};applyMods(Bn,FU);return Bn}
-function applyMods(Bn,F){const c=synCount(F),L=j=>synLv(c[j]),harm=JOB_KEYS.every(j=>c[j]>=1),n=F.length,R=relicLv;
+function applyMods(Bn,F){const c=synCount(F),L=j=>synLv(c[j]),harm=FIGHT_KEYS.every(j=>c[j]>=1),n=F.length,R=relicLv;
   for(const a of Bn.allies){const has=j=>a.jobs.includes(j),bs=a.bs||{};let df=1,as=1,cd=1,cr=0,cdm=1.6+(bs.critD||0),sk=(1+S.up.skill*.06)*(1+(bs.skP||0)),dr=bs.dr||0,hm=Math.max(.3,1+(bs.healP||0)),rg=0,all=1,at=1;
     if(L('soldier'))df*=L('soldier')>1?1.5:1.25;if(L('soldier')>1&&has('soldier'))dr+=.15;
     if(L('archer'))as*=L('archer')>1?1.25:1.12;if(L('archer')>1&&has('archer'))cr+=.2;
@@ -19,6 +19,7 @@ function applyMods(Bn,F){const c=synCount(F),L=j=>synLv(c[j]),harm=JOB_KEYS.ever
     if(L('priest'))rg=L('priest')>1?.02:.01;if(L('priest')>1)hm*=1.3;
     if(L('rogue'))cr+=L('rogue')>1?.18:.1;if(L('rogue')>1)cdm+=.4;
     if(harm)all*=1.1;
+    {const AS=Bn._as||(Bn._as=astroSum());at*=1+AS.atk;as*=1+AS.spd;if(L('astro')>1)at*=1.08}
     if(R('core')&&has('mage'))sk*=1.15+.07*R('core');
     if(R('hawk')&&has('archer'))cdm+=.2+.1*R('hawk');
     if(R('bulwark')&&has('soldier'))dr+=.06+.03*R('bulwark');
@@ -31,7 +32,7 @@ function applyMods(Bn,F){const c=synCount(F),L=j=>synLv(c[j]),harm=JOB_KEYS.ever
     cdm+=.1*U.critd;if(has('rogue'))cdm+=.08*U.rog;if(has('soldier')){hpm*=1+.06*U.sol;df*=1+.06*U.sol}if(has('archer'))at*=1+.06*U.arc;if(has('mage'))sk*=1+.08*U.mag;if(has('priest'))hm*=1+.08*U.pri;if(a.job2)all*=1+.05*U.hyb;
     rg+=.003*U.regen;dr+=.02*U.guard+rl('halo',.04,.02);cr+=rl('lens',.05,.02);hpm*=1+rl('heart',.1,.05);at*=1+rl('whet',.08,.04);as*=1+rl('boots',.06,.03);cd*=1-rl('hourglass',.06,.03);
     if(hasCard('iron')&&has('soldier'))hpm*=1.3;if(hasCard('eagle')&&has('archer'))at*=1.3;if(hasCard('overload')&&has('mage'))cd*=.75;if(hasCard('grace')&&has('priest'))hm*=1.5;if(hasCard('poison')&&has('rogue'))cdm+=.6;if(hasCard('hybrid_bless')&&a.job2)all*=1.25;if(hasCard('elite')&&n<=4){at*=1.25;hpm*=1.25}a.mhp*=hpm;
-    a.mhp*=all;a.hp=a.mhp;a.atk*=all*at;a.def*=all*df;a.spd*=as;a.cd*=cd;a.crit=Math.min(.9,a.crit+cr);a.cdm=cdm;a.skd=sk;a.dr=Math.min(.6,dr);a.healm=hm;a.regen=rg;a.ls=(bs.ls||0)+rl('fang',.03,.015);a.dodge=Math.min(.6,(bs.dodge||0)/100+.015*U.dodge+rl('mirror',.04,.02));a.sh=a.mhp*(S.up.shield*.04+(bs.shP||0)+rl('aegis',.08,.04))}
+    a.mhp*=all;a.hp=a.mhp;a.atk*=all*at;a.def*=all*df;a.spd*=as;a.cd*=cd;a.crit=Math.min(.9,a.crit+cr);a.cdm=cdm;a.skd=sk;a.dr=Math.min(.6,dr);a.healm=hm;a.regen=rg;a.ls=(bs.ls||0)+rl('fang',.03,.015);a.dodge=Math.min(.6,(bs.dodge||0)/100+.015*U.dodge+rl('mirror',.04,.02));a.sh=a.mhp*(S.up.shield*.04+(bs.shP||0)+rl('aegis',.08,.04)+[0,.08,.16][L('astro')])}
   const rv=(k,a,b)=>R(k)?a+b*R(k):0;Bn.mods={pierce:Math.min(.6,.06*S.up.pierce),open:.08*S.up.opening,bossd:.06*S.up.bossd+rv('giant',.12,.06),swarm:rv('swarm',.08,.04),axe:rv('axe',.2,.1),thorn:rv('thorn',.1,.05),aid:rv('aid',.2,.08),stand:rv('stand',.3,.15),blood:rv('blood',.03,.015),frost:rv('frostorb',.06,.03),venom:rv('venom',.08,.04),thunder:rv('thunder',.6,.3),resolve:rv('resolve',.15,.05),war:hasCard('warcry'),gold:1+(R('greed')?.1+.05*R('greed'):0)+(hasCard('loot')?.4:0)+.06*S.up.killg,drumT:R('drum')?8:0,drumV:.2+.1*R('drum'),rev:R('phoenix')?.2+.1*R('phoenix'):0,revUsed:false}}
 function mkAlly(u,x,y,sc){const s=stats(u),jb=[u.job].concat(u.job2?[u.job2]:[]),j=JOBS[u.job],cdv=jb.reduce((a,k)=>a+JOBS[k].sk.cd,0)/jb.length;return{side:'a',id:u.id,job:u.job,job2:u.job2||'',jobs:jb,star:u.star||1,skIdx:0,anim:'',animT:9,animDur:.4,animV:0,tier:u.tier,path:u.path,name:unitName(u),x,y,hp:s.hp,mhp:s.hp,atk:s.atk,def:s.def,spd:s.spd,crit:s.crit/100,cd:cdv/(1+s.cdr/100),bs:{critD:s.critD,ls:s.ls,dodge:s.dodge,dr:s.dr,skP:s.skP,healP:s.healP,shP:s.shP},skm:skmU(u),rng:j.rng,range:j.rng?({archer:140,mage:130,priest:122}[u.job]||130):24,mv:52,moving:false,atkT:rand(0,.6),skT:rand(1,3),stun:0,sc:sc||1.2,ph:rand(0,6),dead:false,dd:0,hitT:0,lt:0,lx:0,ly:0,swT:0}}
 function mkEnemy(kind,scale,x,y,th,boss){const e=boss?{hp:9,atk:1.6,def:1.2,spd:.8,rng:0,sc:1.7}:EK[kind];const hp=150*scale*e.hp;
@@ -79,7 +80,7 @@ function rise(x,y,col,n=8){for(let i=0;i<n;i++)B.parts.push({x:x+rand(-14,14),y:
 function shoot(src,tgt,kind,cb,delay=0){B.proj.push({sx:src.x+14,sy:src.y-30*src.sc,tx:tgt.x,ty:tgt.y-24*tgt.sc,t:-delay,dur:kind==='arrow'?.22:.32,kind,cb})}
 function hit(src,t,raw,o={}){if(t.dead)return 0;if(t.dodge&&!o.nododge&&Math.random()<t.dodge){flo(t.x,t.y-50*t.sc,'회피','#cfe6ff');return 0}const M=B.mods||{},sa=src.side==='a';
   let dmg=raw/(1+t.def*(sa?1-(M.pierce||0):1)/(raw*1.2))*rand(.92,1.08);
-  if(sa){if(M.open&&B.fightT<6)dmg*=1+M.open;if(t.boss)dmg*=1+(M.bossd||0);else dmg*=1+(M.swarm||0);if(M.axe&&t.hp<t.mhp*.3)dmg*=1+M.axe;if(src.bl)dmg*=1+src.bl*M.blood;if(M.stand&&B.aliveA===1)dmg*=1+M.stand}
+  if(sa){if(src.buffT>0)dmg*=1+(src.buffA||0);if(M.open&&B.fightT<6)dmg*=1+M.open;if(t.boss)dmg*=1+(M.bossd||0);else dmg*=1+(M.swarm||0);if(M.axe&&t.hp<t.mhp*.3)dmg*=1+M.axe;if(src.bl)dmg*=1+src.bl*M.blood;if(M.stand&&B.aliveA===1)dmg*=1+M.stand}
   else if(t.side==='a'&&M.resolve&&t.hp<t.mhp*.25)dmg*=1-M.resolve;const cr=o.crit||Math.random()<src.crit;if(src.side==='a'&&B.mods&&B.mods.war&&B.fightT<6)dmg*=1.4;if(cr)dmg*=src.cdm||1.6;if(t.dr)dmg*=1-t.dr;if(t.side==='e'&&!t.boss&&B.enemies.some(g=>g.role==='guard'&&!g.dead&&g!==t&&Math.hypot(g.x-t.x,g.y-t.y)<120))dmg*=.7;dmg=Math.max(1,Math.round(dmg));if(t.sh>0){const ab=Math.min(t.sh,dmg);t.sh-=ab;dmg=Math.max(0,dmg-ab)}
   t.hp-=dmg;t.hitT=.15;statAdd(src,'d',dmg);
   if(sa&&t.side==='e'&&!t.dead){if(M.frost&&Math.random()<M.frost)t.slow=1.5;if(M.venom&&Math.random()<M.venom)t.psn={d:src.atk*.3,t:3}}
@@ -115,6 +116,7 @@ function basic(u){const foes=alive(u.side==='a'?'e':'a');
 function skill(u){if(u.side==='e')return castSkill(u,'');const n=u.jobs.length;for(let k=0;k<n;k++){const jb=u.jobs[(u.skIdx+k)%n];if(castSkill(u,jb)){u.skIdx=(u.skIdx+k+1)%n;u.anim='skl';u.animT=0;u.animDur=.75;return true}}return false}
 function castSkill(u,jb){const foes=alive(u.side==='a'?'e':'a'),m=(u.skm||1)*(u.skd||1);
   if(u.side==='e'){if(!u.boss)return false;u.skT=u.cd*.85;setAtk(u);u.animDur=.8;bossSkill(u);return true}
+  if(jb==='astro'){if(!foes.length)return false;u.skT=u.cd;u.swT=.5;sfx('s_astro');flo(u.x,u.y-76,JOBS.astro.sk.n,'#cfe6ff',1);const pw=(u.path==='B'?1.6:1)*m;for(const a of alive('a')){a.buffT=5;a.buffA=.15*pw;a.buffS=.12*pw;a.sh=(a.sh||0)+a.mhp*.06*pw;playFx(fxOk('astro_bless')?'astro_bless':'haste',a.x,a.y-20,56,.7)}playFx(fxOk('astro_cast')?'astro_cast':'synergy_on',u.x,u.y-40,110,.8);setTimeout(()=>sfx('astro_buff'),350);ring(u.x,u.y,'#cfe6ff',90,.6);return true}
   if(jb==='priest'){if(!alive('a').some(a=>a.hp<a.mhp*.9))return false;u.skT=u.cd;u.swT=.4;sfx('s_priest');flo(u.x,u.y-76,JOBS.priest.sk.n,'#7dffb0',1);for(const a of alive('a')){heal(a,u.atk*2.2*m*(u.healm||1),u);ring(a.x,a.y,'#7dffb0',40,.5);playFx('heal',a.x,a.y-12,40,.65)}return true}
   if(!foes.length)return false;if(jb!=='priest'){const t0=nearest(u,foes),dd=Math.hypot(t0.x-u.x,t0.y-u.y);if(dd>(jb==='rogue'?150:u.range*1.1+6+(t0.boss?10:0)))return false}u.skT=u.cd;sfx('s_'+jb);flo(u.x,u.y-76,JOBS[jb].sk.n,'#ffe27a',1);
   if(jb==='soldier'){const t=nearest(u,foes);lunge(u,t);u.swT=.4;after(.15,()=>{playFx('shieldbash',t.x,t.y-18,62,.45);ring(t.x,t.y-10,'#9fd0ff',70,.4);hit(u,t,u.atk*2.2*m,{stun:1.4});B.shake=.5})}
@@ -126,7 +128,7 @@ function castSkill(u,jb){const foes=alive(u.side==='a'?'e':'a'),m=(u.skm||1)*(u.
 function stepUnit(u,dt){u.animT+=dt;if(u.hitT>0)u.hitT-=dt;if(u.lt>0)u.lt-=dt;if(u.swT>0)u.swT-=dt;if(u.dead){u.dd+=dt;return}
   if(B.state!=='fight'){u.moving=false;return}if(u.psn&&u.psn.t>0){u.psn.t-=dt;const pd=u.psn.d*dt;u.hp-=pd;statAdd(u,'t',pd);u.pf=(u.pf||0)+dt;if(u.pf>.6){u.pf=0;playFx('poison_tick',u.x,u.y-24*u.sc,40,.5);flo(u.x,u.y-46*u.sc,'독','#8fdc5a')}if(u.hp<=0){die(u);return}}if(u.slow>0)u.slow-=dt;if(u.stun>0){u.stun-=dt;u.moving=false;return}
   if(u.side==='e'&&u.role)roleTick(u,dt);
-  u.atkT-=dt*(u.side==='a'&&B.mods&&B.mods.stand&&B.aliveA===1?1+B.mods.stand:1)*(u.slow>0?.6:1)*(u.side==='a'&&B.mods&&B.fightT<B.mods.drumT?1+B.mods.drumV:1);u.skT-=dt;if(u.regen){u.hp=Math.min(u.mhp,u.hp+u.mhp*u.regen*dt);u.rgT=(u.rgT||rand(0,3))+dt;if(u.rgT>3.5&&u.hp<u.mhp){u.rgT=0;playFx('regen',u.x,u.y-20*u.sc,50,.7)}}
+  if(u.buffT>0)u.buffT-=dt;u.atkT-=dt*(u.buffT>0?1+(u.buffS||0):1)*(u.side==='a'&&B.mods&&B.mods.stand&&B.aliveA===1?1+B.mods.stand:1)*(u.slow>0?.6:1)*(u.side==='a'&&B.mods&&B.fightT<B.mods.drumT?1+B.mods.drumV:1);u.skT-=dt;if(u.regen){u.hp=Math.min(u.mhp,u.hp+u.mhp*u.regen*dt);u.rgT=(u.rgT||rand(0,3))+dt;if(u.rgT>3.5&&u.hp<u.mhp){u.rgT=0;playFx('regen',u.x,u.y-20*u.sc,50,.7)}}
   const foes=alive(u.side==='a'?'e':'a');if(!foes.length){u.moving=false;return}
   if(u.skT<=0){if(skill(u))return;u.skT=.5}
   const tgt=nearest(u,foes),dx=tgt.x-u.x,dy=tgt.y-u.y,d=Math.hypot(dx,dy)||1,reach=u.range+(tgt.boss?10:0);
@@ -199,7 +201,9 @@ ACT.bstart=()=>{if(!S.run||pulling)return;if(!B||B.state!=='ready')return;if(!fU
 ACT.bspd=()=>{const v=(S.set.speed||1)%3+1;S.set.speed=v;if(B)B.speed=v;save();const e=$('#bspd');if(e)e.textContent='x'+v};
 ACT.retreat=()=>{if(B.state==='fight')confirmBox('후퇴하면 이번 라운드 전투를 처음부터 다시 시작합니다.',()=>{flushDrops();go('draw')},'후퇴');else go('draw')};
 function endBattle(win){const r=S.run;if(r)r.lastStat=statList();
-  if(!win){sfx('lose');openModal(`<div class="bn red"><span>패배…</span></div><p style="text-align:center;font-size:14px;line-height:1.6">영웅들이 쓰러졌습니다.<br>위로 금화가 조금 주어집니다. 소환과 합성, 장비 장착으로 전열을 정비해 재도전하세요.</p>${statsHtml(statList())}<div class="grid2"><button class="btn ghost" data-act="giveup2">원정 포기</button><button class="btn" data-act="retry">재도전 준비</button></div>`,'mid',true);$('#mroot .mod').dataset.lock=1;return}
+  if(!win){sfx('lose');if(r){r.lives=(r.lives==null?CFG.lives+(S.up.life||0):r.lives)-1;save()}const lv=r?r.lives:0;
+    if(lv<=0){openModal(`<div class="bn red"><span>원정 실패</span></div><p style="text-align:center;font-size:14px;line-height:1.6">남은 목숨이 없습니다. 이번 원정은 여기까지입니다.<br>모은 🪙 골드로 <b>스킬트리</b>와 <b>유물</b>을 강화해 더 강해진 뒤 다시 도전하세요.</p>${statsHtml(statList())}<button class="btn" style="width:100%" data-act="giveup2">돌아가서 강해지기</button>`,'mid',true);$('#mroot .mod').dataset.lock=1;return}
+    openModal(`<div class="bn red"><span>패배…</span></div><p style="text-align:center;font-size:14px;line-height:1.6">영웅들이 쓰러졌습니다. 남은 목숨 <b style="color:#ff6a6a">${'❤️'.repeat(lv)}${'🖤'.repeat(Math.max(0,CFG.lives+(S.up.life||0)-lv))}</b><br>위로 금화가 조금 주어집니다. 소환과 합성, 장비 장착으로 전열을 정비해 재도전하세요.</p>${statsHtml(statList())}<div class="grid2"><button class="btn ghost" data-act="giveup2">원정 포기</button><button class="btn" data-act="retry">재도전 준비</button></div>`,'mid',true);$('#mroot .mod').dataset.lock=1;return}
   if(!(B.boss&&jingle('jingle_stage_clear')))sfx('win');const st=B.stage,g=stG(st),loot=B.loot;let gems=0,stn=0,bonus=0,newChar=null,newRel=null;
   const winG=Math.round(baseCost(st)*3*(1+.08*S.up.winG));r.gold+=winG;if(relicLv('piggy')&&!B.boss)r.gold+=Math.round(r.gold*(.03+.015*relicLv('piggy')));
   let clear=false,first=false;
