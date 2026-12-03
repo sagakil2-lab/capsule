@@ -9,11 +9,11 @@ const rand=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>Math.floor(rand(a,b+1)), pick
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const fmt=n=>{n=Math.floor(n);if(typeof S!=='undefined'&&S&&S.set&&S.set.lang==='en'){if(n>=1e9)return (n/1e9).toFixed(1)+'B';if(n>=1e6)return (n/1e6).toFixed(1)+'M';if(n>=1e4)return (n/1e3).toFixed(n>=1e5?0:1)+'K';return n.toLocaleString('en-US')}if(n>=1e8)return (n/1e8).toFixed(1)+'억';if(n>=1e4)return (n/1e4).toFixed(n>=1e5?0:1)+'만';return n.toLocaleString('en-US')};
 
-const CFG={stages:30,rounds:10,itemMax:24,enemyGrowth:1.36,lateGrowth:1.32,lateFrom:15,abyssGrowth:1.22,tierGrowth:2.1,resGrowth:1.2,tierEvery:4,eBase:1.25,midEase:1,metaExp:.8,treeG:2.1,goldBase:18,pullCost:22,startPulls:7,baseSlots:6,bagStart:2,bagMax:6,diff:[0.8,1,1.3]};
+const CFG={stages:30,rounds:10,itemMax:24,enemyGrowth:1.36,lateGrowth:1.31,lateFrom:15,abyssGrowth:1.22,tierGrowth:2.1,resGrowth:1.2,tierEvery:4,eBase:1.25,midEase:1,lives:3,wallK:[1,1,1.4,1.2,1.12,1.06,1],metaExp:.8,treeG:2.1,goldBase:18,pullCost:22,startPulls:7,baseSlots:6,bagStart:2,bagMax:6,diff:[0.8,1,1.3]};
 const STATU={atk:{ico:'⚔️',n:'공격력',per:4},hp:{ico:'❤️',n:'체력',per:4},def:{ico:'🛡️',n:'방어력',per:4},spd:{ico:'💨',n:'공격 속도',per:2},crit:{ico:'💥',n:'치명타 확률',per:1.5}};
 const STAT_MAX=20,statCost=l=>Math.ceil(1+l*.5);
 const BW=640,BH=300,AX0=30,AX1=300,AY0=112,AY1=288;
-const UP0=()=>({atk:0,hp:0,def:0,spd:0,crit:0,skill:0,shield:0,rslot:0,gold0:0,cube0:0,luck:0,tierp:0,critd:0,pierce:0,opening:0,regen:0,dodge:0,guard:0,killg:0,discount:0,star:0,sol:0,arc:0,mag:0,pri:0,rog:0,hyb:0,bag0:0,slot0:0,ballR:0,ballE:0,mercy:0,winG:0,cubeW:0,bossd:0,clearG:0,elite:0});
+const UP0=()=>({atk:0,hp:0,def:0,spd:0,crit:0,skill:0,shield:0,rslot:0,gold0:0,cube0:0,luck:0,tierp:0,critd:0,pierce:0,opening:0,regen:0,dodge:0,guard:0,killg:0,discount:0,star:0,sol:0,arc:0,mag:0,pri:0,rog:0,hyb:0,bag0:0,slot0:0,ballR:0,ballE:0,mercy:0,winG:0,cubeW:0,bossd:0,clearG:0,elite:0,life:0});
 const PROBU={luck:{ico:'🍀',n:'소환 등급 확률',max:5,cost:[3,6,10,15,22],d:l=>'영웅 '+(8.5+4*l)+'% · 전설 '+(1.5+2*l)+'%'},
  tierp:{ico:'💠',n:'고단계 소환 확률',max:5,cost:[4,8,13,19,27],d:l=>'소환 영웅이 한 단계 높게 나올 확률 '+(l*10)+'%'}};
 const BAG_COST=[3,6,10,15],GRADE_COST=[0,2,5,12];
@@ -22,15 +22,19 @@ const JOBS={
  archer:{name:'궁사',ico:'🏹',role:'원거리 · 연사',hp:90,atk:20,def:2,spd:1.1,rng:1,sk:{n:'일제 사격',cd:5.5,d:'화살 4발을 무작위 적에게 퍼붓습니다.'}},
  mage:{name:'마법사',ico:'🔮',role:'원거리 · 광역',hp:80,atk:24,def:2,spd:.8,rng:1,sk:{n:'화염 폭발',cd:6.5,d:'적 무리를 폭발로 휩씁니다.'}},
  priest:{name:'사제',ico:'✨',role:'지원 · 치유',hp:105,atk:9,def:3,spd:.9,rng:1,sk:{n:'치유의 빛',cd:7,d:'아군 전체를 회복시킵니다.'}},
- rogue:{name:'도적',ico:'🗡️',role:'전열 · 암습',hp:95,atk:22,def:3,spd:1.3,rng:0,sk:{n:'암습',cd:5,d:'체력이 가장 낮은 적을 치명타로 베어냅니다.'}}
+ rogue:{name:'도적',ico:'🗡️',role:'전열 · 암습',hp:95,atk:22,def:3,spd:1.3,rng:0,sk:{n:'암습',cd:5,d:'체력이 가장 낮은 적을 치명타로 베어냅니다.'}},
+ astro:{name:'점성가',ico:'🔭',role:'보조 · 소환·버프',sup:1,hp:70,atk:4,def:2,spd:.7,rng:1,sk:{n:'별자리 축복',cd:9,d:'아군 전체의 공격력과 공격 속도를 잠시 올리고 작은 보호막을 씌웁니다.'}}
 };
+/* 보조 직업: 전투력은 매우 약하지만 편성(전장)에 있으면 뽑기 성급·전직 영웅 확률을 올리거나 아군을 강화합니다 */
+const SUP_KEYS=Object.keys(JOBS).filter(k=>JOBS[k].sup),FIGHT_KEYS=Object.keys(JOBS).filter(k=>!JOBS[k].sup);
 const JOB_KEYS=Object.keys(JOBS);
 const TREE={
  soldier:{r1:'견습병',A:{n:'수호',st:['방패병','성기사','천공기사','수호왕']},B:{n:'검투',st:['검투사','전쟁군주','용기사','전장의 신']}},
  archer:{r1:'견습 궁수',A:{n:'저격',st:['저격수','매의 눈','신궁','별빛 궁성']},B:{n:'연사',st:['연발 궁수','질풍 사수','숲의 군주','바람의 화신']}},
  mage:{r1:'견습 마법사',A:{n:'화염',st:['화염술사','폭염 마도사','화룡술사','태양의 현자']},B:{n:'빙뇌',st:['냉기술사','뇌전술사','별의 마도사','원소의 군주']}},
  priest:{r1:'수련 사제',A:{n:'치유',st:['치유사','주교','성인','세라핌']},B:{n:'심판',st:['심판관','퇴마사','빛의 집행자','신의 대리인']}},
- rogue:{r1:'견습 도적',A:{n:'암살',st:['암살자','섀도 블레이드','밤의 군주','그림자 왕']},B:{n:'쌍검',st:['쌍검객','괴도','환영 군주','도적왕']}}
+ rogue:{r1:'견습 도적',A:{n:'암살',st:['암살자','섀도 블레이드','밤의 군주','그림자 왕']},B:{n:'쌍검',st:['쌍검객','괴도','환영 군주','도적왕']}},
+ astro:{r1:'견습 점성가',A:{n:'성운',st:['점성술사','별읽는 자','운명술사','별의 예언자']},B:{n:'축복',st:['축복술사','성가 시인','별빛 합창장','천구의 지휘자']}}
 };
 const stageIdx=r=>r>=10?3:r>=7?2:r>=4?1:0;
 function className(job,path,r){if(r<=1)return TREE[job].r1;const p=TREE[job][path||'A'],si=stageIdx(r),off=r-[2,4,7,10][si];return(off===1?'상급 ':off>=2?'정예 ':'')+p.st[si]}
@@ -117,7 +121,9 @@ const PROF={
  priest:{A:{m:{hp:1.2,atk:.9},per:{healP:.15,shP:.03},pro:'치유량 · 체력 · 보호막',con:'공격력 -10%'},
          B:{m:{atk:1.35,def:.9},per:{crit:3,skP:.06,healP:-.08},pro:'공격력 · 치명 · 스킬 피해',con:'치유량 감소 · 방어 -10%'}},
  rogue:{A:{m:{atk:1.15,hp:.85},per:{crit:5,critD:.2},pro:'치명 · 치명 피해',con:'체력 -15%'},
-        B:{m:{spd:1.15,atk:.95},per:{dodge:5,ls:.03},pro:'공격 속도 · 회피 · 흡혈',con:'공격력 -5%'}}};
+        B:{m:{spd:1.15,atk:.95},per:{dodge:5,ls:.03},pro:'공격 속도 · 회피 · 흡혈',con:'공격력 -5%'}},
+ astro:{A:{m:{atk:.9},per:{},pro:'편성 시 뽑기 2성·3성·전직 영웅 확률 크게 증가',con:'전투 능력 거의 없음'},
+        B:{m:{hp:1.15},per:{shP:.04},pro:'편성 시 아군 공격·공속 상시 증가 · 축복 스킬 강화',con:'전투 능력 거의 없음'}}};
 const promoN=t=>t>=10?4:t>=7?3:t>=4?2:t>=2?1:0;
 /* SSR(전설) 영웅만 갖고 태어나는 특성 — 합성하면 결과 영웅이 이어받습니다 (최대 2개) */
 const TRAITS={
@@ -131,3 +137,14 @@ const TRAITS={
 const TRAIT_K=Object.keys(TRAITS);
 const gmOf=u=>u.gq||GR[u.grade||0].m;
 const gradeOfQ=q=>{let g=0;for(let i=0;i<GR.length;i++)if(q>=GR[i].m-1e-6)g=i;return g};
+
+/* 점성가 보조 효과: 전장에 배치된 점성가의 성급(★)·전직 단계에 비례
+   견습/성운계 : 뽑기 2성 확률, 3성 확률(2차 전직부터), 전직 영웅 확률
+   축복계      : 아군 공격·공격 속도 상시 증가 */
+function astroPow(u){const rk=u.tier>=10?4:u.tier>=7?3:u.tier>=4?2:u.tier>=2?1:0;return{rk,st:u.star||1}}
+function astroFx(u){const{rk,st}=astroPow(u),A=u.path!=='B';return A?{s2:(.03+.02*rk)*st,s3:rk>=2?(.01*(rk-1))*st:0,pr:(.01+.01*rk)*st,atk:0,spd:0}:{s2:.01*st,s3:0,pr:0,atk:(.03+.025*rk)*st,spd:(.02+.015*rk)*st}}
+function astroSum(){const r=S.run;const o={s2:0,s3:0,pr:0,atk:0,spd:0};if(!r)return o;for(const u of r.units){if(u.pos!=='f'||u.job!=='astro')continue;const f=astroFx(u);for(const k in o)o[k]+=f[k]}o.s2=Math.min(.45,o.s2);o.s3=Math.min(.15,o.s3);o.pr=Math.min(.2,o.pr);o.atk=Math.min(.6,o.atk);o.spd=Math.min(.4,o.spd);return o}
+function astroTxt(u){const f=astroFx(u),p=v=>Math.round(v*100)+'%';return[f.s2?'뽑기 2성 +'+p(f.s2):'',f.s3?'3성 +'+p(f.s3):'',f.pr?'전직 영웅 +'+p(f.pr):'',f.atk?'아군 공격 +'+p(f.atk):'',f.spd?'공속 +'+p(f.spd):''].filter(Boolean).join(' · ')}
+
+/* 초반 벽: 3스테이지부터 적 배율을 올려, 메타 성장(스킬트리·유물) 없이 3스테이지를 넘기 어렵게. 7스테이지 이후는 마지막 값 유지 */
+const wallM=st=>{const w=CFG.wallK;return w[Math.min(st,w.length)-1]};

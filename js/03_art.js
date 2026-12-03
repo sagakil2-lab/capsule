@@ -1,7 +1,7 @@
 /* ---------------- 아트(절차적 치비 스프라이트) ---------------- */
 const OUT='#141a30';
 const JCOL={soldier:{a:'#c9d3e6',a2:'#8a97b5',t:'#3f78d8',hair:'#243a7a'},archer:{a:'#86c77a',a2:'#4a8a4a',t:'#e3c35a',hair:'#8a5a2a'},
- mage:{a:'#a68be0',a2:'#6a4fb0',t:'#ffd86b',hair:'#dfe3ff'},priest:{a:'#f4f1e6',a2:'#cfc9b0',t:'#ffcf5a',hair:'#e8b96a'},rogue:{a:'#515670',a2:'#303449',t:'#e0484f',hair:'#b9bfd6'}};
+ mage:{a:'#a68be0',a2:'#6a4fb0',t:'#ffd86b',hair:'#dfe3ff'},priest:{a:'#f4f1e6',a2:'#cfc9b0',t:'#ffcf5a',hair:'#e8b96a'},rogue:{a:'#515670',a2:'#303449',t:'#e0484f',hair:'#b9bfd6'},astro:{a:'#3b4a8f',a2:'#24306a',t:'#ffd86b',hair:'#cfe6ff'}};
 function rr(c,x,y,w,h,r){c.beginPath();if(c.roundRect)c.roundRect(x,y,w,h,r);else c.rect(x,y,w,h)}
 function FS(c,fill,lw=2){c.fillStyle=fill;c.fill();c.lineWidth=lw;c.strokeStyle=OUT;c.stroke()}
 function circ(c,x,y,r,fill,lw){c.beginPath();c.arc(x,y,r,0,7);FS(c,fill,lw)}

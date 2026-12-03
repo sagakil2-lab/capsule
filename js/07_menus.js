@@ -21,7 +21,7 @@ R.jobs=()=>{
    <div class="grid3" style="grid-template-columns:repeat(6,1fr);gap:6px">${[[1,''],[2,'A'],[4,'B'],[10,'A']].map(([t,p])=>`<div class="hc" style="--gc:#ffd36b"><span class="tl">${t}단계</span>${hcv(jSel,t,p,64)}</div>`).join('')}</div>
    <div class="panel" style="margin-top:10px">${SPRD.por[jSel]?`<img src="${SPRD.por[jSel]}" alt="" style="float:right;width:84px;height:84px;object-fit:contain;margin:0 0 6px 8px">`:''}<b>${j.ico} ${j.name}</b> <span class="dim">· ${j.role}</span><div style="font-size:13px;margin:6px 0"><b>${j.sk.n}</b> — ${j.sk.d}</div>
     <div class="stat"><div><span>체력</span><b>${fmt(base.hp)}</b></div><div><span>공격</span><b>${fmt(base.atk)}</b></div><div><span>방어</span><b>${fmt(base.def)}</b></div></div><div class="dim" style="font-size:11px;margin-top:4px">1단계 1성 일반 등급 기준 · 전용 무기: ${WICO[jSel]} ${WNAME[jSel].join(', ')}</div></div>
-   <h3>전직 트리 <span class="dim" style="font-weight:400;font-size:11px">강조된 단계에서 외형이 바뀝니다 · 🔒는 미보유 캐릭터</span></h3><div style="line-height:2"><div><span class="node">1 ${T.r1}</span></div><div><b style="font-size:11px">${T.A.n}계 (체력·방어↑)</b> ${nodes('A')}</div><div><b style="font-size:11px">${T.B.n}계 (공격·공속↑)</b> ${nodes('B')}</div></div></div>${navBar('jobs')}</div>`;paintAll(V)};
+   <h3>전직 트리 <span class="dim" style="font-weight:400;font-size:11px">강조된 단계에서 외형이 바뀝니다 · 🔒는 미보유 캐릭터</span></h3><div style="line-height:2"><div><span class="node">1 ${T.r1}</span></div><div><b style="font-size:11px">${T.A.n}계 (${PROF[jSel]?PROF[jSel].A.pro:''})</b> ${nodes('A')}</div><div><b style="font-size:11px">${T.B.n}계 (${PROF[jSel]?PROF[jSel].B.pro:''})</b> ${nodes('B')}</div></div></div>${navBar('jobs')}</div>`;paintAll(V)};
 ACT.jf=d=>{sfx('click');jSel=d.k;R.jobs()};
 
 /* ---------------- 연구소 ---------------- */
@@ -41,6 +41,7 @@ const TREE_N=[
  {b:1,k:'regen',n:'생명의 숨결',ico:'🌿',max:5,c0:2600,d:l=>'초당 최대 체력 '+(l*0.3).toFixed(1)+'% 회복'},
  {b:1,k:'rslot',n:'유물 공명',ico:'🏺',max:4,c0:4000,d:l=>'유물 장착 칸 +'+l+' (총 '+(2+l)+'칸)'},
  {b:1,k:'dodge',n:'몸놀림',ico:'🌀',max:8,c0:6000,d:l=>'회피 +'+(l*1.5).toFixed(1)+'%'},
+ {b:1,k:'life',n:'불굴의 맹세',ico:'❤️',max:2,c0:15000,g:4,d:l=>'원정 목숨 +'+l+' (총 '+(3+l)+'개)'},
  {b:1,k:'guard',n:'불굴의 진형',ico:'🏯',max:8,c0:9000,d:l=>'받는 피해 -'+(l*2)+'%'},
  {b:2,k:'gold0',n:'원정 자금',ico:'🏅',max:3,c0:400,d:l=>'시작 금화 +'+l+'회 뽑기분'},
  {b:2,k:'cube0',n:'큐브 비축',ico:'🧊',max:3,c0:900,d:l=>'원정 시작 큐브 +'+l},

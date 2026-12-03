@@ -41,6 +41,7 @@ const SFXD={
  s_soldier:()=>{tone(110,.25,'square',.25,-60);noise(.2,.3,600)},
  s_archer:()=>{for(let i=0;i<4;i++)tone(1000,.08,'triangle',.1,-600,i*.08)},
  s_mage:()=>{noise(.5,.3,500);tone(200,.5,'sawtooth',.18,-140)},
+ s_astro:()=>{[784,988,1175,1568,1976].forEach((f,i)=>tone(f,.35,'triangle',.12,0,i*.06));noise(.4,.06,9000,.2)},
  s_priest:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.25,'sine',.14,0,i*.07))},
  s_rogue:()=>{noise(.12,.25,5000);tone(1200,.1,'sawtooth',.12,-900)},
  boss:()=>{tone(70,.6,'sawtooth',.3,-30);noise(.5,.3,300)},

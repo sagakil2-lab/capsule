@@ -10,11 +10,29 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<div id="loading" class="ld">
+  <div class="ld-bg"></div>
+  <div class="ld-mid">
+    <div class="ld-title"><span class="ld-t1">캡슐 크로니클</span><span class="ld-t2">별빛 원정대</span></div>
+  </div>
+  <div class="ld-bot">
+    <div class="ld-tip" id="ldtip">별빛을 모으는 중…</div>
+    <div class="ld-bar" id="ldbar"><div class="ld-fill" id="ldfill"></div><div class="ld-cap" id="ldcap"></div></div>
+    <div class="ld-pct"><span id="ldtxt">불러오는 중</span><b id="ldpct">0%</b></div>
+    <button class="ld-go" id="ldgo" type="button">화면을 눌러 시작하세요</button>
+  </div>
+</div>
 <div id="app">
   <div id="view"></div>
   <div id="mroot"></div>
   <div id="toast"></div>
 </div>
+<script>
+/* 오류 표시: 스크립트 오류가 나면 화면 아래에 내용을 띄웁니다 (버그 제보용) */
+(function(){var shown=0;function show(msg){if(shown++>3)return;var d=document.getElementById('errbar');if(!d){d=document.createElement('div');d.id='errbar';d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:999999;background:#7a1020;color:#fff;font:12px/1.4 monospace;padding:8px 10px;border-radius:8px;white-space:pre-wrap;max-height:30vh;overflow:auto;box-shadow:0 4px 16px rgba(0,0,0,.5)';d.onclick=function(){d.remove();shown=0};(document.body||document.documentElement).appendChild(d)}d.textContent+=(d.textContent?'\n':'')+'⚠ 오류(눌러서 닫기): '+msg}
+window.addEventListener('error',function(e){show((e.message||'')+'  @'+String(e.filename||'').split('/').pop()+':'+(e.lineno||''))});
+window.addEventListener('unhandledrejection',function(e){show('promise: '+(e.reason&&e.reason.message||e.reason))});})();
+</script>
 <script src="js/data/art.js"></script>
 <script src="js/data/heroes.js"></script>
 <script src="js/data/classes.js"></script>
