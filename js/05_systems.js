@@ -1,19 +1,20 @@
 /* ---------------- 화면 설정 · 단축키 · 툴팁 ---------------- */
 const RES=[[1280,720],[1280,800],[1600,900],[1920,1080],[2560,1440]],UIS=[.8,.9,1,1.1,1.25,1.4];
-function applyUI(){document.documentElement.style.setProperty('--ui',S.set.ui||1)}
+window.addEventListener('load',()=>{fitStage();if(curFit)curFit()});
+function applyUI(){document.documentElement.style.setProperty('--ui',document.body.classList.contains('stage')?1:(S.set.ui||1));fitStage();if(typeof curFit==='function'&&curFit)curFit()}
 ACT.fs=()=>{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen()}catch(_){}setTimeout(()=>{if(cur==='settings')R.settings()},300)};
 ACT.res=()=>{S.set.res=((S.set.res||0)+1)%RES.length;save();const [w,h]=RES[S.set.res];if(window.capsuleNative&&window.capsuleNative.setResolution)window.capsuleNative.setResolution(w,h);R.settings()};
 ACT.uiscale=()=>{const i=UIS.indexOf(S.set.ui||1);S.set.ui=UIS[(i+1)%UIS.length];save();applyUI();R.settings()};
 ACT.lang=()=>{S.set.lang=S.set.lang==='en'?'ko':'en';save();if(window.applyLang)applyLang();R.settings()};
 const TIP=document.createElement('div');TIP.className='tipbox';document.body.appendChild(TIP);
 function TIPH(){TIP.style.display='none'}
-function tipShow(html,x,y){TIP.innerHTML=html;TIP.style.display='block';TIP.style.left=Math.min(x+14,innerWidth-TIP.offsetWidth-8)+'px';TIP.style.top=Math.min(y+16,innerHeight-TIP.offsetHeight-8)+'px'}
+function tipShow(html,x,y){TIP.innerHTML=html;TIP.style.fontSize=(12*Math.max(1,UIZ))+'px';TIP.style.maxWidth=(290*Math.max(1,UIZ))+'px';TIP.style.display='block';TIP.style.left=Math.min(x+14,innerWidth-TIP.offsetWidth-8)+'px';TIP.style.top=Math.min(y+16,innerHeight-TIP.offsetHeight-8)+'px'}
 document.addEventListener('mouseover',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');if(!el){if(!TIP.dataset.cv)TIPH();return}TIP.dataset.cv='';tipShow(el.dataset.tip,e.clientX,e.clientY)});
 document.addEventListener('mousemove',e=>{if(TIP.style.display==='block'&&!TIP.dataset.cv){TIP.style.left=Math.min(e.clientX+14,innerWidth-TIP.offsetWidth-8)+'px';TIP.style.top=Math.min(e.clientY+16,innerHeight-TIP.offsetHeight-8)+'px'}});
 document.addEventListener('pointerdown',()=>TIPH());
 const qa=s=>String(s).replace(/"/g,'&quot;');
 const STI=(k,t)=>ASSET['icon_stat_'+k]?`<img class="ici" src="${ASSET['icon_stat_'+k].url}" alt="${t}">`:t;
-function unitTip(u){const s=stats(u);return qa(`<b>${unitName(u)}</b> ${starTxt(u.star||1)} · ${GR[u.grade].n}<br>${[u.job].concat(u.job2?[u.job2]:[]).map(j=>JOBS[j].name).join(' + ')} · ${u.tier}단계<br>${STI('health','체력')} ${fmt(s.hp)} · ${STI('attack','공격')} ${fmt(s.atk)} · ${STI('defense','방어')} ${fmt(s.def)}<br>전투력 ${fmt(s.pw)}`)}
+function unitTip(u){const s=stats(u);return qa(`<b>${unitName(u)}</b> ${starTxt(u.star||1)} · ${GR[u.grade].n}<br>${[u.job].concat(u.job2?[u.job2]:[]).map(j=>JOBS[j].name).join(' + ')} · ${u.tier}단계<br>${STI('health','체력')} ${fmt(s.hp)} · ${STI('attack','공격')} ${fmt(s.atk)} · ${STI('defense','방어')} ${fmt(s.def)}<br>전투력 ${fmt(s.pw)} · 품질 ×${gmOf(u).toFixed(2)}${(u.tr||[]).filter(t=>TRAITS[t]).map(t=>'<br>'+TRAITS[t].ico+' '+TRAITS[t].n+' — '+TRAITS[t].d).join('')}`)}
 function canvasTip(e){if(!B||(window.DGON))return;const p=cvPos(e.clientX,e.clientY);let best=null,bd=26;for(const u of B.units){if(u.dead)continue;const d=Math.hypot(u.x-p.x,(u.y-18)-p.y);if(d<bd){bd=d;best=u}}
   if(!best){if(TIP.dataset.cv){TIP.dataset.cv='';TIPH()}return}TIP.dataset.cv='1';
   let h;if(best.side==='a')h=`<b>${best.name}</b><br>체력 ${fmt(best.hp)}/${fmt(best.mhp)} · 공격 ${fmt(best.atk)}`;else{const ek=EK[best.kind]||{};h=`<b>${best.boss?best.name:(ek.n||ENAME[best.kind]||best.kind)}</b>${best.boss?'<br>스킬: '+(BOSS_SK[best.bi]||['wave']).map(k=>BSK_N[k]).join(' · '):best.role?'<br>'+ROLEN[best.role]:''}<br>체력 ${fmt(best.hp)}/${fmt(best.mhp)} · 공격 ${fmt(best.atk)}`}
@@ -44,8 +45,8 @@ function tutTick(){if(cur!=='draw'||!S.run||S.tutDone||$('#mroot .mod')||(B&&B.s
   const st=TUT[S.tut],el=$(st.sel);if(!el){tutClear();return}
   let b=$('#tutbox'),rg=$('#tutring');if(!b){b=document.createElement('div');b.id='tutbox';b.className='tutbox';document.body.appendChild(b);rg=document.createElement('div');rg.id='tutring';rg.className='tutring';document.body.appendChild(rg)}
   const r=el.getBoundingClientRect();rg.style.display='block';rg.style.left=(r.left-6)+'px';rg.style.top=(r.top-6)+'px';rg.style.width=(r.width+12)+'px';rg.style.height=(r.height+12)+'px';
-  if(b.dataset.k!==String(S.tut)){sfx('tutorial_pop');b.innerHTML=tr(`${ASSET.tut_pointer?`<img src="${ASSET.tut_pointer.url}" alt="" style="float:right;width:34px;margin:-4px -2px 0 6px">`:''}<div class="tt">튜토리얼 ${S.tut+1}/${TUT.length}</div>${st.txt}<div class="row" style="justify-content:flex-end;gap:6px;margin-top:6px">${st.manual?'<button class="btn sm" data-act="tutnext">다음</button>':''}<button class="btn ghost sm" data-act="tutskip">건너뛰기</button></div>`);b.dataset.k=S.tut}
-  b.style.display='block';const below=r.bottom+14+b.offsetHeight<innerHeight;b.style.left=Math.max(8,Math.min(innerWidth-b.offsetWidth-8,r.left))+'px';b.style.top=(below?r.bottom+14:Math.max(8,r.top-b.offsetHeight-14))+'px'}
+  if(b.dataset.k!==String(S.tut)){sfx('tutorial_pop');b.innerHTML=tr(`${(ASSET.por_miyo_tut||ASSET.por_miyo)?`<img src="${(ASSET.por_miyo_tut||ASSET.por_miyo).url}" alt="" style="float:left;width:56px;margin:-6px 8px 0 -4px">`:''}${ASSET.tut_pointer?`<img src="${ASSET.tut_pointer.url}" alt="" style="float:right;width:34px;margin:-4px -2px 0 6px">`:''}<div class="tt">튜토리얼 ${S.tut+1}/${TUT.length}</div>${st.txt}<div class="row" style="justify-content:flex-end;gap:6px;margin-top:6px">${st.manual?'<button class="btn sm" data-act="tutnext">다음</button>':''}<button class="btn ghost sm" data-act="tutskip">건너뛰기</button></div>`);b.dataset.k=S.tut}
+  b.style.fontSize=(13*Math.max(1,UIZ))+'px';b.style.maxWidth=(310*Math.max(1,UIZ))+'px';b.style.display='block';const below=r.bottom+14+b.offsetHeight<innerHeight;b.style.left=Math.max(8,Math.min(innerWidth-b.offsetWidth-8,r.left))+'px';b.style.top=(below?r.bottom+14:Math.max(8,r.top-b.offsetHeight-14))+'px'}
 ACT.tutnext=()=>{S.tut=(S.tut||0)+1;save();const b=$('#tutbox');if(b)b.dataset.k='';tutTick()};
 ACT.tutskip=()=>{S.tutDone=true;save();tutClear()};
 ACT.tutreset=()=>{S.tut=0;S.tutDone=false;save();toast('튜토리얼을 처음부터 다시 보여 줍니다')};

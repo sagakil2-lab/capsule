@@ -56,7 +56,10 @@ function drawHeroProc(c,job,tier,path,t,sw,job2){
 
 const PORT={};
 
-function loadArt(){const ps=[];for(const k of Object.keys(ARTD))ps.push(new Promise(res=>{const im=new Image();im.onload=()=>{ASSET[k]={img:im,url:im.src};res()};im.onerror=res;im.src=ARTD[k]}));
+/* 선택 에셋: 파일을 assets/img/ 에 넣으면 자동으로 쓰이고, 없으면 기존 그림으로 대체됩니다 */
+const ARTO={por_miyo:'assets/img/por_miyo.png',por_miyo_tut:'assets/img/por_miyo_tut.png',por_you:'assets/img/por_you.png',por_nox:'assets/img/por_nox.png',main_capsules:'assets/img/main_capsules.png'};
+function loadOptArt(){for(const k of Object.keys(ARTO)){if(ARTD[k])continue;const im=new Image();im.onload=()=>{ASSET[k]={img:im,url:im.src}};im.onerror=()=>{};im.src=ARTO[k]}}
+function loadArt(){try{loadOptArt()}catch(e){}const ps=[];for(const k of Object.keys(ARTD))ps.push(new Promise(res=>{const im=new Image();im.onload=()=>{ASSET[k]={img:im,url:im.src};res()};im.onerror=res;im.src=ARTD[k]}));
   return Promise.all(ps).then(()=>{for(const k of['gold','blue','darkred']){const a=ASSET['banner_'+k];if(a)document.documentElement.style.setProperty('--bn-'+k,'url('+a.url+')')}
     let nb=0;for(const k of['gold','blue','gray','red']){const a=ASSET['btn_'+k];if(a){document.documentElement.style.setProperty('--btn-'+k,'url('+a.url+')');nb++}}if(nb===4)document.documentElement.classList.add('skin');
     let nf=0;for(let g=0;g<4;g++){const a=ASSET['frame_hero_'+['N','R','SR','SSR'][g]];if(a){document.documentElement.style.setProperty('--fr'+g,'url('+a.url+')');nf++}}if(nf===4)document.documentElement.classList.add('skinf');
@@ -70,23 +73,28 @@ function loadArt(){const ps=[];for(const k of Object.keys(ARTD))ps.push(new Prom
 const EBASE={slime:46,goblin:64,beast:54,skeleton:70,imp:62,orc:78,shaman:64,golem:84,sniper:70,bomber:58,summoner:72,stalker:56,berserk:80,frost:48,toxic:48,thief:58,splitter:60};
 function loadEspr(){const ps=[],ld=o=>{const im=new Image();o.im=im;ps.push(new Promise(r=>{im.onload=r;im.onerror=r}));im.src=o.u};
   for(const k of Object.keys(ESPRD.k)){const d=ESPRD.k[k];for(const q of Object.keys(d))d[q].forEach(ld)}return Promise.all(ps)}
+/* 적 스프라이트 좌우 반전표: 원본 프레임이 오른쪽을 보는 경우 1 → 모든 적이 왼쪽(아군 방향)을 보도록 */
+const EF_ALL={idle0:1,idle1:1,atk0:1,atk1:1,hit:1};
+const EFLIP={beast:{idle0:1,idle1:1,atk0:1,hit:1},golem:EF_ALL,shaman:EF_ALL,summoner:EF_ALL,slime:{atk0:1,atk1:1,hit:1},sniper:{atk0:1,atk1:1}};
 function drawEnemySpr(c,u,x,y,t){
   const own=!u.boss&&!!ESPRD.k[u.kind],ek=EK[u.kind]||{},bk=own?u.kind:(ek.base||u.kind),key=u.boss?'b'+(u.bi||1):(bk==='skel'?'skeleton':bk),d=ESPRD.k[key];if(!d)return false;
   let f;const p=u.anim&&u.animT<u.animDur?u.animT/u.animDur:-1;
-  if(u.dead)f=(d.dead||d.hit)[0];
-  else if(u.stun>0||u.hitT>0)f=d.hit[0];
-  else if(p>=0)f=d.atk[p<.45?0:1];
-  else f=d.idle[Math.floor(t*(u.moving?5:2)+u.ph)%2];
+  let fk;
+  if(u.dead){f=(d.dead||d.hit)[0];fk=d.dead?'dead':'hit'}
+  else if(u.stun>0||u.hitT>0){f=d.hit[0];fk='hit'}
+  else if(p>=0){const i=p<.45?0:1;f=d.atk[i];fk='atk'+i}
+  else{const i=Math.floor(t*(u.moving?5:2)+u.ph)%2;f=d.idle[i];fk='idle'+i}
+  const fl=(EFLIP[key]||{})[fk];
   if(!f||!f.im||!f.im.complete||!f.im.naturalWidth)return false;
   const H=(u.boss?88:(EBASE[key]||60)),k=H*u.sc/170,bob=u.moving&&!u.dead?-Math.abs(Math.sin(t*10+u.ph))*2:0;
   c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(x,y,20*u.sc,5*u.sc,0,0,7);c.fill();
-  if(ek.hue&&!u.boss&&!own)c.filter='hue-rotate('+ek.hue+'deg) saturate('+(ek.sat||1.3)+')';c.drawImage(f.im,x-ESPRD.cw/2*k+f.x*k,y+bob-ESPRD.base*k+f.y*k,f.im.naturalWidth*k,f.im.naturalHeight*k);c.filter='none';return true}
+  if(ek.hue&&!u.boss&&!own)c.filter='hue-rotate('+ek.hue+'deg) saturate('+(ek.sat||1.3)+')';if(fl){c.save();c.translate(x,0);c.scale(-1,1);c.drawImage(f.im,-ESPRD.cw/2*k+f.x*k,y+bob-ESPRD.base*k+f.y*k,f.im.naturalWidth*k,f.im.naturalHeight*k);c.restore()}else c.drawImage(f.im,x-ESPRD.cw/2*k+f.x*k,y+bob-ESPRD.base*k+f.y*k,f.im.naturalWidth*k,f.im.naturalHeight*k);c.filter='none';return true}
 
 function loadFx(){for(const n of Object.keys(FXD))FXD[n].im=FXD[n].f.map(u=>{const i=new Image();i.src=u;return i})}
 const fxOk=n=>{const d=FXD[n];return!!(d&&d.im&&d.im[0].complete&&d.im[0].naturalWidth)};
 function playFx(n,x,y,size,dur=.45,o={}){if(!B||!B.fx||!fxOk(n))return;B.fx.push({n,x,y,size,dur,t:0,from:o.from||0,to:o.to==null?5:o.to,flip:o.flip,a:o.a||0})}
-function domFx(n,el,size,dur=.6,o={}){if(!fxOk(n)||!el)return;const r=el.getBoundingClientRect(),d=FXD[n],im0=d.im[0],w=size||r.width*1.4,h=w*im0.naturalHeight/im0.naturalWidth,dpr=Math.min(2,window.devicePixelRatio||1);
-  const c=document.createElement('canvas');c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);c.style.cssText=`position:fixed;left:${r.left+r.width/2-w/2+(o.dx||0)}px;top:${r.top+r.height/2-h/2+(o.dy||0)}px;width:${w}px;height:${h}px;pointer-events:none;z-index:1000`;document.body.appendChild(c);
+function domFx(n,el,size,dur=.6,o={}){if(!fxOk(n)||!el)return;const r=el.getBoundingClientRect(),d=FXD[n],im0=d.im[0],w=size?size*UIZ:r.width*1.4,h=w*im0.naturalHeight/im0.naturalWidth,dpr=Math.min(2,window.devicePixelRatio||1);
+  const c=document.createElement('canvas');c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);c.style.cssText=`position:fixed;left:${r.left+r.width/2-w/2+(o.dx||0)*UIZ}px;top:${r.top+r.height/2-h/2+(o.dy||0)*UIZ}px;width:${w}px;height:${h}px;pointer-events:none;z-index:1000`;document.body.appendChild(c);
   const x=c.getContext('2d'),t0=performance.now();(function step(now){const p=(now-t0)/1000/dur;if(p>=1){c.remove();return}const f=d.im[Math.min(d.im.length-1,Math.floor(p*d.im.length))];x.clearRect(0,0,c.width,c.height);if(f&&f.complete)x.drawImage(f,0,0,c.width,c.height);requestAnimationFrame(step)})(t0)}
 function loadSpr(){const pend=[],ld=o=>{const im=new Image();o.im=im;pend.push(new Promise(r=>{im.onload=r;im.onerror=r}));im.src=o.u};
   for(const j of Object.keys(SPRD.spr)){const d=SPRD.spr[j];for(const k of Object.keys(d)){if(k==='atk')d.atk.forEach(q=>q.forEach(ld));else d[k].forEach(ld)}}

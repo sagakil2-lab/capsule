@@ -8,7 +8,7 @@ R.jobs=()=>{
   if(jSel==='dex'){
     V.innerHTML=`<div class="screen">${curBar()}<div class="body"><h2 class="hd">캐릭터 도감</h2>${tabs}
      <div class="panel" style="margin-bottom:8px"><b>수집 ${have}/${total}</b><div class="bar" style="margin-top:6px"><i style="width:${have/total*100}%"></i></div><div class="dim" style="font-size:12px;line-height:1.6;margin-top:6px">모든 캐릭터는 원정 중 <b>합성·전직</b>으로 만들 수 있습니다. 처음 만든 캐릭터가 도감에 등록됩니다.</div></div>
-     <div class="grid3" style="grid-template-columns:repeat(4,1fr);gap:6px">${CLIST.map(card).join('')}</div></div>${navBar('jobs')}</div>`;paintAll(V);return}
+     <div class="grid3" style="grid-template-columns:repeat(6,1fr);gap:6px">${CLIST.map(card).join('')}</div></div>${navBar('jobs')}</div>`;paintAll(V);return}
   if(jSel==='hyb'){
     const pairs=Object.keys(HYB);
     V.innerHTML=`<div class="screen">${curBar()}<div class="body"><h2 class="hd">캐릭터 도감</h2>${tabs}
@@ -18,7 +18,7 @@ R.jobs=()=>{
   const base=stats({job:jSel,tier:1,star:1,path:'',grade:0});
   const nodes=p=>[2,3,4,5,6,7,8,9,10].map(r=>{const id=jSel+'_'+stageOfTier(r)+p,st=[2,4,7,10].includes(r),lock=st&&!isOwned(id);return`<span class="node ${st?'on':''}">${r} ${lock?'🔒 ???':className(jSel,p,r)}</span>`}).join('');
   V.innerHTML=`<div class="screen">${curBar()}<div class="body"><h2 class="hd">캐릭터 도감</h2>${tabs}
-   <div class="grid3" style="grid-template-columns:repeat(4,1fr);gap:6px">${[[1,''],[2,'A'],[4,'B'],[10,'A']].map(([t,p])=>`<div class="hc" style="--gc:#ffd36b"><span class="tl">${t}단계</span>${hcv(jSel,t,p,64)}</div>`).join('')}</div>
+   <div class="grid3" style="grid-template-columns:repeat(6,1fr);gap:6px">${[[1,''],[2,'A'],[4,'B'],[10,'A']].map(([t,p])=>`<div class="hc" style="--gc:#ffd36b"><span class="tl">${t}단계</span>${hcv(jSel,t,p,64)}</div>`).join('')}</div>
    <div class="panel" style="margin-top:10px">${SPRD.por[jSel]?`<img src="${SPRD.por[jSel]}" alt="" style="float:right;width:84px;height:84px;object-fit:contain;margin:0 0 6px 8px">`:''}<b>${j.ico} ${j.name}</b> <span class="dim">· ${j.role}</span><div style="font-size:13px;margin:6px 0"><b>${j.sk.n}</b> — ${j.sk.d}</div>
     <div class="stat"><div><span>체력</span><b>${fmt(base.hp)}</b></div><div><span>공격</span><b>${fmt(base.atk)}</b></div><div><span>방어</span><b>${fmt(base.def)}</b></div></div><div class="dim" style="font-size:11px;margin-top:4px">1단계 1성 일반 등급 기준 · 전용 무기: ${WICO[jSel]} ${WNAME[jSel].join(', ')}</div></div>
    <h3>전직 트리 <span class="dim" style="font-weight:400;font-size:11px">강조된 단계에서 외형이 바뀝니다 · 🔒는 미보유 캐릭터</span></h3><div style="line-height:2"><div><span class="node">1 ${T.r1}</span></div><div><b style="font-size:11px">${T.A.n}계 (체력·방어↑)</b> ${nodes('A')}</div><div><b style="font-size:11px">${T.B.n}계 (공격·공속↑)</b> ${nodes('B')}</div></div></div>${navBar('jobs')}</div>`;paintAll(V)};
@@ -26,22 +26,47 @@ ACT.jf=d=>{sfx('click');jSel=d.k;R.jobs()};
 
 /* ---------------- 연구소 ---------------- */
 let labTab='tree';
-const TB=[{n:'전투',ico:'⚔️'},{n:'수호',ico:'🛡️'},{n:'운영',ico:'💰'}];
+const TB=[{n:'전투',ico:'⚔️'},{n:'수호',ico:'🛡️'},{n:'운영',ico:'💰'},{n:'직업 특화',ico:'🎖️'},{n:'소환술',ico:'🎰'},{n:'원정술',ico:'🗺️'},{n:'별의 각인',ico:'🌟'}];
 const TREE_N=[
  {b:0,k:'atk',n:'공격 훈련',ico:'⚔️',max:10,c0:300,d:l=>'모든 영웅 공격 +'+(l*5)+'%'},
  {b:0,k:'crit',n:'급소 연구',ico:'💥',max:8,c0:700,d:l=>'치명타 확률 +'+(l*2)+'%'},
  {b:0,k:'spd',n:'신속의 비결',ico:'💨',max:8,c0:1500,d:l=>'공격 속도 +'+(l*3)+'%'},
+ {b:0,k:'critd',n:'치명 일격',ico:'🩸',max:8,c0:2600,d:l=>'치명타 피해 +'+(l*10)+'%'},
  {b:0,k:'skill',n:'비전 심화',ico:'🔮',max:5,c0:3500,d:l=>'스킬 피해·치유 +'+(l*6)+'%'},
+ {b:0,k:'pierce',n:'갑옷 꿰뚫기',ico:'🗡️',max:5,c0:6000,d:l=>'적 방어 무시 '+(l*6)+'%'},
+ {b:0,k:'opening',n:'선제 기습',ico:'⚡',max:5,c0:9000,d:l=>'전투 시작 6초간 주는 피해 +'+(l*8)+'%'},
  {b:1,k:'hp',n:'체력 단련',ico:'❤️',max:10,c0:300,d:l=>'모든 영웅 체력 +'+(l*5)+'%'},
  {b:1,k:'def',n:'갑주 연마',ico:'🛡️',max:10,c0:700,d:l=>'모든 영웅 방어 +'+(l*5)+'%'},
  {b:1,k:'shield',n:'수호의 가호',ico:'🔰',max:5,c0:1500,d:l=>'전투 시작 시 최대 체력 '+(l*4)+'% 보호막'},
- {b:1,k:'rslot',n:'유물 공명',ico:'🏺',max:2,c0:4000,d:l=>'유물 장착 칸 +'+l+' (총 '+(2+l)+'칸)'},
+ {b:1,k:'regen',n:'생명의 숨결',ico:'🌿',max:5,c0:2600,d:l=>'초당 최대 체력 '+(l*0.3).toFixed(1)+'% 회복'},
+ {b:1,k:'rslot',n:'유물 공명',ico:'🏺',max:4,c0:4000,d:l=>'유물 장착 칸 +'+l+' (총 '+(2+l)+'칸)'},
+ {b:1,k:'dodge',n:'몸놀림',ico:'🌀',max:8,c0:6000,d:l=>'회피 +'+(l*1.5).toFixed(1)+'%'},
+ {b:1,k:'guard',n:'불굴의 진형',ico:'🏯',max:8,c0:9000,d:l=>'받는 피해 -'+(l*2)+'%'},
  {b:2,k:'gold0',n:'원정 자금',ico:'🏅',max:3,c0:400,d:l=>'시작 금화 +'+l+'회 뽑기분'},
  {b:2,k:'cube0',n:'큐브 비축',ico:'🧊',max:3,c0:900,d:l=>'원정 시작 큐브 +'+l},
+ {b:2,k:'killg',n:'전리품 감정',ico:'💰',max:8,c0:1600,d:l=>'처치 금화 +'+(l*6)+'%'},
  {b:2,k:'luck',n:'행운의 별',ico:'🍀',max:5,c0:1800,d:l=>'영웅 '+(8.5+4*l)+'% · 전설 '+(1.5+2*l)+'%'},
- {b:2,k:'tierp',n:'각성 소환',ico:'💠',max:5,c0:3800,d:l=>'한 단계 높은 영웅 '+(l*10)+'%'}];
-const treeCost=(nd,l)=>Math.round(nd.c0*Math.pow(1.75,l));
-const nodeOpen=nd=>{const br=TREE_N.filter(x=>x.b===nd.b),i=br.indexOf(nd);return i===0||S.up[br[i-1].k]>=2};
+ {b:2,k:'discount',n:'흥정술',ico:'🏷️',max:8,c0:3000,d:l=>'뽑기 비용 -'+(l*2)+'%'},
+ {b:2,k:'tierp',n:'각성 소환',ico:'💠',max:5,c0:3800,d:l=>'한 단계 높은 영웅 '+(l*10)+'%'},
+ {b:3,k:'sol',n:'병사 교본',ico:'🛡️',max:6,c0:1200,d:l=>'병사 계열 체력·방어 +'+(l*6)+'%'},
+ {b:3,k:'arc',n:'궁사 교본',ico:'🏹',max:6,c0:1800,d:l=>'궁사 계열 공격 +'+(l*6)+'%'},
+ {b:3,k:'mag',n:'마법사 교본',ico:'🔮',max:6,c0:2600,d:l=>'마법사 계열 스킬 피해 +'+(l*8)+'%'},
+ {b:3,k:'pri',n:'사제 교본',ico:'✨',max:6,c0:3600,d:l=>'사제 계열 치유량 +'+(l*8)+'%'},
+ {b:3,k:'rog',n:'도적 교본',ico:'🗡️',max:6,c0:5000,d:l=>'도적 계열 치명 피해 +'+(l*8)+'%'},
+ {b:3,k:'hyb',n:'혼합 비전',ico:'🧬',max:6,c0:7000,d:l=>'복합 직업 모든 능력치 +'+(l*5)+'%'},
+ {b:4,k:'bag0',n:'넓은 가방',ico:'🎒',max:4,c0:1000,d:l=>'원정 시작 가방 칸 +'+l},
+ {b:4,k:'mercy',n:'빈 캡슐 회수',ico:'🧹',max:5,c0:2000,d:l=>'꽝 확률 -'+l+'%p (그만큼 영웅으로)'},
+ {b:4,k:'ballR',n:'희귀 공 주입',ico:'🔵',max:5,c0:3200,d:l=>'원정 시작 시 희귀 공 +'+l+'개'},
+ {b:4,k:'slot0',n:'선봉 확장',ico:'⚔️',max:2,c0:8000,d:l=>'원정 시작 편성 칸 +'+l},
+ {b:4,k:'ballE',n:'영웅 공 주입',ico:'💜',max:3,c0:12000,d:l=>'원정 시작 시 영웅 공 +'+l+'개'},
+ {b:5,k:'winG',n:'승전 수당',ico:'🎖️',max:8,c0:1400,d:l=>'라운드 승리 금화 +'+(l*8)+'%'},
+ {b:5,k:'cubeW',n:'큐브 채굴',ico:'⛏️',max:5,c0:2400,d:l=>'라운드 승리 시 '+(l*6)+'% 확률로 큐브 +1'},
+ {b:5,k:'elite',n:'정찰대',ico:'🔭',max:5,c0:4000,d:l=>'위험한 길의 적 강화 -'+(l*10)+'%'},
+ {b:5,k:'bossd',n:'토벌 전술',ico:'🎯',max:5,c0:6000,d:l=>'보스에게 주는 피해 +'+(l*6)+'%'},
+ {b:6,k:'star',n:'별의 각인',ico:'🌟',max:999,c0:30000,g:1.3,d:l=>'모든 영웅 체력·공격·방어 ×'+Math.pow(1.03,l).toFixed(2)+' (30스테이지 클리어 후 · 무한 강화)'},
+ {b:5,k:'clearG',n:'개선 행진',ico:'🏆',max:8,c0:8000,d:l=>'스테이지 클리어 골드 +'+(l*8)+'%'}];
+const treeCost=(nd,l)=>Math.round(nd.c0*Math.pow(nd.g||CFG.treeG,l));
+const nodeOpen=nd=>{if(nd.k==='star')return S.best>=CFG.stages;const br=TREE_N.filter(x=>x.b===nd.b),i=br.indexOf(nd);return i===0||S.up[br[i-1].k]>=2};
 const RELICS={drum:{n:'전쟁의 북',ico:'🥁',d:l=>`전투 시작 8초간 아군 공격 속도 +${20+10*l}%`},
  phoenix:{n:'불사조 깃털',ico:'🪶',d:l=>`전투마다 처음 쓰러진 아군 1명이 체력 ${20+10*l}%로 부활`},
  greed:{n:'탐욕의 주머니',ico:'💰',d:l=>`처치 금화 +${10+5*l}%`},
@@ -55,8 +80,36 @@ const RELICS={drum:{n:'전쟁의 북',ico:'🥁',d:l=>`전투 시작 8초간 아
  cloak:{n:'그림자 망토',ico:'🦇',d:l=>`도적 계열 치명타 확률 +${8+3*l}%`},
  seal:{n:'혼혈의 인장',ico:'🧬',d:l=>`복합 직업 모든 능력치 +${8+4*l}%`},
  crown:{n:'고독한 왕관',ico:'👑',d:l=>`편성 영웅이 4명 이하면 모든 능력치 +${8+4*l}%`},
- banner:{n:'군단의 깃발',ico:'🚩',d:l=>`편성 영웅이 6명 이상이면 공격 +${8+4*l}%`}};
-const RELIC_MAX=5,relicCost=l=>Math.round(600*Math.pow(2.6,l-1)),relicSlots=()=>2+S.up.rslot;
+ banner:{n:'군단의 깃발',ico:'🚩',d:l=>`편성 영웅이 6명 이상이면 공격 +${8+4*l}%`},
+ thorn:{n:'가시 갑옷',ico:'🌵',d:l=>`근접 공격을 받으면 피해의 ${10+5*l}%를 되돌려 줌`},
+ fang:{n:'흡혈 송곳니',ico:'🦷',d:l=>`모든 아군 흡혈 +${3+1.5*l}%`},
+ hourglass:{n:'모래시계',ico:'⏳',d:l=>`스킬 쿨타임 -${6+3*l}%`},
+ lens:{n:'정밀 렌즈',ico:'🔍',d:l=>`치명타 확률 +${5+2*l}%`},
+ heart:{n:'거인의 심장',ico:'💗',d:l=>`모든 아군 체력 +${10+5*l}%`},
+ whet:{n:'숫돌',ico:'🪨',d:l=>`모든 아군 공격 +${8+4*l}%`},
+ boots:{n:'바람 장화',ico:'👢',d:l=>`공격 속도 +${6+3*l}%`},
+ aegis:{n:'별빛 방패',ico:'🛡️',d:l=>`전투 시작 시 최대 체력 ${8+4*l}% 보호막`},
+ mirror:{n:'거울 부적',ico:'🪞',d:l=>`회피 +${4+2*l}%`},
+ axe:{n:'처형인의 도끼',ico:'🪓',d:l=>`체력 30% 이하 적에게 주는 피해 +${20+10*l}%`},
+ giant:{n:'거인 사냥꾼',ico:'🏹',d:l=>`보스에게 주는 피해 +${12+6*l}%`},
+ swarm:{n:'무리 사냥꾼',ico:'🐺',d:l=>`일반 적에게 주는 피해 +${8+4*l}%`},
+ aid:{n:'구급 상자',ico:'🩹',d:l=>`아군 체력이 처음 50% 아래로 떨어지면 ${20+8*l}% 회복`},
+ stand:{n:'최후의 저항',ico:'🔥',d:l=>`마지막 남은 아군 공격·공속 +${30+15*l}%`},
+ blood:{n:'피의 갈망',ico:'🍷',d:l=>`적을 처치한 아군 공격 +${3+1.5*l}% (전투 중 10회까지 누적)`},
+ frostorb:{n:'서리 구슬',ico:'❄️',d:l=>`아군 공격 시 ${6+3*l}% 확률로 적 둔화`},
+ venom:{n:'독 주머니',ico:'🧪',d:l=>`아군 공격 시 ${8+4*l}% 확률로 적 중독`},
+ thunder:{n:'뇌신의 북',ico:'⛈️',d:l=>`8초마다 무작위 적 3명에게 번개 (공격력 ${60+30*l}%)`},
+ halo:{n:'천사의 후광',ico:'😇',d:l=>`받는 피해 -${4+2*l}%`},
+ resolve:{n:'불굴의 의지',ico:'💢',d:l=>`체력 25% 이하 아군 받는 피해 -${15+5*l}%`},
+ piggy:{n:'돼지 저금통',ico:'🐷',d:l=>`라운드 승리 시 남은 원정 금화의 ${3+1.5*l}% 이자`},
+ seven:{n:'행운의 7',ico:'🎰',d:l=>`뽑기 때 ${5+2.5*l}% 확률로 비용 반환`},
+ magnet:{n:'금화 자석',ico:'🧲',d:l=>`스테이지 클리어 골드 +${10+5*l}%`},
+ compass:{n:'탐험가 나침반',ico:'🧭',d:l=>`갈림길에서 한쪽 길의 정체가 보임 · 위험한 길 적 강화 -${5*l}%`},
+ forge:{n:'휴대용 대장간',ico:'⚒️',d:l=>`장비 효과 +${10+5*l}%`},
+ cubebag:{n:'큐브 주머니',ico:'👝',d:l=>`원정 시작 큐브 +${l}`},
+ dust:{n:'별가루 병',ico:'✨',d:l=>`원정 시작 시 희귀 공 ${1+l}개 추가`},
+ mentor:{n:'스승의 일지',ico:'📜',d:l=>`뽑은 영웅이 ${4+2*l}% 확률로 2성으로 등장`}};
+const RELIC_MAX=5,relicCost=l=>Math.round(900*Math.pow(3,l-1)),relicSlots=()=>2+S.up.rslot;
 const relicLv=id=>S.requip.includes(id)?(S.relics[id]||0):0;
 function grantRelic(){const ids=Object.keys(RELICS),un=ids.filter(i=>!S.relics[i]);let id;if(un.length){id=pick(un);S.relics[id]=1}else{const up=ids.filter(i=>S.relics[i]<RELIC_MAX);if(!up.length){S.gold+=Math.round(500*Math.pow(1.15,S.best));return null}id=pick(up);S.relics[id]++}
   if(S.requip.length<relicSlots()&&!S.requip.includes(id))S.requip.push(id);sfx('relic_get');return{id,lv:S.relics[id]}}
@@ -64,7 +117,7 @@ function relicCard(o){setTimeout(()=>{const el=$('#mroot .relicc');if(el)domFx('
 R.lab=()=>{const tabs=`<div class="tabs"><button class="tab ${labTab==='tree'?'on':''}" data-act="ltab" data-k="tree">🌳 스킬트리</button><button class="tab ${labTab==='relic'?'on':''}" data-act="ltab" data-k="relic">🏺 유물</button></div>`;let body='';
   if(labTab==='tree'){body=`<div class="dim" style="font-size:12px;margin-bottom:8px">🪙 골드로 배우고 강화합니다. 아래 노드는 바로 위 노드가 Lv.2 이상이어야 열립니다.</div><div class="tree">${TB.map((b,bi)=>`<div class="tbr"><div class="tbh">${b.ico} ${b.n}</div>${TREE_N.filter(n=>n.b===bi).map((nd,i)=>{const l=S.up[nd.k],mx=l>=nd.max,op=nodeOpen(nd),c=treeCost(nd,l);return`${i?'<div class="tln"></div>':''}<div class="tnode ${op?'':'lock'} ${l?'got':''}"><div class="ti">${IC('tree_'+nd.k,nd.ico)}</div><b>${nd.n}</b><span class="pill">Lv.${l}/${nd.max}</span><div class="td">${nd.d(Math.max(l,1))}${!mx&&l?'<br><span class="dim">→ '+nd.d(l+1)+'</span>':''}</div>${mx?'<div class="dim" style="font-size:11px">MAX</div>':op?`<button class="btn sm" data-act="tup" data-k="${nd.k}" ${S.gold<c?'disabled':''}>🪙 ${fmt(c)}</button>`:'<div class="dim" style="font-size:10px">🔒 위 노드 Lv.2</div>'}</div>`}).join('')}</div>`).join('')}</div>`}
   else{const sl=relicSlots(),eq=S.requip;
-    body=`<h3 style="margin-top:0">장착 ${eq.length}/${sl} <span class="dim" style="font-weight:400;font-size:11px">장착한 유물만 원정에서 효과가 있습니다</span></h3><div class="grid3" style="grid-template-columns:repeat(4,1fr);gap:6px">${Array.from({length:4},(_,i)=>{const id=eq[i];return i<sl?(id?`<button class="slot" data-act="runeq" data-k="${id}" style="border:2px solid var(--gold2)"><span>${IC('relic_'+id,RELICS[id].ico)}</span><b>${RELICS[id].n}</b><span class="dim" style="font-size:10px">Lv.${S.relics[id]} · 해제</span></button>`:'<div class="slot"><span>➕</span><b>빈 칸</b></div>'):'<div class="slot" style="opacity:.5"><span>🔒</span><b style="font-size:10px">스킬트리<br>유물 공명</b></div>'}).join('')}</div>
+    body=`<h3 style="margin-top:0">장착 ${eq.length}/${sl} <span class="dim" style="font-weight:400;font-size:11px">장착한 유물만 원정에서 효과가 있습니다</span></h3><div class="grid3" style="grid-template-columns:repeat(6,1fr);gap:6px">${Array.from({length:6},(_,i)=>{const id=eq[i];return i<sl?(id?`<button class="slot" data-act="runeq" data-k="${id}" style="border:2px solid var(--gold2)"><span>${IC('relic_'+id,RELICS[id].ico)}</span><b>${RELICS[id].n}</b><span class="dim" style="font-size:10px">Lv.${S.relics[id]} · 해제</span></button>`:'<div class="slot"><span>➕</span><b>빈 칸</b></div>'):'<div class="slot" style="opacity:.5"><span>🔒</span><b style="font-size:10px">스킬트리<br>유물 공명</b></div>'}).join('')}</div>
      <h3>보유 유물 ${Object.keys(S.relics).length}/${Object.keys(RELICS).length}</h3><div class="col">${Object.keys(RELICS).map(id=>{const R=RELICS[id],l=S.relics[id]||0,on=eq.includes(id);if(!l)return`<div class="item" style="cursor:default;opacity:.55"><span class="ic">❔</span><span class="tx"><b>???</b><br><span class="dim">3·6·9… 스테이지 첫 클리어 보상 또는 상점 유물 상자로 획득</span></span></div>`;const mx=l>=RELIC_MAX,c=relicCost(l);return`<div class="item" style="cursor:default;${on?'border-color:var(--gold2)':''}"><span class="ic">${IC('relic_'+id,R.ico)}</span><span class="tx"><b>${R.n}</b> <span class="pill">Lv.${l}/${RELIC_MAX}</span>${on?' <span class="pill" style="background:var(--gold2);color:#111">장착</span>':''}<br>${R.d(l)}${mx?'':'<br><span class="dim">→ '+R.d(l+1)+'</span>'}</span><div class="col" style="gap:4px;flex:none"><button class="btn sm ${on?'ghost':'blue'}" data-act="${on?'runeq':'reqp'}" data-k="${id}">${on?'해제':'장착'}</button>${mx?'':`<button class="btn sm" data-act="rup" data-k="${id}" ${S.gold<c?'disabled':''}>🪙 ${fmt(c)}</button>`}</div></div>`}).join('')}</div>`}
   V.innerHTML=`<div class="screen">${curBar()}<div class="body"><h2 class="hd">성장</h2>${tabs}${body}</div>${navBar('lab')}</div>`;paintAll(V)};
 ACT.ltab=d=>{labTab=d.k;sfx('click');R.lab()};
@@ -100,12 +153,10 @@ ACT.selli=d=>{const it=itemById(+d.i);if(it.on)return;S.gold+=sellVal(it);S.item
 /* ---------------- 상점 ---------------- */
 const today=()=>new Date().toISOString().slice(0,10);
 function dailyReset(){if(S.daily.d!==today())S.daily={d:today(),free:0,ad:0}}
-R.shop=()=>{dailyReset();const gp=n=>Math.round(n*50*Math.pow(1.15,S.best));
+R.shop=()=>{dailyReset();const gp=n=>Math.round(n*50*Math.pow(1.2,Math.min(S.best,60)));
   const rows=[[IC('shop_daily','🎁'),'일일 보급',`하루 1회 · 🪙 ${fmt(gp(8))} · 오늘 ${S.daily.free?'받음':'받을 수 있음'}`,'free',0,S.daily.free?'받음':'무료',S.daily.free],
-   [IC('shop_box','📦'),'장비 상자 (1개)','고급 이상 보장','box',gp(14),'🪙 '+fmt(gp(14)),S.gold<gp(14)],
-   [IC('shop_box','🧰'),'장비 상자 (5개)','고급 이상 보장 · 영웅 이상 1개 보장','box5',gp(60),'🪙 '+fmt(gp(60)),S.gold<gp(60)],
    [IC('shop_relic_box','🏺'),'유물 상자','무작위 유물 획득 · 보유 중이면 레벨 업','relic',gp(45),'🪙 '+fmt(gp(45)),S.gold<gp(45)]];
-  V.innerHTML=`<div class="screen">${curBar()}<div class="body">${ASSET.npc_merchant?`<img src="${ASSET.npc_merchant.url}" alt="" style="float:right;height:120px;margin:0 0 6px 8px">`:''}<h2 class="hd">떠돌이 상인</h2><div class="panel dim" style="font-size:12px;line-height:1.6;margin-bottom:10px">원정에서 모은 🪙 골드로 장비와 유물을 삽니다. 원정 중 <b style="color:var(--ink)">상인의 길</b>을 고르면 그 원정의 금화로 공·카드·큐브를 살 수 있습니다.</div><div class="col">${rows.map(r=>`<div class="item" style="cursor:default"><span class="ic">${r[0]}</span><span class="tx"><b>${r[1]}</b><br><span class="dim">${r[2]}</span></span><button class="btn sm ${r[6]?'off':''}" data-act="buy" data-k="${r[3]}" data-v="${r[4]}">${r[5]}</button></div>`).join('')}</div></div>${navBar('shop')}</div>`};
+  V.innerHTML=`<div class="screen">${curBar()}<div class="body">${ASSET.npc_merchant?`<img src="${ASSET.npc_merchant.url}" alt="" style="float:right;height:120px;margin:0 0 6px 8px">`:''}<h2 class="hd">떠돌이 상인</h2><div class="panel dim" style="font-size:12px;line-height:1.6;margin-bottom:10px">원정에서 모은 🪙 골드로 유물을 삽니다. 장비는 원정 안에서만 쓰이며 스테이지가 바뀌면 사라집니다. 원정 중 <b style="color:var(--ink)">상인의 길</b>을 고르면 그 원정의 금화로 공·카드·큐브를 살 수 있습니다.</div><div class="col">${rows.map(r=>`<div class="item" style="cursor:default"><span class="ic">${r[0]}</span><span class="tx"><b>${r[1]}</b><br><span class="dim">${r[2]}</span></span><button class="btn sm ${r[6]?'off':''}" data-act="buy" data-k="${r[3]}" data-v="${r[4]}">${r[5]}</button></div>`).join('')}</div></div>${navBar('shop')}</div>`};
 ACT.buy=d=>{dailyReset();const k=d.k,v=+d.v;
   const pay=n=>{if(S.gold<n){toast('골드가 부족합니다');sfx('fail');return false}S.gold-=n;return true};
   if(k==='free'){if(S.daily.free)return;S.daily.free=1;S.gold+=Math.round(8*50*Math.pow(1.15,S.best));sfx('coin')}
@@ -127,6 +178,11 @@ const SHEETS={sheet_balls:{rows:[5],k:['ball_N','ball_R','ball_SR','ball_SSR','g
  sheet_tree:{rows:[4,4,4],k:['atk','crit','spd','skill','hp','def','shield','rslot','gold0','cube0','luck','tierp'].map(x=>'tree_'+x)},
  sheet_relics_1:{rows:[4,4],k:['drum','phoenix','greed','crystal','twin','scale','core','hawk'].map(x=>'relic_'+x)},
  sheet_relics_2:{rows:[3,3],k:['bulwark','grail','cloak','seal','crown','banner'].map(x=>'relic_'+x)},
+ sheet_tree_2:{rows:[4,4,4],k:['critd','pierce','opening','regen','dodge','guard','killg','discount','sol','arc','mag','pri'].map(x=>'tree_'+x)},
+ sheet_tree_3:{rows:[4,4,4],k:['rog','hyb','bag0','mercy','ballR','slot0','ballE','winG','cubeW','elite','bossd','clearG'].map(x=>'tree_'+x)},
+ sheet_relics_3:{rows:[4,4,4],k:['thorn','fang','hourglass','lens','heart','whet','boots','aegis','mirror','axe','giant','swarm'].map(x=>'relic_'+x)},
+ sheet_relics_4:{rows:[4,4,4],k:['aid','stand','blood','frostorb','venom','thunder','halo','resolve','piggy','seven','magnet','compass'].map(x=>'relic_'+x)},
+ sheet_relics_5:{rows:[5],k:['relic_forge','relic_cubebag','relic_dust','relic_mentor','tree_star']},
  sheet_stage_tiles:{rows:[3],k:['stage_current','stage_clear','stage_locked']},
  sheet_roles:{rows:[4,4,3],k:['heal','guard','snipe','bomb','summon','dive','rage','frost','poison','thief','split'].map(x=>'role_'+x)},
  sheet_ui_icons:{rows:[3,3,3],k:['route_merchant','stat_dmg','stat_heal','stat_taken','tut_pointer','key_cap','shop_daily','shop_box','shop_relic_box']}};

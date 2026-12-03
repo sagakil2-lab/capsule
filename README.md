@@ -57,6 +57,10 @@ tools/build_single.py   미리보기용 단일 HTML 만들기
 - **같은 이름으로 교체**: `assets/` 안의 파일을 같은 이름·형식으로 덮어쓰면 됩니다.
 - **형식이 바뀌는 경우** (예: `.wav` → `.mp3`): `js/data/` 안의 해당 경로도 함께 고칩니다.
 - **새 효과음**: `assets/sound/sfx/`에 넣고 `js/data/sound.js`에 `"키":"assets/sound/sfx/파일"`을 추가합니다. 키 이름은 게임의 `sfx('키')` 호출과 같아야 합니다.
+- **선택 그림** (없어도 실행됨, 넣으면 자동 사용 · PNG 투명 배경):
+  - `assets/img/por_miyo.png` 미오 대화 초상 · `assets/img/por_miyo_tut.png` 튜토리얼 안내용 미오
+  - `assets/img/por_you.png` 지휘관 대화 초상 · `assets/img/por_nox.png` 녹스 대화 초상
+  - `assets/img/main_capsules.png` 스테이지 선택 화면의 캡슐 더미
 - 게임 안 **설정 → 에셋 불러오기**로 넣은 파일은 브라우저 저장소(IndexedDB)에만 저장되고, 이 폴더에는 반영되지 않습니다.
 
 ## 단일 HTML 미리보기 만들기
@@ -85,3 +89,18 @@ python3 tools/build_single.py --audio-dir 가벼운음원폴더
 ## 미리보기 단일 파일 용량 옵션
 
 `tools/build_single.py`의 `--sprite-scale`, `--fx-scale`, `--portrait-scale`은 미리보기 파일만 작게 만들기 위한 옵션입니다 (Pillow 필요). 폴더 버전에는 영향이 없습니다.
+
+## 밸런스 조정 (js/00_core.js `CFG`)
+
+| 값 | 의미 | 현재 |
+|---|---|---|
+| `enemyGrowth` / `lateGrowth` / `abyssGrowth` | 스테이지당 적 강화 배율 (1~15 / 16~30 / 심연 31~) | 1.36 / 1.32 / 1.22 |
+| `eBase` | 적 기본 배율 (1·2스테이지는 ×0.8 / ×0.9 추가 완화) | 1.25 |
+| `tierEvery` | 소환 기본 단계가 오르는 간격 (최대 8단계) | 4 |
+| `resGrowth` | 별빛 공명: 같은 소환 단계 구간 안에서 스테이지마다 영웅 능력치 배율 | 1.2 |
+| `metaExp` | 클리어 골드가 스테이지 배율의 몇 제곱으로 늘어나는지 (낮을수록 후반 골드가 덜 불어남) | 0.8 |
+| `treeG` | 스킬트리 노드의 레벨당 비용 배율 | 2.1 |
+
+- 스킬트리 36노드(+30스테이지 후 무한 노드 '별의 각인')는 `js/07_menus.js`의 `TREE_N`, 유물 42종은 `RELICS`.
+- 전직 계통 성향은 `PROF`, SSR 특성은 `TRAITS` (`js/00_core.js`).
+- 31스테이지부터는 '심연 원정'(끝없는 층)입니다.

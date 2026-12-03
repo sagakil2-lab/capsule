@@ -298,3 +298,95 @@ textarea{width:100%;height:120px;background:var(--panel2);color:var(--ink);borde
 .has-tooltip-frame .tipbox{background:transparent;border:10px solid transparent;border-image:var(--tooltip-frame) 22% fill / 10px stretch;border-radius:0;padding:4px 6px}
 .hc .tl img.sti{height:12px;width:auto;display:block}
 .logo .emb{display:block;width:110px;margin:0 auto 4px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
+/* v29: PC 16:9 고정 화면(창 크기에 맞춰 확대) */
+body.stage{background:#05070f radial-gradient(ellipse at center,#141b36 0%,#05070f 70%)}
+body.stage #app{position:absolute;max-width:none!important;margin:0;transform-origin:0 0;zoom:1!important;box-shadow:0 0 60px rgba(0,0,0,.6)}
+body.stage .runwrap{grid-template-columns:300px 1fr;gap:12px;padding:10px 12px}
+body.stage .rcol{gap:6px;min-width:0}
+body.stage .rcol .cvwrap{flex:none;align-self:center;min-height:0;border-radius:14px;background:transparent;box-shadow:0 6px 24px rgba(0,0,0,.45)}
+body.stage .zone.b{grid-template-columns:repeat(12,1fr);gap:6px}
+body.stage .zone.b>*{aspect-ratio:1/1;min-height:0}
+/* 실행 화면 글자 대비 */
+.runwrap .zhead{color:#eef2ff;text-shadow:0 1px 3px rgba(0,0,0,.9);font-size:13px}
+.runwrap .zhead .dim{color:#c3cbe6!important;opacity:1}
+.runwrap .keys{color:#c3cbe6}
+.rtool .syn{flex:1 1 auto;display:flex;gap:5px;overflow:hidden}
+.rtool .chip.syn{flex:none!important;width:auto!important;background:rgba(12,18,40,.82);color:#dfe6ff;border:1px solid #3a4670;opacity:.85;font-size:12px;padding:3px 9px}
+.rtool .chip.syn.on{background:rgba(120,90,20,.85);border-color:#f6c850;color:#fff6d0;opacity:1}
+/* 가방 영웅 칸: 캐릭터가 칸을 채우도록 */
+.zone .hc.du{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0;border-radius:12px;overflow:hidden;background:radial-gradient(ellipse at 50% 70%,color-mix(in srgb,var(--gc) 35%,transparent) 0%,rgba(10,14,30,.85) 75%)}
+.zone .hc.du canvas.tcv{position:absolute;inset:6% 4% 18% 4%;width:92%!important;height:76%!important;max-height:none!important;max-width:none!important;margin:0}
+.zone .hc.du b{position:relative;z-index:1;width:100%;background:rgba(6,9,20,.78);color:#eef2ff;font-size:10.5px!important;padding:2px 2px 3px;line-height:1.2}
+.zone .hc.du .tl,.zone .hc.du .tr{z-index:2}
+.has-slot-bag .zone.b .dz{background-size:100% 100%}
+.ghostdrag.bare canvas{width:100%;height:auto}
+/* 메인 화면 */
+body.stage .mainwrap{grid-template-columns:360px 1fr;max-width:none;padding:14px 16px;gap:16px}
+body.stage .mright .cvwrap{border-radius:16px;background:transparent;box-shadow:0 8px 28px rgba(0,0,0,.35)}
+/* v29: 가로 타이틀 */
+body.stage .title.tw .logo{position:absolute;left:0;right:0;top:4.5%;margin:0;display:flex;align-items:center;justify-content:center;gap:18px}
+body.stage .title.tw .logo .emb{width:118px;margin:0}
+body.stage .title.tw .logo .ltx{text-align:left}
+body.stage .title.tw .logo h1{font-size:86px;line-height:1;margin:0;white-space:nowrap}
+body.stage .title.tw .logo .sub{font-size:17px;margin-top:8px;letter-spacing:.18em;color:#cfe0ff;text-shadow:0 2px 6px #000}
+body.stage .title.tw .tbtns{flex-direction:row;justify-content:center;bottom:3.2%;gap:14px}
+body.stage .title.tw .tbtns .btn{width:220px;font-size:19px}
+body.stage .title.tw .bgimg{opacity:1}
+.runwrap .lcol>.row:first-child .hd{color:#ffe7a0;text-shadow:0 2px 4px rgba(0,0,0,.9)}
+.runwrap .lcol>.row:first-child .dim{color:#d7def5!important;text-shadow:0 1px 3px rgba(0,0,0,.9)}
+.runwrap .lcol>.dim,.runwrap .lcol .note{color:#c3cbe6}
+body.stage .title.tw .tbtns .btn.ghost{background:rgba(14,22,48,.78);color:#e8efff;border:2px solid #c9a24a;box-shadow:0 4px 14px rgba(0,0,0,.45);border-image:none}
+/* 카드 틀 이미지 배치 (190×256: 원형 창 12~55%, 이름 판 63~85%) */
+.card.fr{background:transparent!important;border:none!important;box-shadow:none!important;padding:0;min-height:0;gap:8px;justify-content:flex-start}
+.card.fr .cfr{position:relative;width:100%;aspect-ratio:190/256;background:center/100% 100% no-repeat;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+.card.fr.r2 .cfr{filter:drop-shadow(0 0 12px rgba(179,107,255,.6))}
+.card.fr .ci{position:absolute;left:50%;top:33.5%;transform:translate(-50%,-50%);width:46%;font-size:44px;line-height:1;display:flex;align-items:center;justify-content:center}
+.card.fr .ci .ici{width:100%!important;height:auto!important}
+.card.fr .cn{position:absolute;left:16%;right:16%;top:63.5%;height:21%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;line-height:1.15;text-shadow:0 1px 3px rgba(0,0,0,.9);word-break:keep-all}
+.card.fr .pill{position:absolute;left:50%;top:-3%;transform:translateX(-50%);font-size:11px;padding:1px 9px;border:2px solid rgba(20,26,48,.8)}
+.card.fr .cd{font-size:12.5px;line-height:1.5;color:var(--ink);padding:0 4px}
+body.stage .sheet.mid{max-width:760px}
+body.stage .cards{gap:18px}
+body.stage .sheet:not(.mid):not(.wide){max-width:780px;margin-left:auto;margin-right:auto}
+
+/* v30 갈림길 비밀: 지역 이름 + 풍경만 */
+.rnode.hid{background:linear-gradient(135deg,rgba(48,44,30,.95),rgba(28,26,20,.95));border-color:#d8c48a}
+.rnode .rimg{flex:none;width:92px;height:62px;border-radius:10px;background:#2a3424 center/auto 260% no-repeat;border:2px solid rgba(255,240,200,.5);box-shadow:inset 0 0 12px rgba(0,0,0,.5)}
+.rmap .road.A,.rmap .road.B{stroke:#e8d8a0}
+@media(max-width:600px){.rnode .rimg{width:60px;height:44px}}
+/* v30 능력치 표 · 전직 계통 · 등급 혼합 · 장비 인형 */
+.stt{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;font-size:12px;margin:4px 0}
+.stt>div{display:flex;justify-content:space-between;align-items:center;gap:4px;padding:2px 6px;border-radius:6px;background:rgba(120,140,200,.10)}
+.stt span{display:flex;align-items:center;gap:3px;opacity:.85}.stt b{font-weight:900;white-space:nowrap}.stt b i{font-style:normal;opacity:.55;font-weight:600;margin-right:2px}
+.stt .up b{color:#3fcf6a}.stt .dn b{color:#ff6a6a}
+.sti2{width:14px;height:14px;object-fit:contain}
+.sttfull{display:none}.full>.sttfull{display:block}.full>.stt{display:none}
+.sheet.wide.unitm{width:min(880px,calc(100% - 28px))}
+.gnote{font-size:11px;line-height:1.5;text-align:center;margin:4px auto;padding:4px 8px;border-radius:8px;background:rgba(255,200,80,.12);border:1px dashed rgba(255,200,80,.5);max-width:520px}
+.pros{font-size:11px;color:#3fcf6a;font-weight:800;line-height:1.4}.cons{font-size:11px;color:#ff7a7a;font-weight:800;line-height:1.4}
+.pgrid .pcol{align-items:stretch;text-align:left}.pgrid .pcol>canvas{align-self:center}
+.chip.trait{background:linear-gradient(135deg,rgba(255,190,60,.25),rgba(255,120,200,.2));border-color:#ffb02e;font-size:11px}
+.unitm .uhead{margin-bottom:6px}
+.unitm .ubody{display:grid;grid-template-columns:minmax(260px,1fr) 1fr;gap:12px;align-items:start}
+.doll{position:relative;display:grid;grid-template-columns:72px 1fr 72px;grid-template-rows:72px 150px 72px;gap:6px;padding:8px;border-radius:16px;background:radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--gc) 30%,transparent),rgba(20,26,48,.35) 70%);border:2px solid color-mix(in srgb,var(--gc) 60%,transparent)}
+.doll .pt{grid-column:2;grid-row:1;justify-self:center}.doll .pl{grid-column:1;grid-row:2;align-self:center}.doll .pr{grid-column:3;grid-row:2;align-self:center}.doll .pb{grid-column:2;grid-row:3;justify-self:center}
+.doll .dc{grid-column:2;grid-row:2;display:flex;align-items:center;justify-content:center;min-width:0}.doll .dc canvas{max-width:100%;max-height:150px}
+.eqs{position:relative;width:68px;height:68px;border-radius:14px;border:2px dashed rgba(200,210,240,.45);background:rgba(10,14,30,.45);display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;transition:transform .12s,box-shadow .12s}
+.eqs.has{border:3px solid var(--rc);background:radial-gradient(circle,color-mix(in srgb,var(--rc) 35%,transparent),rgba(10,14,30,.6))}
+.eqs img,.eqi img{width:82%;height:82%;object-fit:contain;pointer-events:none}
+.eqs .ph{font-size:26px;opacity:.4}.eqs i{position:absolute;bottom:-15px;left:0;right:0;text-align:center;font-size:10px;font-style:normal;opacity:.75;white-space:nowrap}
+.eqs.on{box-shadow:0 0 0 3px #7fe0a0,0 0 14px #7fe0a0}.eqs.hov,.inv.hov{transform:scale(1.07);box-shadow:0 0 0 3px #ffd36b,0 0 16px #ffd36b}
+.inv{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:6px;padding:8px;border-radius:12px;background:rgba(10,14,30,.25);border:2px dashed transparent;min-height:66px;margin-top:4px}
+.inv.on{border-color:#7fe0a0}
+.eqi{position:relative;aspect-ratio:1;border-radius:10px;border:2px solid var(--rc);background:radial-gradient(circle,color-mix(in srgb,var(--rc) 28%,transparent),rgba(10,14,30,.5));display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none}
+.eqi.no{opacity:.35;filter:grayscale(.7)}.eqi.worn{outline:2px solid rgba(255,255,255,.25)}.eqi em{position:absolute;bottom:1px;right:2px;font-size:9px;font-style:normal;font-weight:900;background:rgba(0,0,0,.6);color:#fff;border-radius:4px;padding:0 3px}
+.eqi.dragging,.eqs.dragging{opacity:.35}.eqi .emo{font-size:24px}
+.eqghost{position:fixed;z-index:2000;width:60px;height:60px;transform:translate(-50%,-50%);pointer-events:none;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}.eqghost img{width:100%;height:100%;object-fit:contain}.eqghost .emo{font-size:36px}
+@media(max-width:700px){.unitm .ubody{grid-template-columns:1fr}}
+
+/* v31 심연 원정 · 확장 스킬트리 */
+.abyssrow{display:flex;gap:6px;align-items:stretch}.abyssrow .btn{flex:none}
+.abyssb{flex:1;min-height:38px;border-radius:12px;cursor:pointer;font:inherit;padding:4px 8px;border:2px solid;background:linear-gradient(135deg,#3a1858,#120a2a);color:#e8d8ff;border-color:#8a5ad8;font-weight:900;font-size:13px}
+.abyssb.on{box-shadow:0 0 0 3px #c08aff,0 0 14px #8a5ad8}
+.tree{grid-template-columns:repeat(3,1fr)!important;row-gap:14px!important}
+@media(max-width:700px){.tree{grid-template-columns:repeat(2,1fr)!important}}

@@ -19,7 +19,7 @@ const isOwned=id=>!!S.owned[id];
 const nameOfClass=id=>CLS[id]?CLS[id].name:id;
 const rarBetter=(a,b)=>b.r-a.r||b.lv-a.lv||b.st-a.st;
 const WNAME={soldier:['장검','롱소드'],archer:['단궁','장궁'],mage:['마법봉','수정 지팡이'],priest:['성구','메이스'],rogue:['단검','쌍단검']};
-const EQK={weapon:{soldier:'sword',archer:'bow',mage:'staff',priest:'mace',rogue:'dagger'},armor:{'판금갑옷':'plate','로브':'robe','가죽옷':'leather','사슬갑옷':'helmet'},acc:{'반지':'ring','목걸이':'necklace','부적':'amulet','귀걸이':'earring'}};
+const EQK={weapon:{soldier:'sword',archer:'bow',mage:'staff',priest:'mace',rogue:'dagger'},helm:{'투구':'helmet','머리띠':'helmet','두건':'helmet'},armor:{'판금갑옷':'plate','로브':'robe','가죽옷':'leather','방패':'shield','사슬갑옷':'helmet'},acc:{'반지':'ring','목걸이':'necklace','부적':'amulet','허리띠':'belt','귀걸이':'earring'}};
 function itemKey(it){if(!it)return'';if(it.slot==='weapon')return'equip_'+(EQK.weapon[it.cls]||'sword');const m=EQK[it.slot]||{};for(const b in m)if(it.name&&it.name.endsWith(b))return'equip_'+m[b];return''}
 function itemIco(it){const k=itemKey(it);return k&&ASSET[k]?`<img class="ici" src="${ASSET[k].url}" alt="">`:it.ico}
 const WICO={soldier:'🗡️',archer:'🏹',mage:'🪄',priest:'🔨',rogue:'🔪'};
@@ -38,18 +38,20 @@ function evoInfo(u){const out=[],st=u.star||1;
   else ids.forEach(id=>out.push({t:u.tier===1?'같은 직업 3성 합성 (계통 선택)':'같은 직업 3성 합성',n:nameOfClass(id),own:true}));
   if(!u.job2)JOB_KEYS.filter(j=>j!==u.job).forEach(j=>{const[a,b]=[u.job,j].sort((x,y)=>JOB_KEYS.indexOf(x)-JOB_KEYS.indexOf(y)),id=a+'_'+b+'_'+(nt>=6?6:2);out.push({t:JOBS[j].name+' 3성과 합성',n:nameOfClass(id),own:true})});
   return out}
-function eqItems(u){return['weapon','armor','acc'].map(k=>itemById((u.eq||{})[k])).filter(Boolean)}
+function eqItems(u){return EQS.map(k=>itemById((u.eq||{})[k])).filter(Boolean)}
 const weaponOk=(u,it)=>it.slot!=='weapon'||u.job===it.cls||u.job2===it.cls;
 const unitAny=id=>(S.run&&S.run.units.find(u=>u.id===id))||S.bag.find(u=>u.id===id);
 const ownerName=id=>{const u=unitAny(id);return u?unitName(u):''};
 function equipUnit(u,it){if(!weaponOk(u,it))return false;if(it.on){const o=unitAny(it.on);if(o&&o.eq&&o.eq[it.slot]===it.id)delete o.eq[it.slot]}u.eq=u.eq||{};const old=itemById(u.eq[it.slot]);if(old)old.on='';u.eq[it.slot]=it.id;it.on=u.id;return true}
 function unequipUnit(u,slot){const it=itemById((u.eq||{})[slot]);if(it)it.on='';if(u.eq)delete u.eq[slot]}
 function detachAll(){S.items.forEach(i=>i.on='')}
+/* 장비는 원정(스테이지) 단위 — 새 스테이지를 시작하거나 원정이 끝나면 모두 사라집니다 */
+function resetRunItems(){S.items=[]}
 function inheritEq(a,b,nu){const cand=[...eqItems(a),...eqItems(b)];nu.eq={};
-  for(const slot of['weapon','armor','acc']){const c=cand.filter(i=>i.slot===slot&&weaponOk(nu,i)).sort(rarBetter);if(c.length){nu.eq[slot]=c[0].id;c[0].on=nu.id}}
+  for(const slot of EQS){const c=cand.filter(i=>i.slot===slot&&weaponOk(nu,i)).sort(rarBetter);if(c.length){nu.eq[slot]=c[0].id;c[0].on=nu.id}}
   let det=0;for(const it of cand)if(nu.eq[it.slot]!==it.id){it.on='';det++}return det}
 function autoEquipAll(){const us=S.run?S.run.units.filter(u=>u.pos==='f').sort((a,b)=>stats(b).pw-stats(a).pw):[];
-  for(const slot of['weapon','armor','acc'])for(const u of us){const cur=itemById((u.eq||{})[slot]);const pool=S.items.filter(i=>i.slot===slot&&!i.on&&weaponOk(u,i)).sort(rarBetter);const best=pool[0];if(best&&(!cur||rarBetter(cur,best)>0))equipUnit(u,best)}}
+  for(const slot of EQS)for(const u of us){const cur=itemById((u.eq||{})[slot]);const pool=S.items.filter(i=>i.slot===slot&&!i.on&&weaponOk(u,i)).sort(rarBetter);const best=pool[0];if(best&&(!cur||rarBetter(cur,best)>0))equipUnit(u,best)}}
 function charGacha(n){const res=[];
   for(let i=0;i<n;i++){const locked=CLIST.filter(c=>c.grade>=1&&!isOwned(c.id));if(!locked.length){S.gems+=15;res.push(null);continue}
     const x=Math.random()*100,g=x<60?1:x<88?2:3;let pool=locked.filter(c=>c.grade===g);if(!pool.length)pool=locked;const c=pick(pool);S.owned[c.id]=1;res.push(c)}
@@ -59,26 +61,40 @@ function charGacha(n){const res=[];
 const unitName=u=>u.job2?HYB[u.job+'+'+u.job2].n[u.tier>=6?1:0]+' '+ROMAN[u.tier]:className(u.job,u.path,u.tier);
 const skm=t=>1+(t>=4?.2:0)+(t>=7?.25:0)+(t>=10?.35:0);
 function itemVal(it){const rm=RAR[it.r].m,q=1+it.lv*.25;
-  if(it.slot==='weapon')return{atkP:8*rm*q};if(it.slot==='armor')return{hpP:10*rm*q,defP:10*rm*q};
+  if(it.slot==='weapon')return{atkP:8*rm*q};if(it.slot==='armor')return{hpP:10*rm*q,defP:10*rm*q};if(it.slot==='helm')return{hpP:9*rm*q,dodge:Math.min(15,1.5*rm)};
   return{crit:Math.min(40,3*rm*(1+it.lv*.1)),cdr:Math.min(30,2*rm*(1+it.lv*.1))}}
-function stats(u){const tm=Math.pow(CFG.tierGrowth,u.tier-1),sm=STAR_M[(u.star||1)-1],gm=GR[u.grade].m,gs=[u.job].concat(u.job2?[u.job2]:[]),n=gs.length,hb=u.job2?1.12:1;
-  const av=f=>gs.reduce((a,k)=>a+JOBS[k][f],0)/n;
-  let hp=av('hp')*tm*sm*gm*hb,atk=av('atk')*tm*sm*gm*hb,def=av('def')*tm*sm*gm*hb,spd=av('spd'),crit=5,cdr=0,hP=0,aP=0,dP=0;
-  if(u.path==='A'){hp*=1.15;def*=1.2}else if(u.path==='B'){atk*=1.15;spd*=1.06}
-  for(const it of eqItems(u)){const v=itemVal(it);aP+=v.atkP||0;hP+=v.hpP||0;dP+=v.defP||0;crit+=v.crit||0;cdr+=v.cdr||0}
-  hp*=1+hP/100;atk*=1+aP/100;def*=1+dP/100;hp*=1+S.up.hp*.05;atk*=1+S.up.atk*.05;def*=1+S.up.def*.05;spd*=1+S.up.spd*.03;crit+=S.up.crit*2;
-  return{hp,atk,def,spd,crit:Math.min(crit,80),cdr:Math.min(cdr,50),pw:Math.round(hp/6+atk*3+def*2)}}
+/* 별빛 공명: 소환 단계는 4스테이지마다 오르므로, 그 사이 스테이지마다 영웅 능력치를 조금씩 올려 난이도 벽(5·10·15…)을 완만하게 만듭니다 */
+const resLv=()=>{if(!S.run)return 0;const st=S.run.stage;return st>CFG.tierEvery*7?Math.min(st-CFG.tierEvery*7-1,3):(st-1)%CFG.tierEvery},resM=()=>Math.pow(CFG.resGrowth,resLv());
+function stats(u){const tm=Math.pow(CFG.tierGrowth,u.tier-1),sm=STAR_M[(u.star||1)-1],gm=gmOf(u),gs=[u.job].concat(u.job2?[u.job2]:[]),n=gs.length,hb=u.job2?1.12:1;
+  const av=f=>gs.reduce((a,k)=>a+JOBS[k][f],0)/n,spd0=av('spd');
+  let hp=av('hp')*tm*sm*gm*hb,atk=av('atk')*tm*sm*gm*hb,def=av('def')*tm*sm*gm*hb,spd=spd0,crit=5,cdr=0,hP=0,aP=0,dP=0;
+  const x={critD:0,ls:0,dodge:0,dr:0,skP:0,healP:0,shP:0,spdP:0};
+  const addV=(v,k=1)=>{for(const q in v){if(q==='crit')crit+=v[q]*k;else if(q==='cdr')cdr+=v[q]*k;else x[q]=(x[q]||0)+v[q]*k}};
+  const pf=u.path&&PROF[u.job]&&PROF[u.job][u.path],pn=promoN(u.tier);
+  if(pf){const m=pf.m;hp*=m.hp||1;atk*=m.atk||1;def*=m.def||1;spd*=m.spd||1;addV(pf.per,pn)}
+  else if(u.job2){addV({crit:2,cdr:3},pn)}
+  for(const t of(u.tr||[]))if(TRAITS[t])addV(TRAITS[t].v);
+  const fg=typeof relicLv==='function'&&relicLv('forge')?1.1+.05*relicLv('forge'):1;for(const it of eqItems(u)){const v0=itemVal(it),v={};for(const q in v0)v[q]=v0[q]*fg;aP+=v.atkP||0;hP+=v.hpP||0;dP+=v.defP||0;crit+=v.crit||0;cdr+=v.cdr||0;x.dodge+=v.dodge||0}
+  const rs=resM()*Math.pow(1.03,S.up.star||0);hp*=(1+hP/100)*rs;atk*=(1+aP/100)*rs;def*=(1+dP/100)*rs;hp*=1+S.up.hp*.05;atk*=1+S.up.atk*.05;def*=1+S.up.def*.05;spd*=(1+S.up.spd*.03)*(1+x.spdP);crit+=S.up.crit*2;
+  crit=Math.min(crit,80);cdr=Math.min(cdr,50);x.dodge=Math.min(x.dodge,40);x.dr=Math.min(x.dr,.5);x.ls=Math.min(x.ls,.4);
+  const cdm=1.6+x.critD,off=(1+crit/100*(cdm-1))*(spd/spd0)*(1+x.skP*.4)*(1+cdr/250),dfn=(1/(1-x.dr))*(1/(1-x.dodge/100))*(1+x.ls*1.2)*(1+x.shP*.6)*(1+Math.max(-.5,x.healP)*(u.job==='priest'?.3:0));
+  return{hp,atk,def,spd,crit,cdr,critD:x.critD,ls:x.ls,dodge:x.dodge,dr:x.dr,skP:x.skP,healP:x.healP,shP:x.shP,pw:Math.round((hp/6+def*2)*dfn+atk*3*off)}}
+/* 능력치 표 (전직 미리보기 · 영웅 정보) */
+const STROW=[['hp','체력','icon_stat_health',v=>fmt(v)],['atk','공격','icon_stat_attack',v=>fmt(v)],['def','방어','icon_stat_defense',v=>fmt(v)],['spd','공속','icon_stat_speed',v=>v.toFixed(2)],['crit','치명','icon_stat_critical',v=>v.toFixed(0)+'%'],['critD','치명 피해','',v=>'+'+Math.round(v*100)+'%'],['cdr','쿨감','',v=>v.toFixed(0)+'%'],['ls','흡혈','',v=>Math.round(v*100)+'%'],['dodge','회피','',v=>v.toFixed(0)+'%'],['dr','피해 감소','',v=>Math.round(v*100)+'%'],['skP','스킬 피해','',v=>'+'+Math.round(v*100)+'%'],['healP','치유량','',v=>(v>=0?'+':'')+Math.round(v*100)+'%'],['shP','시작 보호막','',v=>Math.round(v*100)+'%']];
+function statTable(s,s0,all,vs){return`<div class="stt">${STROW.filter(([k])=>all||['hp','atk','def','spd','crit'].includes(k)||Math.abs(s[k]||0)>1e-3||(s0&&Math.abs(s0[k]||0)>1e-3)).map(([k,n,ic,f])=>{const v=s[k]||0,o=s0?(s0[k]||0):null,d=o==null?0:v-o,rel=o?d/Math.abs(o):d;const cls=o==null||Math.abs(rel)<.005?'':d>0?'up':'dn';
+  return`<div class="${cls}"><span>${ic&&ASSET[ic]?`<img class="sti2" src="${ASSET[ic].url}" alt="">`:''}${n}</span><b>${o!=null&&cls&&!vs?`<i>${f(o)}</i>→`:''}${f(v)}</b></div>`}).join('')}</div>`}
+const traitHtml=u=>(u.tr||[]).filter(t=>TRAITS[t]).map(t=>`<span class="chip trait" data-tip="${qa('<b>'+TRAITS[t].n+'</b><br>'+TRAITS[t].d+'<br><span class=dim>SSR 특성 · 합성 시 계승</span>')}">${TRAITS[t].ico} ${TRAITS[t].n}</span>`).join('');
 function skillName(u){const b=[u.job].concat(u.job2?[u.job2]:[]).map(k=>JOBS[k].sk.n).join(' / ');return u.tier>=10?b+' · 신':u.tier>=7?b+' · 극':u.tier>=4?b+' · 강':b}
 function genItem(stage,minR=0,slot){
   const w=[60,25,10,4,1];let r=0,x=Math.random()*100,a=0;for(let i=0;i<5;i++){a+=w[i];if(x<a){r=i;break}}
-  r=Math.max(r,minR);slot=slot||pick(['weapon','armor','acc']);
+  r=Math.max(r,minR);slot=slot||pick(EQS);
   if(slot==='weapon'){const cls=pick(JOB_KEYS);return{id:S.uid++,slot,r,st:stage,lv:0,cls,name:IPRE[r]+' '+pick(WNAME[cls]),ico:WICO[cls],on:''}}
   return{id:S.uid++,slot,r,st:stage,lv:0,name:IPRE[r]+' '+pick(IBASE[slot]),ico:SLOT[slot].ico,on:''}}
-function addItem(it){if(S.items.length>=CFG.itemMax){S.gold+=sellVal(it);return false}S.items.push(it);return true}
-const sellVal=it=>Math.round(25*Math.pow(CFG.enemyGrowth,it.st-1)*RAR[it.r].m*(1+it.lv*.3));
-const enhCost=it=>Math.round(60*Math.pow(CFG.enemyGrowth,it.st-1)*RAR[it.r].m*(1+it.lv*.5));
+function addItem(it){if(S.items.length>=CFG.itemMax){if(S.run)S.run.gold+=sellVal(it);else S.gold+=sellVal(it);return false}S.items.push(it);return true}
+const sellVal=it=>Math.round(25*stG(it.st)*RAR[it.r].m*(1+it.lv*.3));
+const enhCost=it=>Math.round(60*stG(it.st)*RAR[it.r].m*(1+it.lv*.5));
 const ENH_RATE=[100,100,100,100,90,80,70,60,50,40,30,25,20,15,10];
-function itemTxt(it){const v=itemVal(it);if(it.slot==='weapon')return'공격 +'+v.atkP.toFixed(0)+'% · '+JOBS[it.cls||'soldier'].name+'용';if(it.slot==='armor')return'체력·방어 +'+v.hpP.toFixed(0)+'%';return'치명 +'+v.crit.toFixed(1)+'% · 쿨감 +'+v.cdr.toFixed(1)+'%'}
-function recPower(s){return Math.round(REC0*Math.pow(CFG.enemyGrowth,s-1))}
+function itemTxt(it){const v=itemVal(it);if(it.slot==='weapon')return'공격 +'+v.atkP.toFixed(0)+'% · '+JOBS[it.cls||'soldier'].name+'용';if(it.slot==='armor')return'체력·방어 +'+v.hpP.toFixed(0)+'%';if(it.slot==='helm')return'체력 +'+v.hpP.toFixed(0)+'% · 회피 +'+v.dodge.toFixed(1)+'%';return'치명 +'+v.crit.toFixed(1)+'% · 쿨감 +'+v.cdr.toFixed(1)+'%'}
+function recPower(s){return Math.round(REC0*stG(s))}
 const REC0=300;
 function runPower(){return S.run?S.run.units.filter(u=>u.pos==='f').reduce((a,u)=>a+stats(u).pw,0):0}
