@@ -498,3 +498,9 @@ body.stage .sheet:not(.mid):not(.wide){max-width:780px;margin-left:auto;margin-r
 
 .ld-lw{position:relative;display:inline-block}.ld-lw .ld-logo{display:block}
 .ld-rb{position:absolute;left:50%;top:84%;transform:translate(-50%,-50%);font-weight:900;font-size:clamp(12px,1.5vw,22px);color:#1d2a55;letter-spacing:.2em;white-space:nowrap;text-shadow:0 1px 0 rgba(255,255,255,.6)}
+
+.loomsel{display:flex;gap:2px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:10px}.loomsel span{opacity:.7;margin-right:2px}.loomsel .chip{padding:1px 4px;font-size:13px;min-width:0}.loomsel .chip.on{background:var(--gold2,#e0b040);color:#111}
+
+/* v36 뽑기 화면 장비 막대 */
+.eqbar .eqgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:4px;max-height:92px;overflow-y:auto}
+.eqbar .eqi{border-width:2px;border-radius:8px}.eqbar .eqi .emo{font-size:18px}.eqbar .eqi em{font-size:8px}

@@ -61,6 +61,7 @@ tools/build_single.py   미리보기용 단일 HTML 만들기
   - `assets/img/por_miyo.webp` 미오 대화 초상 · `assets/img/por_miyo_tut.webp` 튜토리얼 안내용 미오
   - `assets/img/por_you.webp` 지휘관 대화 초상 · `assets/img/por_nox.webp` 녹스 대화 초상
   - `assets/img/main_capsules.webp` 스테이지 선택 화면의 캡슐 더미
+- **로딩 화면 그림** (선택 · 없으면 타이틀 배경과 기본 막대 사용): `assets/img/`에 `loading_bg`, `loading_logo`, `loading_bar`, `loading_fill`, `loading_capsule` (.webp 또는 .png)을 넣으면 자동 사용
 - 게임 안 **설정 → 에셋 불러오기**로 넣은 파일은 브라우저 저장소(IndexedDB)에만 저장되고, 이 폴더에는 반영되지 않습니다.
 
 ## 단일 HTML 미리보기 만들기
@@ -95,7 +96,7 @@ python3 tools/build_single.py --audio-dir 가벼운음원폴더
 | 값 | 의미 | 현재 |
 |---|---|---|
 | `enemyGrowth` / `lateGrowth` / `abyssGrowth` | 스테이지당 적 강화 배율 (1~15 / 16~30 / 심연 31~) | 1.36 / 1.32 / 1.22 |
-| `eBase` | 적 기본 배율 (1·2스테이지는 ×0.8 / ×0.9 추가 완화) | 1.25 |
+| `eBase` / `midEase` | 적 기본 배율 (1·2스테이지 ×0.8·×0.9) / 5스테이지 이후 추가 배율 | 1.25 / 1.00 |
 | `tierEvery` | 소환 기본 단계가 오르는 간격 (최대 8단계) | 4 |
 | `resGrowth` | 별빛 공명: 같은 소환 단계 구간 안에서 스테이지마다 영웅 능력치 배율 | 1.2 |
 | `metaExp` | 클리어 골드가 스테이지 배율의 몇 제곱으로 늘어나는지 (낮을수록 후반 골드가 덜 불어남) | 0.8 |

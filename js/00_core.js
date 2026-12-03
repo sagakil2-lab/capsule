@@ -9,7 +9,7 @@ const rand=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>Math.floor(rand(a,b+1)), pick
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const fmt=n=>{n=Math.floor(n);if(typeof S!=='undefined'&&S&&S.set&&S.set.lang==='en'){if(n>=1e9)return (n/1e9).toFixed(1)+'B';if(n>=1e6)return (n/1e6).toFixed(1)+'M';if(n>=1e4)return (n/1e3).toFixed(n>=1e5?0:1)+'K';return n.toLocaleString('en-US')}if(n>=1e8)return (n/1e8).toFixed(1)+'억';if(n>=1e4)return (n/1e4).toFixed(n>=1e5?0:1)+'만';return n.toLocaleString('en-US')};
 
-const CFG={stages:30,rounds:10,itemMax:24,enemyGrowth:1.36,lateGrowth:1.32,lateFrom:15,abyssGrowth:1.22,tierGrowth:2.1,resGrowth:1.2,tierEvery:4,eBase:1.25,midEase:.78,metaExp:.8,treeG:2.1,goldBase:18,pullCost:22,startPulls:7,baseSlots:6,bagStart:2,bagMax:6,diff:[0.8,1,1.3]};
+const CFG={stages:30,rounds:10,itemMax:24,enemyGrowth:1.36,lateGrowth:1.32,lateFrom:15,abyssGrowth:1.22,tierGrowth:2.1,resGrowth:1.2,tierEvery:4,eBase:1.25,midEase:1,metaExp:.8,treeG:2.1,goldBase:18,pullCost:22,startPulls:7,baseSlots:6,bagStart:2,bagMax:6,diff:[0.8,1,1.3]};
 const STATU={atk:{ico:'⚔️',n:'공격력',per:4},hp:{ico:'❤️',n:'체력',per:4},def:{ico:'🛡️',n:'방어력',per:4},spd:{ico:'💨',n:'공격 속도',per:2},crit:{ico:'💥',n:'치명타 확률',per:1.5}};
 const STAT_MAX=20,statCost=l=>Math.ceil(1+l*.5);
 const BW=640,BH=300,AX0=30,AX1=300,AY0=112,AY1=288;

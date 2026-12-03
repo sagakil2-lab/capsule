@@ -88,11 +88,13 @@ function hit(src,t,raw,o={}){if(t.dead)return 0;if(t.dodge&&!o.nododge&&Math.ran
   if(o.stun&&!t.dead){t.stun=Math.max(t.stun,t.boss?.5:o.stun);playFx('stun',t.x,t.y-58*t.sc,34,.9)}if(t.hp<=0)die(t);return dmg}
 function heal(t,a,src){if(t.dead)return;const h=Math.min(t.mhp-t.hp,a);if(h<=0)return;t.hp+=h;if(src)statAdd(src,'h',h);flo(t.x,t.y-50*t.sc,'+'+Math.round(h),'#7dffb0');rise(t.x,t.y-20,'#7dffb0',4)}
 function die(u){if(u.side==='a'&&B.mods&&B.mods.rev&&!B.mods.revUsed){B.mods.revUsed=true;u.hp=u.mhp*B.mods.rev;sfx('revive');playFx(fxOk('revive')?'revive':'heal',u.x,u.y-28,80,.8);flo(u.x,u.y-40*u.sc,'부활!','#ffd36b',1);rise(u.x,u.y-10,'#ffd36b',12);return}u.dead=true;u.hp=0;spark(u.x,u.y-20,u.side==='a'?'#9fc4ff':'#ffd36b',14,150,.6);if(u.boss){B.shake=1;sfx('boss')}if(u.side==='e'){dropLoot(u);if(u.role==='bomb'){sfx('enemy_bomb');if(fxOk('bomb'))playFx('bomb',u.x,u.y-16,110,.55);else playFx('fireball',u.x,u.y-14,80,.5,{from:3,to:5});B.shake=.4;for(const a of alive('a'))if(Math.hypot(a.x-u.x,a.y-u.y)<70)hit(u,a,u.atk*2.2)}if(u.role==='split'&&!u.minion){playFx('split',u.x,u.y-14,90,.5);for(const d of[-16,16]){const e=spawnEnemy('slime',u.s0*.45,u.x+d,u.y+d*.6,true);e.sc*=.8}}}}
+/* 큐브 획득: 라운드 승리 시 확률(스테이지가 오를수록 증가: 1스테이지 33% → 26스테이지 이후 100%), 보스 승리는 +1 확정 */
+const cubeChance=st=>Math.min(1,.3+.027*st);
 function dropLoot(u){const r=S.run,st=B.stage,g=stG(st);
   const amt=Math.round(CFG.goldBase*g*rand(.8,1.2)*(u.boss?7:1)*(u.role==='thief'?3:1)*(u.minion?.3:1)*(1+(B.round-1)*.08)*(B.mods?B.mods.gold:1)*(B.route?B.route.gm:1));
   const gy=clamp(u.y+4,112,BH-10),mk=(k,o)=>Object.assign({k,sx:u.x,sy:u.y-22,lx:clamp(u.x+rand(-30,30),24,BW-24),ly:clamp(gy+rand(-8,8),112,BH-10),t:-rand(0,.15)},o);
   B.drops.push(mk('gold',{amt,big:u.boss}));sfx('coin');
-  if(!u.boss&&Math.random()<.04)B.drops.push(mk('cube',{}));
+  if(!u.boss&&Math.random()<Math.min(.05,.012+.0012*st))B.drops.push(mk('cube',{}));
   if(Math.random()<(u.boss?1:.09*(B.route?B.route.im:1)))B.drops.push(mk('item',{it:genItem(st,u.boss?1:0)}))}
 const DROP_T={fall:.45,sit:1.25,fly:1.75};
 function collectDrop(d){if(d.got)return;d.got=1;const r=S.run;if(!r)return;
@@ -204,7 +206,7 @@ function endBattle(win){const r=S.run;if(r)r.lastStat=statList();
   if(B.boss){clear=true;first=st>S.best;const mg=Math.pow(g,CFG.metaExp);bonus+=Math.round(800*mg*(first?1.4:.5)*(1+.08*S.up.clearG)*(1+(relicLv('magnet')?.1+.05*relicLv('magnet'):0)));
     const rw=STORY_REWARD[st];if(first&&rw&&!S.owned[rw]){S.owned[rw]=1;newChar=CLS[rw]}if(first&&st%3===0)newRel=grantRelic()}
   const RT=B.route||ROUTES.flat;let rwTxt='';if(clear&&RT.boss){bonus=Math.round(bonus*RT.boss);gems=Math.round(gems*RT.boss);rwTxt='골드 ×'+RT.boss}if(!clear){if(RT.cube){r.cubes=(r.cubes||0)+RT.cube;rwTxt+='큐브 +'+RT.cube+' '}if(RT.balls&&r.pool){addBalls(RT.balls[0],RT.balls[1]);rwTxt+=GR[RT.balls[0]].n+' 공 +'+RT.balls[1]+' '}if(RT.card){r.extraCard=(r.extraCard||0)+1;rwTxt+='카드 +1'}if(RT.merchant){r.merchant=1;rwTxt+='상인 방문'}}
-  S.gold+=bonus;S.gems+=gems;if(!clear){stn=1+cardN('mine')+(relicLv('crystal')&&Math.random()<.2+.1*relicLv('crystal')?1:0);if(Math.random()<.06*S.up.cubeW)stn++;r.cubes=(r.cubes||0)+stn}
+  S.gold+=bonus;S.gems+=gems;if(!clear){stn=(Math.random()<cubeChance(st)?1:0)+(B.boss?1:0)+cardN('mine')+(relicLv('crystal')&&Math.random()<.2+.1*relicLv('crystal')?1:0);if(Math.random()<.06*S.up.cubeW)stn++;r.cubes=(r.cubes||0)+stn}
   if(clear){const left=Math.round(r.gold*.5*Math.pow(g,CFG.metaExp-1));S.gold+=left;bonus+=left;if(first)S.best=Math.max(S.best,st);resetRunItems();S.run=null;if(first&&(st<CFG.stages||isAbyss(st)||S.seen.epi))S.sel=st+1}else{if(r.foes)delete r.foes[r.round];r.round++}save();
   openModal(`<div class="bn ${clear?'gold':'blue'}"><span>${clear?'STAGE CLEAR!':'ROUND '+B.round+' 클리어'}</span></div>
    <div class="row" style="justify-content:center;flex-wrap:wrap;margin:6px 0 10px"><span class="chip">🏅 +${fmt(loot.gold+winG)}</span>${bonus?`<span class="chip">🪙 +${fmt(bonus)}</span>`:''}${stn?`<span class="chip">🧊 +${stn}</span>`:''}</div>
@@ -217,7 +219,7 @@ ACT.retry=()=>{const r=S.run;r.gold+=pullCost()*2;save();go('draw')};
 ACT.giveup2=()=>{resetRunItems();S.run=null;save();go('main')};
 function postRound(){nextStep()}
 ACT.nextround=()=>{closeModal();go('draw');postRound()};
-const WARES=[{k:'b2',n:'영웅 공 2개',ico:'💜',c:2.2,fn:()=>addBalls(2,2)},{k:'b3',n:'전설 공 1개',ico:'🌟',c:4.5,fn:()=>addBalls(3,1)},{k:'gear',n:'장비 (희귀 이상)',ico:'🗡️',c:2.5,fn:()=>{const it=genItem(S.run.stage,2);addItem(it)}},{k:'cube',n:'큐브 3개',ico:'🧊',c:3,fn:()=>{S.run.cubes+=3}},{k:'card',n:'카드 1장 선택',ico:'🃏',c:4,fn:()=>{S.run.extraCard=(S.run.extraCard||0)+1}},{k:'aw',n:'각성 뽑기 3회',ico:'💠',c:3.5,fn:()=>{S.run.awaken=(S.run.awaken||0)+3}}];
+const WARES=[{k:'b2',n:'영웅 공 2개',ico:'💜',c:2.2,fn:()=>addBalls(2,2)},{k:'b3',n:'전설 공 1개',ico:'🌟',c:4.5,fn:()=>addBalls(3,1)},{k:'gear',n:'장비 (희귀 이상)',ico:'🗡️',c:2.5,fn:()=>{const it=genItem(S.run.stage,2);addItem(it)}},{k:'cube',n:'큐브 2개',ico:'🧊',c:3,fn:()=>{S.run.cubes+=2}},{k:'card',n:'카드 1장 선택',ico:'🃏',c:4,fn:()=>{S.run.extraCard=(S.run.extraCard||0)+1}},{k:'aw',n:'각성 뽑기 3회',ico:'💠',c:3.5,fn:()=>{S.run.awaken=(S.run.awaken||0)+3}}];
 function openMerchant(){const r=S.run;if(!r.mwares)sfx('merchant_bell');if(!r.mwares)r.mwares=WARES.slice().sort(()=>Math.random()-.5).slice(0,3).map(w=>({k:w.k,p:Math.round(baseCost(r.stage)*w.c),sold:0}));save();
   openModal(`${ASSET.npc_merchant?`<img src="${ASSET.npc_merchant.url}" alt="" style="display:block;height:110px;margin:0 auto 4px">`:''}<h2 class="hd" style="text-align:center;margin:0 0 4px">🧳 떠돌이 상인</h2><p class="dim" style="text-align:center;font-size:12px;margin:0 0 10px">이번 원정의 금화로 살 수 있습니다 · 보유 🏅 ${fmt(r.gold)}</p><div class="cards">${r.mwares.map((m,i)=>{const w=WARES.find(x=>x.k===m.k);return`<button class="card r1" data-act="mbuy" data-i="${i}" ${m.sold||r.gold<m.p?'disabled':''} style="${m.sold?'opacity:.4':''}"><span class="ci">${w.ico}</span><b>${w.n}</b><span class="cd">${m.sold?'판매 완료':'🏅 '+fmt(m.p)}</span></button>`}).join('')}</div><button class="btn ghost" style="width:100%;margin-top:10px" data-act="mleave">떠나기</button>`,'mid',true);$('#mroot .mod').dataset.lock=1}
 ACT.mbuy=d=>{const r=S.run,m=r&&r.mwares&&r.mwares[+d.i];if(!m||m.sold)return;if(r.gold<m.p){sfx('fail');return}r.gold-=m.p;m.sold=1;WARES.find(x=>x.k===m.k).fn();save();sfx('coin');openMerchant()};

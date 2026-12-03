@@ -108,7 +108,8 @@ const RELICS={drum:{n:'전쟁의 북',ico:'🥁',d:l=>`전투 시작 8초간 아
  forge:{n:'휴대용 대장간',ico:'⚒️',d:l=>`장비 효과 +${10+5*l}%`},
  cubebag:{n:'큐브 주머니',ico:'👝',d:l=>`원정 시작 큐브 +${l}`},
  dust:{n:'별가루 병',ico:'✨',d:l=>`원정 시작 시 희귀 공 ${1+l}개 추가`},
- mentor:{n:'스승의 일지',ico:'📜',d:l=>`뽑은 영웅이 ${4+2*l}% 확률로 2성으로 등장`}};
+ mentor:{n:'스승의 일지',ico:'📜',d:l=>`뽑은 영웅이 ${4+2*l}% 확률로 2성으로 등장`},
+ loom:{n:'운명의 실타래',ico:'🧶',d:l=>`선호 직업 공 확률 +${30+15*l}% · 기피 직업 공 확률 -${Math.round((1-Math.max(.1,.7-.1*l))*100)}% (카드 아래에서 직업 선택)`}};
 const RELIC_MAX=5,relicCost=l=>Math.round(900*Math.pow(3,l-1)),relicSlots=()=>2+S.up.rslot;
 const relicLv=id=>S.requip.includes(id)?(S.relics[id]||0):0;
 function grantRelic(){const ids=Object.keys(RELICS),un=ids.filter(i=>!S.relics[i]);let id;if(un.length){id=pick(un);S.relics[id]=1}else{const up=ids.filter(i=>S.relics[i]<RELIC_MAX);if(!up.length){S.gold+=Math.round(500*Math.pow(1.15,S.best));return null}id=pick(up);S.relics[id]++}
@@ -153,7 +154,7 @@ function relicCardHtml(id,small){const R=RELICS[id],l=S.relics[id]||0,on=S.requi
   if(!l)return`<div class="rcard unk"><div class="rci"><span class="evq" style="width:56px;height:56px">?</span></div><b>???</b><span class="dim rcd">스테이지 3·6·9… 첫 클리어 보상 또는 상점 유물 상자</span></div>`;
   const mx=l>=RELIC_MAX,c=relicCost(l);
   return`<div class="rcard${on?' on':''}"><div class="rcl">Lv.${l}/${RELIC_MAX}</div>${on?'<div class="rce">장착</div>':''}<div class="rci">${IC('relic_'+id,R.ico)}</div><b>${R.n}</b><span class="rcd">${R.d(l)}</span>${mx?'':`<span class="rcn">→ ${R.d(l+1)}</span>`}
-    <div class="rcb"><button class="btn sm ${on?'ghost':'blue'}" data-act="${on?'runeq':'reqp'}" data-k="${id}">${on?'해제':'장착'}</button>${mx?'<span class="dim" style="font-size:11px">MAX</span>':`<button class="btn sm" data-act="rup" data-k="${id}" ${S.gold<c?'disabled':''}>🪙 ${fmt(c)}</button>`}</div></div>`}
+    ${id==='loom'?`<div class="loomsel"><span>선호</span>${JOB_KEYS.map(j=>`<button class="chip ${S.favJob===j?'on':''}" data-act="favj" data-k="${j}" title="${JOBS[j].name}">${JOBS[j].ico}</button>`).join('')}</div><div class="loomsel"><span>기피</span>${JOB_KEYS.map(j=>`<button class="chip ${S.banJob===j?'on':''}" data-act="banj" data-k="${j}" title="${JOBS[j].name}">${JOBS[j].ico}</button>`).join('')}</div>`:''}<div class="rcb"><button class="btn sm ${on?'ghost':'blue'}" data-act="${on?'runeq':'reqp'}" data-k="${id}">${on?'해제':'장착'}</button>${mx?'<span class="dim" style="font-size:11px">MAX</span>':`<button class="btn sm" data-act="rup" data-k="${id}" ${S.gold<c?'disabled':''}>🪙 ${fmt(c)}</button>`}</div></div>`}
 function relicView(){const sl=relicSlots(),eq=S.requip,ids=Object.keys(RELICS),own=ids.filter(i=>S.relics[i]);
   const list=relFilter==='own'?own:relFilter==='eq'?eq.slice():ids;
   return`<h3 style="margin-top:0">장착 ${eq.length}/${sl} <span class="dim" style="font-weight:400;font-size:11px">장착한 유물만 원정에서 효과가 있습니다</span></h3>
@@ -161,6 +162,7 @@ function relicView(){const sl=relicSlots(),eq=S.requip,ids=Object.keys(RELICS),o
    <div class="row" style="gap:6px;margin:10px 0 6px;align-items:center"><b>보유 ${own.length}/${ids.length}</b><span style="flex:1"></span>${[['all','전체'],['own','보유'],['eq','장착']].map(([k,n])=>`<button class="chip ${relFilter===k?'on':''}" data-act="rflt" data-k="${k}">${n}</button>`).join('')}</div>
    <div class="rgrid">${list.map(id=>relicCardHtml(id)).join('')}</div>`}
 ACT.rflt=d=>{relFilter=d.k;sfx('click');R.lab()};
+ACT.favj=d=>{S.favJob=S.favJob===d.k?'':d.k;if(S.banJob===S.favJob)S.banJob='';save();sfx('click');R.lab()};ACT.banj=d=>{S.banJob=S.banJob===d.k?'':d.k;if(S.favJob===S.banJob)S.favJob='';save();sfx('click');R.lab()};
 ACT.tup=d=>{const nd=TREE_N.find(n=>n.k===d.k),l=S.up[d.k],c=treeCost(nd,l);if(l>=nd.max||!nodeOpen(nd)||S.gold<c){sfx('fail');return}S.gold-=c;S.up[d.k]++;save();sfx('tree_up');FXQ.push(['tree_up','.tn[data-k="'+d.k+'"]',150,.8]);setTimeout(()=>{const q=FXQ.splice(0);q.forEach(([n,sel,sz,du])=>{const el=$(sel);if(el)domFx(n,el,sz,du)})},60);toast(nd.n+' Lv.'+S.up[d.k]);R.lab()};
 ACT.reqp=d=>{if(S.requip.length>=relicSlots()){toast('유물 칸이 가득 찼습니다. 먼저 해제하세요');sfx('fail');return}if(!S.requip.includes(d.k))S.requip.push(d.k);save();sfx('ok');R.lab()};
 ACT.runeq=d=>{S.requip=S.requip.filter(x=>x!==d.k);save();sfx('click');R.lab()};
@@ -223,6 +225,7 @@ const SHEETS={sheet_balls:{rows:[5],k:['ball_N','ball_R','ball_SR','ball_SSR','g
  sheet_relics_3:{rows:[4,4,4],k:['thorn','fang','hourglass','lens','heart','whet','boots','aegis','mirror','axe','giant','swarm'].map(x=>'relic_'+x)},
  sheet_relics_4:{rows:[4,4,4],k:['aid','stand','blood','frostorb','venom','thunder','halo','resolve','piggy','seven','magnet','compass'].map(x=>'relic_'+x)},
  sheet_relics_5:{rows:[5],k:['relic_forge','relic_cubebag','relic_dust','relic_mentor','tree_star']},
+ sheet_icons_v36:{rows:[3,3,3],k:['card_job_tide','card_job_ban','card_star_bless','card_galaxy','relic_loom','shop_star2','shop_star3','shop_discount','shop_slow']},
  sheet_stage_tiles:{rows:[3],k:['stage_current','stage_clear','stage_locked']},
  sheet_roles:{rows:[4,4,3],k:['heal','guard','snipe','bomb','summon','dive','rage','frost','poison','thief','split'].map(x=>'role_'+x)},
  sheet_ui_icons:{rows:[3,3,3],k:['route_merchant','stat_dmg','stat_heal','stat_taken','tut_pointer','key_cap','shop_daily','shop_box','shop_relic_box']}};
