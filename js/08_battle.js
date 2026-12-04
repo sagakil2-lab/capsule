@@ -2,7 +2,7 @@
 let B=null,CV={},CURST=1;
 function newBattle(st,rd){
   CURST=st;
-  const th=themeOf(st),boss=rd===CFG.rounds;let scale=CFG.eBase*(st===1?.8:st===2?.9:st>4?CFG.midEase:1)*wallM(st)*themePow(th)*stG(st)*(1+(rd-1)*.1)*CFG.diff[S.set.diff]*Math.pow(1.15,cardN('cursed'));const RT=curRoute()||ROUTES.flat;scale*=RT.em>1?1+(RT.em-1)*(1-.1*S.up.elite)*(1-.05*relicLv('compass')):RT.em;
+  const th=themeOf(st),boss=rd===CFG.rounds;let scale=Math.pow(CFG.eRamp,Math.min(st,30)-1)*CFG.eBase*(st===1?.8:st===2?.9:st>4?CFG.midEase:1)*wallM(st)*themePow(th)*stG(st)*(1+(rd-1)*.1)*CFG.diff[S.set.diff]*Math.pow(1.15,cardN('cursed'));const RT=curRoute()||ROUTES.flat;scale*=RT.em>1?1+(RT.em-1)*(1-.1*S.up.elite)*(1-.05*relicLv('compass')):RT.em;
   const FU=S.run.units.filter(u=>u.pos==='f');squadLayout(FU.filter(u=>u.fx==null),[250,195,140],[[200],[165,235],[135,200,265]]).forEach(p=>{p.u.fx=p.x;p.u.fy=p.y});const allies=FU.map(u=>mkAlly(u,clamp(u.fx,AX0,AX1),clamp(u.fy,AY0,AY1),FU.length>6?.84:.95));
   const enemies=[];
   /* 라운드마다 적 구성은 한 번만 정하고 저장 (뽑기·재배치로 화면을 다시 그려도 적이 바뀌지 않음) */
@@ -11,14 +11,10 @@ function newBattle(st,rd){
   else{const n=Math.max(1,Math.min(7,2+Math.ceil(rd*.5)+(st>=3?1:0)+(st>=10?1:0)+RT.n2-(st===1&&rd<=2?1:0)));const sl=[[390,200],[390,262],[390,138],[445,170],[445,232],[500,140],[500,260]];for(let i=0;i<n;i++)enemies.push(mkEnemy(ek[i],scale,sl[i][0],sl[i][1],th))}
   const xf=(S.run&&S.run.foes&&S.run.foes[rd])||[],xs=[[455,112],[455,288],[520,200],[540,120],[540,280],[575,200]];xf.forEach((k,i)=>{const p=xs[i%xs.length];enemies.push(mkEnemy(EK[k]?k:pick(th.k),scale,p[0]+(i>=xs.length?-20:0),p[1],th))});
   const Bn={route:RT,stage:st,round:rd,boss,th,allies,enemies,units:[...allies,...enemies],proj:[],parts:[],flo:[],ev:[],drops:[],fx:[],warn:[],stat:{},loot:{gold:0,items:[],sold:0,cubes:0},time:0,fightT:0,state:'ready',speed:S.set.speed,shake:0,flash:0,endT:0,done:false};applyMods(Bn,FU);return Bn}
-function applyMods(Bn,F){const c=synCount(F),L=j=>synLv(c[j]),harm=FIGHT_KEYS.every(j=>c[j]>=1),n=F.length,R=relicLv;
+function applyMods(Bn,F){const c=synCount(F),L=j=>synLv(c[j]),n=F.length,R=relicLv,BNS=activeBonds(c),LS=starSynLv(F),LR=rankSynLv(F);
   for(const a of Bn.allies){const has=j=>a.jobs.includes(j),bs=a.bs||{};let df=1,as=1,cd=1,cr=0,cdm=1.6+(bs.critD||0),sk=(1+S.up.skill*.06)*(1+(bs.skP||0)),dr=bs.dr||0,hm=Math.max(.3,1+(bs.healP||0)),rg=0,all=1,at=1;
-    if(L('soldier'))df*=L('soldier')>1?1.5:1.25;if(L('soldier')>1&&has('soldier'))dr+=.15;
-    if(L('archer'))as*=L('archer')>1?1.25:1.12;if(L('archer')>1&&has('archer'))cr+=.2;
-    if(L('mage'))cd*=L('mage')>1?.8:.88;if(L('mage')>1)sk*=1.35;
-    if(L('priest'))rg=L('priest')>1?.02:.01;if(L('priest')>1)hm*=1.3;
-    if(L('rogue'))cr+=L('rogue')>1?.18:.1;if(L('rogue')>1)cdm+=.4;
-    if(harm)all*=1.1;
+    {const M={df,as,cd,cr,cdm,sk,dr,hm,rg,all,at};for(const b of BNS)b.f(b.L,M);({df,as,cd,cr,cdm,sk,dr,hm,rg,all,at}=M)}
+    if(LS)all*=1+STAR_SYN.v[LS-1];if(LR)at*=LR>1?1.2:1.1;if(LR>1)cd*=.9;
     {const AS=Bn._as||(Bn._as=astroSum());at*=1+AS.atk;as*=1+AS.spd;if(L('astro')>1)at*=1.08}
     if(R('core')&&has('mage'))sk*=1.15+.07*R('core');
     if(R('hawk')&&has('archer'))cdm+=.2+.1*R('hawk');
@@ -158,6 +154,8 @@ function drawHeadStar(c,u,x,y,t){if(B._sT!==t){const dt=Math.min(.1,Math.max(0,t
   if(n>=2){const g=c.createRadialGradient(0,0,0,0,0,hh*(n===3?1.5:1.1));g.addColorStop(0,n===3?'rgba(255,220,110,.55)':'rgba(255,230,150,.35)');g.addColorStop(1,'rgba(255,220,110,0)');c.fillStyle=g;c.beginPath();c.arc(0,0,hh*(n===3?1.5:1.1)*(n===3?1+.08*Math.sin(t*4):1),0,7);c.fill()}
   const si=ASSET['star_'+n];if(si&&si.img.naturalWidth){const sw=hh*si.img.naturalWidth/si.img.naturalHeight;c.shadowColor='rgba(0,0,0,.85)';c.shadowBlur=4;c.drawImage(si.img,-sw/2,-hh/2,sw,hh)}
   else{c.font='900 '+hh+'px sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineWidth=3;c.strokeStyle='#3a2400';const tx='★'.repeat(n);c.strokeText(tx,0,1);c.fillStyle=n===3?'#ffe27a':n===2?'#ffd36b':'#f0c060';c.fillText(tx,0,1)}
+  {const ru=S.run&&S.run.units.find(v=>v.id===u.id),its=ru?eqItems(ru):[];if(its.length){const sz=13,gap=2,tw=its.length*(sz+gap)-gap;let ix=-tw/2;const iy=-hh/2-sz-3;c.shadowColor='rgba(0,0,0,.9)';c.shadowBlur=3;
+    for(const it of its){const a=ASSET[itemKey(it)];if(a&&a.img.naturalWidth){c.fillStyle='rgba(10,14,30,.55)';c.beginPath();c.arc(ix+sz/2,iy+sz/2,sz/2+1.5,0,7);c.fill();c.drawImage(a.img,ix,iy,sz,sz)}else{c.font=sz+'px sans-serif';c.textAlign='left';c.textBaseline='top';c.fillText(it.ico,ix,iy)}ix+=sz+gap}c.shadowBlur=0}}
   if(n===3){for(let i=0;i<3;i++){const a=t*2+i*2.1+u.ph,r=hh*.9;c.fillStyle='rgba(255,250,210,'+(.5+.5*Math.sin(t*6+i))+')';c.beginPath();c.arc(Math.cos(a)*r,Math.sin(a)*r*.5,1.6,0,7);c.fill()}}
   c.restore()}
 function drawUnit(c,u,t){if(u.dead&&u.dd>.6)return;const k=u.lt>0?Math.sin(Math.PI*(1-u.lt/.28)):0,x=u.x+u.lx*k,y=u.y+u.ly*k-(B.state==='win'&&u.side==='a'?Math.abs(Math.sin(t*7+u.ph))*7:0);
@@ -213,16 +211,16 @@ function endBattle(win){const r=S.run;if(r)r.lastStat=statList();
   if(!win){sfx('lose');if(r){r.lives=(r.lives==null?CFG.lives+(S.up.life||0):r.lives)-1;save()}const lv=r?r.lives:0;
     if(lv<=0){openModal(`<div class="bn red"><span>원정 실패</span></div><p style="text-align:center;font-size:14px;line-height:1.6">남은 목숨이 없습니다. 이번 원정은 여기까지입니다.<br>모은 🪙 골드로 <b>스킬트리</b>와 <b>유물</b>을 강화해 더 강해진 뒤 다시 도전하세요.</p>${statsHtml(statList())}<button class="btn" style="width:100%" data-act="giveup2">돌아가서 강해지기</button>`,'mid',true);$('#mroot .mod').dataset.lock=1;return}
     openModal(`<div class="bn red"><span>패배…</span></div><p style="text-align:center;font-size:14px;line-height:1.6">영웅들이 쓰러졌습니다. 남은 목숨 <b style="color:#ff6a6a">${'❤️'.repeat(lv)}${'🖤'.repeat(Math.max(0,CFG.lives+(S.up.life||0)-lv))}</b><br>위로 금화가 조금 주어집니다. 소환과 합성, 장비 장착으로 전열을 정비해 재도전하세요.</p>${statsHtml(statList())}<div class="grid2"><button class="btn ghost" data-act="giveup2">원정 포기</button><button class="btn" data-act="retry">재도전 준비</button></div>`,'mid',true);$('#mroot .mod').dataset.lock=1;return}
-  if(!(B.boss&&jingle('jingle_stage_clear')))sfx('win');const st=B.stage,g=stG(st),loot=B.loot;let gems=0,stn=0,bonus=0,newChar=null,newRel=null;
+  if(!(B.boss&&jingle('jingle_stage_clear')))sfx('win');const st=B.stage,g=stG(st),loot=B.loot;let gems=0,stn=0,gst=0,bonus=0,newChar=null,newRel=null;
   const winG=Math.round(baseCost(st)*3*(1+.08*S.up.winG));r.gold+=winG;if(relicLv('piggy')&&!B.boss)r.gold+=Math.round(r.gold*(.03+.015*relicLv('piggy')));
   let clear=false,first=false;
   if(B.boss){clear=true;first=st>S.best;const mg=Math.pow(g,CFG.metaExp);bonus+=Math.round(800*mg*(first?1.4:.5)*(1+.08*S.up.clearG)*(1+(relicLv('magnet')?.1+.05*relicLv('magnet'):0)));
     const rw=STORY_REWARD[st];if(first&&rw&&!S.owned[rw]){S.owned[rw]=1;newChar=CLS[rw]}if(first&&st%3===0)newRel=grantRelic()}
   const RT=B.route||ROUTES.flat;let rwTxt='';if(clear&&RT.boss){bonus=Math.round(bonus*RT.boss);gems=Math.round(gems*RT.boss);rwTxt='골드 ×'+RT.boss}if(!clear){if(RT.cube){r.cubes=(r.cubes||0)+RT.cube;rwTxt+='큐브 +'+RT.cube+' '}if(RT.balls&&r.pool){addBalls(RT.balls[0],RT.balls[1]);rwTxt+=GR[RT.balls[0]].n+' 공 +'+RT.balls[1]+' '}if(RT.card){r.extraCard=(r.extraCard||0)+1;rwTxt+='카드 +1'}if(RT.merchant){r.merchant=1;rwTxt+='상인 방문'}}
-  S.gold+=bonus;S.gems+=gems;if(!clear){stn=(Math.random()<cubeChance(st)?1:0)+(B.boss?1:0)+cardN('mine')+(relicLv('crystal')&&Math.random()<.2+.1*relicLv('crystal')?1:0);if(Math.random()<.06*S.up.cubeW)stn++;r.cubes=(r.cubes||0)+stn}
+  S.gold+=bonus;S.gems+=gems;if(!clear){stn=(Math.random()<cubeChance(st)?1:0)+(B.boss?1:0)+cardN('mine')+(relicLv('crystal')&&Math.random()<.2+.1*relicLv('crystal')?1:0);if(Math.random()<.06*S.up.cubeW)stn++;r.cubes=(r.cubes||0)+stn;gst+=stoneRoll(st);if(B.boss)gst++;if(gst)r.stones=(r.stones||0)+gst}
   if(clear){const left=Math.round(r.gold*.5*Math.pow(g,CFG.metaExp-1));S.gold+=left;bonus+=left;if(first)S.best=Math.max(S.best,st);resetRunItems();S.run=null;if(first&&(st<CFG.stages||isAbyss(st)||S.seen.epi))S.sel=st+1}else{if(r.foes)delete r.foes[r.round];r.round++}save();
   openModal(`<div class="bn ${clear?'gold':'blue'}"><span>${clear?'STAGE CLEAR!':'ROUND '+B.round+' 클리어'}</span></div>
-   <div class="row" style="justify-content:center;flex-wrap:wrap;margin:6px 0 10px"><span class="chip">🏅 +${fmt(loot.gold+winG)}</span>${bonus?`<span class="chip">🪙 +${fmt(bonus)}</span>`:''}${stn?`<span class="chip">🧊 +${stn}</span>`:''}</div>
+   <div class="row" style="justify-content:center;flex-wrap:wrap;margin:6px 0 10px"><span class="chip">🏅 +${fmt(loot.gold+winG)}</span>${bonus?`<span class="chip">🪙 +${fmt(bonus)}</span>`:''}${stn?`<span class="chip">🧊 +${stn}</span>`:''}${gst?`<span class="chip" style="background:#2b6fd6;color:#fff">💠 전직석 +${gst}</span>`:''}</div>
    <div class="dim" style="text-align:center;font-size:11px;margin:-4px 0 8px">처치 금화 ${fmt(loot.gold)} + 승리 보너스 ${fmt(winG)}</div>${rwTxt?`<div style="text-align:center;font-size:12px;margin:-4px 0 8px">${RT.ico} ${RT.n} 보상: <b>${rwTxt}</b></div>`:''}
    ${newChar?`<div class="panel" style="border-color:var(--gold2);margin-bottom:8px"><div class="row"><div class="hc reveal" style="--gc:${GR[newChar.grade].c};width:84px;flex:none"><span class="tr">${GR[newChar.grade].n}</span>${hcv(newChar.job,newChar.tier,newChar.path,70,newChar.job2||'')}</div><div style="font-size:13px;line-height:1.5"><b>🎁 스토리 보상 · 새 캐릭터</b><br><span class="hd" style="font-size:18px">${newChar.name}</span><br><span class="dim">이제 이 캐릭터로 전직할 수 있습니다</span></div></div></div>`:''}
    ${statsHtml(statList())}${newRel?relicCard(newRel):''}${loot.items.length?`<div class="col">${loot.items.map(it=>`<div class="item" style="--gc:${RAR[it.r].c}"><span class="ic">${itemIco(it)}</span><span class="tx"><b style="color:${RAR[it.r].c}">${it.name}</b> <span class="pill">${RAR[it.r].n}</span><br>${itemTxt(it)}</span></div>`).join('')}</div>`:'<div class="dim" style="text-align:center;font-size:12px">이번 전투에서 장비 드롭은 없었습니다</div>'}${loot.sold?`<div class="dim" style="text-align:center;font-size:11px;margin-top:6px">보관함이 가득 차 장비 ${loot.sold}개가 자동 판매되었습니다</div>`:''}

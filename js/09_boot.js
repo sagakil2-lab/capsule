@@ -7,7 +7,7 @@ requestAnimationFrame(loop);
 /* ---------------- 로딩 화면 ----------------
    모든 이미지(배경·UI·영웅·적·이펙트·전직 프레임)와 글꼴을 다 불러온 뒤 '눌러서 시작'으로 게임에 들어갑니다.
    선택 그림: assets/img/loading_bg · loading_logo · loading_bar · loading_fill · loading_capsule (.webp 또는 .png) */
-const LD_TIPS=['같은 직업·같은 성급 영웅을 겹치면 별이 오릅니다.','3성 두 명을 합치면 상위 직업으로 전직합니다.','갈림길에서 어느 쪽이 위험한지는 가 봐야 압니다.','SSR 영웅의 특성은 합성해도 이어집니다.','장비는 그 원정에서만 쓰입니다. 아끼지 말고 장착하세요!','유물은 최대 6개까지 장착할 수 있습니다.','30스테이지 뒤에는 끝없는 심연 원정이 기다립니다.','전직 계통마다 강점과 약점이 다릅니다. 신중하게 고르세요.'];
+const LD_TIPS=['같은 영웅을 겹치면 별이 오릅니다. 1성+1성=2성, 2성+1성=3성!','3성 두 명을 합치면 상위 직업으로 전직합니다.','갈림길에서 어느 쪽이 위험한지는 가 봐야 압니다.','SSR 영웅의 특성은 합성해도 이어집니다.','장비는 그 원정에서만 쓰입니다. 아끼지 말고 장착하세요!','유물은 최대 6개까지 장착할 수 있습니다.','30스테이지 뒤에는 끝없는 심연 원정이 기다립니다.','전직 계통마다 강점과 약점이 다릅니다. 신중하게 고르세요.'];
 function ldImg(key){return new Promise(r=>{const srcs=[];if(ARTD[key])srcs.push(ARTD[key]);srcs.push('assets/img/'+key+'.webp','assets/img/'+key+'.png');let i=0;const im=new Image();im.onload=()=>r(im);im.onerror=()=>{i++;if(i<srcs.length)im.src=srcs[i];else r(null)};im.src=srcs[0]})}
 function bootLoad(){const el=$('#loading');if(!el){R.title();loadArt().then(loadAssets);loadEspr();loadFx();loadSpr();return}
   const fill=$('#ldfill'),cap=$('#ldcap'),pct=$('#ldpct'),tip=$('#ldtip'),txt=$('#ldtxt'),bar=$('#ldbar');

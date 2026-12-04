@@ -34,7 +34,7 @@ ACT.lstat=()=>{const r=S.run;if(!r||!r.lastStat){toast('아직 전투 기록이 
 const TUT=[
  {sel:'.lcol [data-act=draw].btn',txt:'🎰 <b>뽑기</b>를 눌러 첫 영웅을 뽑으세요. 기계 속 공 하나하나가 다음에 나올 영웅입니다. (단축키 R)',done:()=>S.run.units.length>0},
  {sel:'.zone.b .du',txt:'가방에 들어온 영웅을 <b>전장 왼쪽</b>으로 끌어다 놓으면 배치됩니다. 원하는 위치에 자유롭게 놓으세요.',done:()=>fUnits().length>0},
- {sel:'.lcol [data-act=draw].btn',txt:'<b>같은 직업·같은 성급</b> 영웅끼리 겹쳐 놓으면 합성되어 별이 오릅니다. 3성끼리 합치면 상위 직업으로 전직합니다. 몇 번 더 뽑아 보세요.',done:()=>S.run.pulls>=4||S.run.units.some(u=>(u.star||1)>1),manual:1},
+ {sel:'.lcol [data-act=draw].btn',txt:'<b>같은 영웅</b>끼리 겹쳐 놓으면 별이 오릅니다 (1성+1성=2성, 2성+1성=3성). 3성끼리 합치면 상위 직업으로 전직합니다. 몇 번 더 뽑아 보세요.',done:()=>S.run.pulls>=4||S.run.units.some(u=>(u.star||1)>1),manual:1},
  {sel:'#bstart',txt:'준비가 되면 <b>전투 시작</b>! 영웅들이 알아서 싸웁니다. (Space)',done:()=>S.run.round>1||(B&&B.state!=='ready')},
  {sel:'.cshopbtn',txt:'라운드를 이기면 <b>🧊 큐브</b>를 얻습니다. 큐브는 이번 원정에서만 쓰며, 편성 칸 해금·가방 확장·공 추가에 씁니다.',done:()=>S.run.round>2,manual:1},
  {sel:'.cardlist',txt:'3·6·9라운드를 이기면 <b>카드</b>를 1장 고릅니다. 카드 효과는 이번 원정 내내 유지되고, 마우스를 올리면 설명이 보입니다.',done:()=>S.run.round>3,manual:1}];

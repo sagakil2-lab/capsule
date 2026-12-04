@@ -9,7 +9,7 @@ const rand=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>Math.floor(rand(a,b+1)), pick
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const fmt=n=>{n=Math.floor(n);if(typeof S!=='undefined'&&S&&S.set&&S.set.lang==='en'){if(n>=1e9)return (n/1e9).toFixed(1)+'B';if(n>=1e6)return (n/1e6).toFixed(1)+'M';if(n>=1e4)return (n/1e3).toFixed(n>=1e5?0:1)+'K';return n.toLocaleString('en-US')}if(n>=1e8)return (n/1e8).toFixed(1)+'억';if(n>=1e4)return (n/1e4).toFixed(n>=1e5?0:1)+'만';return n.toLocaleString('en-US')};
 
-const CFG={stages:30,rounds:10,itemMax:24,enemyGrowth:1.36,lateGrowth:1.31,lateFrom:15,abyssGrowth:1.22,tierGrowth:2.1,resGrowth:1.2,tierEvery:4,eBase:1.25,midEase:1,lives:3,wallK:[1,1,1.4,1.2,1.12,1.06,1],metaExp:.8,treeG:2.1,goldBase:18,pullCost:22,startPulls:7,baseSlots:6,bagStart:2,bagMax:6,diff:[0.8,1,1.3]};
+const CFG={stoneBase:.42,stoneGrow:.05,stoneCap:1.6,stoneCost:[1,1,2,3],stoneStarTier:7,eRamp:1.008,stages:30,rounds:10,itemMax:24,enemyGrowth:1.36,lateGrowth:1.31,lateFrom:15,abyssGrowth:1.22,tierGrowth:2.1,resGrowth:1.2,tierEvery:4,eBase:1.6,midEase:1,lives:3,wallK:[1,1,1.75,1.2,1.12,1.06,1],metaExp:.8,treeG:2.1,goldBase:18,pullCost:22,startPulls:7,baseSlots:6,bagStart:2,bagMax:6,diff:[0.8,1,1.3]};
 const STATU={atk:{ico:'⚔️',n:'공격력',per:4},hp:{ico:'❤️',n:'체력',per:4},def:{ico:'🛡️',n:'방어력',per:4},spd:{ico:'💨',n:'공격 속도',per:2},crit:{ico:'💥',n:'치명타 확률',per:1.5}};
 const STAT_MAX=20,statCost=l=>Math.ceil(1+l*.5);
 const BW=640,BH=300,AX0=30,AX1=300,AY0=112,AY1=288;
@@ -87,24 +87,24 @@ const HYB={'soldier+archer':{n:['궁기사','천궁 기사'],ico:'🐎'},'soldie
 const SP={miyo:{n:'미오',c:'#ff9fc4'},akira:{n:'아키라',c:'#7fb2ff'},you:{n:'지휘관',c:'#ffd36b'},nox:{n:'녹스',c:'#c08aff'}};
 const STORY={
  prologue:{t:'프롤로그 · 잠든 별의 캡슐',l:[
-  ['miyo','…깨어났구나, 지휘관! 오래 잠들어 있던 “별의 캡슐 머신”이 네 손길에 반응했어!'],
-  ['you','여긴 어디지? 왕국이… 전부 폐허잖아.'],
-  ['miyo','공허의 군주 녹스가 별빛을 삼켜 버렸어. 하지만 캡슐 속에는 아직 별의 영웅들이 잠들어 있어.'],
-  ['akira','(캡슐이 갈라지며) 병사 아키라, 지금부터 지휘관님의 검이 되겠습니다!'],
-  ['miyo','캡슐마다 병사, 궁사, 마법사, 사제, 도적이 잠들어 있어. 전투 전에 캡슐을 돌려 오늘 함께 싸울 영웅을 깨우는 거야!'],
-  ['miyo','같은 직업 둘을 합치면 별이 올라가고, 별 셋이 되면 상위 직업으로 전직해. 다른 직업의 3성끼리 합치면 두 직업의 중간 직업이 되지!'],
-  ['you','좋아, 첫 캡슐부터 돌려 보자.']]},
- c0:{t:'제1장 · 별빛 초원',l:[['miyo','여기가 첫 번째 별빛 조각이 떨어진 초원이야. 슬라임들이 몰려오고 있어!'],['akira','제가 앞장서겠습니다. 모두 뒤를 부탁드립니다!'],['miyo','전투 시작을 누르면 모두 알아서 싸워. 지휘관은 영웅을 키우고 장비를 맞춰 줘!']]},
- c1:{t:'제2장 · 속삭이는 숲',l:[['miyo','숲의 나무들이 공허에 물들었어. 독안개를 조심해!'],['akira','사제의 치유가 있으면 오래 버틸 수 있을 겁니다.'],['you','좋아, 균형 잡힌 파티를 짜자.']]},
- c2:{t:'제3장 · 버려진 폐광',l:[['miyo','이 광산 깊은 곳에 진화석 광맥이 있어. 영웅들을 한 단계 더 성장시킬 수 있지!'],['akira','진화… 저도 더 강해질 수 있다는 뜻이군요.'],['miyo','직업마다 갈래길이 있어. 첫 전직 때 신중하게 골라야 해!']]},
- c3:{t:'제4장 · 붉은 사막',l:[['miyo','모래 아래에서 오래된 장비들이 반짝여. 이번 원정에서 주운 장비는 이번 원정에서 다 써 버리자!'],['akira','무기는 주인을 닮는 법이죠.'],['you','계속 나아가자.']]},
- c4:{t:'제5장 · 서리 설원',l:[['miyo','눈보라 때문에 시야가 나빠. 그래도 별빛은 더 선명해졌어.'],['akira','추위쯤이야, 투구 속은 따뜻합니다.'],['miyo','그 파란 깃털, 멋지긴 해.']]},
- c5:{t:'제6장 · 불꽃 화산',l:[['miyo','화산 한가운데 불의 제단이 있어. 녹스의 수하가 힘을 모으고 있대.'],['akira','서둘러야겠습니다.'],['you','모두, 방심하지 마.']]},
- c6:{t:'제7장 · 지하 묘지',l:[['miyo','여기는 예전 왕국의 병사들이 잠든 곳이야.'],['akira','선배들의 안식을 방해하는 자를 용서할 수 없습니다.'],['miyo','공허가 그들을 일으켜 세운 거야. 돌려보내 주자.']]},
- c7:{t:'제8장 · 구름 위 섬',l:[['miyo','하늘섬까지 올라왔네! 저 멀리 녹스의 성이 보여.'],['akira','처음 캡슐에서 깨어났을 때가 아득합니다.'],['you','여기까지 왔어. 끝까지 가 보자.']]},
- c8:{t:'제9장 · 마계 균열',l:[['miyo','균열 너머에서 목소리가 들려…'],['nox','작은 별빛들이 감히 내 앞까지 왔구나.'],['akira','별빛은 꺼지지 않습니다. 반드시 막겠습니다!']]},
- c9:{t:'제10장 · 공허의 성',l:[['nox','별을 삼키면 모든 것이 고요해질 것이다.'],['you','고요해지는 건 네 쪽이야.'],['akira','지휘관님, 명령을!'],['miyo','마지막 캡슐을 열자. 모두의 별빛을 모아서!']]},
- epi:{t:'에필로그 · 돌아온 별빛',l:[['miyo','…별빛이 돌아왔어. 하늘이 다시 반짝이고 있어!'],['akira','지휘관님, 임무 완수입니다.'],['you','모두 함께였기에 가능했어.'],['miyo','그런데 캡슐 머신 안쪽에서 또 다른 빛이 반짝이는데…? 다음 모험이 시작되려나 봐!']]}
+  ['miyo','…깨어났구나, 지휘관! 오래 잠들어 있던 “별의 캡슐 머신”이 네 손길에 반응했어!',{e:'happy',m:'!',fx:'gold',cg:'prologue_machine'}],
+  ['you','여긴 어디지? 왕국이… 전부 폐허잖아.',{e:'serious',m:'?',cg:'prologue_ruins'}],
+  ['miyo','공허의 군주 녹스가 별빛을 삼켜 버렸어. 하지만 캡슐 속에는 아직 별의 영웅들이 잠들어 있어.',{e:'worried',m:'…',fx:'dark',cg:'prologue_nox_shadow'}],
+  ['akira','(캡슐이 갈라지며) 병사 아키라, 지금부터 지휘관님의 검이 되겠습니다!',{e:'determined',m:'✨',fx:'flash shake light',cg:'prologue_akira_awaken'}],
+  ['miyo','캡슐마다 병사, 궁사, 마법사, 사제, 도적이 잠들어 있어. 전투 전에 캡슐을 돌려 오늘 함께 싸울 영웅을 깨우는 거야!',{e:'happy',m:'♪',nocg:1}],
+  ['miyo','같은 직업 둘을 합치면 별이 올라가고, 별 셋이 되면 상위 직업으로 전직해. 다른 직업의 3성끼리 합치면 두 직업의 중간 직업이 되지!',{e:'smug'}],
+  ['you','좋아, 첫 캡슐부터 돌려 보자.',{e:'smile'}]]},
+ c0:{t:'제1장 · 별빛 초원',l:[['miyo','여기가 첫 번째 별빛 조각이 떨어진 초원이야. 슬라임들이 몰려오고 있어!',{e:'surprised',m:'!',fx:'shake'}],['akira','제가 앞장서겠습니다. 모두 뒤를 부탁드립니다!',{e:'determined'}],['miyo','전투 시작을 누르면 모두 알아서 싸워. 지휘관은 영웅을 키우고 장비를 맞춰 줘!',{e:'happy',m:'♪'}]]},
+ c1:{t:'제2장 · 속삭이는 숲',l:[['miyo','숲의 나무들이 공허에 물들었어. 독안개를 조심해!',{e:'worried',m:'💦'}],['akira','사제의 치유가 있으면 오래 버틸 수 있을 겁니다.',{e:'serious'}],['you','좋아, 균형 잡힌 파티를 짜자.',{e:'serious'}]]},
+ c2:{t:'제3장 · 버려진 폐광',l:[['miyo','이 광산 깊은 곳에 진화석 광맥이 있어. 영웅들을 한 단계 더 성장시킬 수 있지!',{e:'happy',m:'✨',fx:'gold'}],['akira','진화… 저도 더 강해질 수 있다는 뜻이군요.',{e:'surprised',m:'!'}],['miyo','직업마다 갈래길이 있어. 첫 전직 때 신중하게 골라야 해!',{e:'serious'}]]},
+ c3:{t:'제4장 · 붉은 사막',l:[['miyo','모래 아래에서 오래된 장비들이 반짝여. 이번 원정에서 주운 장비는 이번 원정에서 다 써 버리자!',{e:'happy',m:'!'}],['akira','무기는 주인을 닮는 법이죠.',{e:'smile'}],['you','계속 나아가자.',{e:'serious'}]]},
+ c4:{t:'제5장 · 서리 설원',l:[['miyo','눈보라 때문에 시야가 나빠. 그래도 별빛은 더 선명해졌어.',{e:'worried',m:'💦'}],['akira','추위쯤이야, 투구 속은 따뜻합니다.',{e:'smile',m:'♪'}],['miyo','그 파란 깃털, 멋지긴 해.',{e:'smug',m:'♥'}]]},
+ c5:{t:'제6장 · 불꽃 화산',l:[['miyo','화산 한가운데 불의 제단이 있어. 녹스의 수하가 힘을 모으고 있대.',{e:'serious',m:'!',fx:'shake'}],['akira','서둘러야겠습니다.',{e:'determined'}],['you','모두, 방심하지 마.',{e:'serious'}]]},
+ c6:{t:'제7장 · 지하 묘지',l:[['miyo','여기는 예전 왕국의 병사들이 잠든 곳이야.',{e:'worried',m:'…',fx:'dark'}],['akira','선배들의 안식을 방해하는 자를 용서할 수 없습니다.',{e:'angry',m:'💢'}],['miyo','공허가 그들을 일으켜 세운 거야. 돌려보내 주자.',{e:'serious',fx:'light'}]]},
+ c7:{t:'제8장 · 구름 위 섬',l:[['miyo','하늘섬까지 올라왔네! 저 멀리 녹스의 성이 보여.',{e:'surprised',m:'!',cg:'c7_castle_far'}],['akira','처음 캡슐에서 깨어났을 때가 아득합니다.',{e:'smile',m:'…',nocg:1}],['you','여기까지 왔어. 끝까지 가 보자.',{e:'smile'}]]},
+ c8:{t:'제9장 · 마계 균열',l:[['miyo','균열 너머에서 목소리가 들려…',{e:'worried',m:'?',fx:'dark'}],['nox','작은 별빛들이 감히 내 앞까지 왔구나.',{e:'smirk',fx:'void shake',cg:'c8_nox_rift'}],['akira','별빛은 꺼지지 않습니다. 반드시 막겠습니다!',{e:'angry',m:'💢',nocg:1}]]},
+ c9:{t:'제10장 · 공허의 성',l:[['nox','별을 삼키면 모든 것이 고요해질 것이다.',{e:'smirk',fx:'void dark',cg:'c9_throne'}],['you','고요해지는 건 네 쪽이야.',{e:'serious',m:'💢',nocg:1}],['akira','지휘관님, 명령을!',{e:'determined',m:'!'}],['miyo','마지막 캡슐을 열자. 모두의 별빛을 모아서!',{e:'serious',m:'✨',fx:'gold light',cg:'c9_final_capsule'}]]},
+ epi:{t:'에필로그 · 돌아온 별빛',l:[['miyo','…별빛이 돌아왔어. 하늘이 다시 반짝이고 있어!',{e:'happy',m:'✨',fx:'gold',cg:'epi_sky'}],['akira','지휘관님, 임무 완수입니다.',{e:'smile',nocg:1}],['you','모두 함께였기에 가능했어.',{e:'smile',m:'♥'}],['miyo','그런데 캡슐 머신 안쪽에서 또 다른 빛이 반짝이는데…? 다음 모험이 시작되려나 봐!',{e:'surprised',m:'?',fx:'flash',cg:'epi_new_light'}]]}
 };
 
 /* ---------------- 전직 계통별 능력치 성향 ----------------

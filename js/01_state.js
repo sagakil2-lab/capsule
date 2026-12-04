@@ -35,7 +35,7 @@ function resultIds(a,b,type){if(type==='star')return[];const nt=NT(a.tier);
   if(a.tier===1)return['A','B'].map(p=>a.job+'_2'+p);
   return[a.job+'_'+stageOfTier(nt)+a.path]}
 function evoInfo(u){const out=[],st=u.star||1;
-  if(st<3){out.push({t:'같은 직업·같은 성급 합성',n:'★'+(st+1)+'성으로 상승',own:true});return out}
+  if(st<3){out.push({t:st===1?'같은 영웅 1성과 합성':'같은 영웅 1성·2성과 합성',n:'★'+(st+1===2&&st===1?2:3)+'성으로 상승',own:true});if(st===1)out.push({t:'같은 영웅 2성과 합성',n:'★3성으로 상승',own:true});return out}
   if(u.tier>=10)return out;const nt=NT(u.tier),ids=resultIds(u,u,'rank');
   if(!ids.length)out.push({t:'같은 직업 3성 합성',n:className(u.job,u.path,nt)+' (같은 계열)',own:true});
   else ids.forEach(id=>out.push({t:u.tier===1?'같은 직업 3성 합성 (계통 선택)':'같은 직업 3성 합성',n:nameOfClass(id),own:true}));
@@ -91,7 +91,7 @@ function skillName(u){const b=[u.job].concat(u.job2?[u.job2]:[]).map(k=>JOBS[k].
 function genItem(stage,minR=0,slot){
   const w=[60,25,10,4,1];let r=0,x=Math.random()*100,a=0;for(let i=0;i<5;i++){a+=w[i];if(x<a){r=i;break}}
   r=Math.max(r,minR);slot=slot||pick(EQS);
-  if(slot==='weapon'){const cls=pick(JOB_KEYS);return{id:S.uid++,slot,r,st:stage,lv:0,cls,name:IPRE[r]+' '+pick(WNAME[cls]),ico:WICO[cls],on:''}}
+  if(slot==='weapon'){const cls=pick(S.run&&S.run.jobs?S.run.jobs.concat(['astro']):JOB_KEYS);return{id:S.uid++,slot,r,st:stage,lv:0,cls,name:IPRE[r]+' '+pick(WNAME[cls]),ico:WICO[cls],on:''}}
   return{id:S.uid++,slot,r,st:stage,lv:0,name:IPRE[r]+' '+pick(IBASE[slot]),ico:SLOT[slot].ico,on:''}}
 function addItem(it){if(S.items.length>=CFG.itemMax){if(S.run)S.run.gold+=sellVal(it);else S.gold+=sellVal(it);return false}S.items.push(it);return true}
 const sellVal=it=>Math.round(25*stG(it.st)*RAR[it.r].m*(1+it.lv*.3));
