@@ -72,9 +72,11 @@ def main():
     PORTRAIT_SCALE = a.portrait_scale
     html = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
     css = open(os.path.join(ROOT, 'css', 'style.css'), encoding='utf-8').read()
+    html = re.sub(r'<link rel="stylesheet" href="css/style\.css(\?v=\d+)?">', '<link rel="stylesheet" href="css/style.css">', html)
     html = html.replace('<link rel="stylesheet" href="css/style.css">', '<style>\n' + css + '</style>')
     parts = []
     for src in re.findall(r'<script src="([^"]+)"></script>', html):
+        src = src.split('?')[0]
         code = open(os.path.join(ROOT, src), encoding='utf-8').read()
         m = re.search(r'const (\w+)=', code)
         if src.startswith('js/data/') and m and not src.endswith('i18n.js'):

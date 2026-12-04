@@ -151,6 +151,15 @@ function bUpdate(dt){B.time+=dt;if(B.shake>0)B.shake-=dt*2;if(B.flash>0)B.flash-
   for(let i=B.flo.length-1;i>=0;i--){const f=B.flo[i];f.t+=dt;f.y-=28*dt;if(f.t>.9)B.flo.splice(i,1)}
   if(B.state==='fight'){const a=alive('a').length,e=alive('e').length;if(!e){B.state='win';B.endT=0}else if(!a||B.fightT>150){B.state='lose';B.endT=0}}
   if((B.state==='win'||B.state==='lose')&&!B.done){B.endT+=dt;if(B.endT>1.1&&(B.state==='lose'||!B.drops.length||B.endT>4)){B.done=true;flushDrops();endBattle(B.state==='win')}}}
+/* 머리 위 성급 별: 1성 작게 · 2성 중간 · 3성 크게+빛, 전투 중엔 숨김 */
+function drawHeadStar(c,u,x,y,t){if(B._sT!==t){const dt=Math.min(.1,Math.max(0,t-(B._sT==null?t:B._sT)));B._sT=t;const tg=B.state==='fight'?0:1;B.starA=B.starA==null?tg:B.starA+(tg-B.starA)*Math.min(1,dt*(tg?5:9))}
+  const A=B.starA;if(A<.02||u.hide)return;const n=Math.max(1,Math.min(3,u.star||1)),hh=[12,16,21][n-1],pop=A<1?1+.25*Math.sin(Math.PI*A):1,bob=n===3?Math.sin(t*3+u.ph)*1.5:0,gs=u.tier>=10?1.2:u.tier>=7?1.12:u.tier>=4?1.06:1,cy=y-(80*gs+8)*u.sc-hh/2+bob;
+  c.save();c.globalAlpha=A;c.translate(x,cy);c.scale(pop,pop);
+  if(n>=2){const g=c.createRadialGradient(0,0,0,0,0,hh*(n===3?1.5:1.1));g.addColorStop(0,n===3?'rgba(255,220,110,.55)':'rgba(255,230,150,.35)');g.addColorStop(1,'rgba(255,220,110,0)');c.fillStyle=g;c.beginPath();c.arc(0,0,hh*(n===3?1.5:1.1)*(n===3?1+.08*Math.sin(t*4):1),0,7);c.fill()}
+  const si=ASSET['star_'+n];if(si&&si.img.naturalWidth){const sw=hh*si.img.naturalWidth/si.img.naturalHeight;c.shadowColor='rgba(0,0,0,.85)';c.shadowBlur=4;c.drawImage(si.img,-sw/2,-hh/2,sw,hh)}
+  else{c.font='900 '+hh+'px sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineWidth=3;c.strokeStyle='#3a2400';const tx='★'.repeat(n);c.strokeText(tx,0,1);c.fillStyle=n===3?'#ffe27a':n===2?'#ffd36b':'#f0c060';c.fillText(tx,0,1)}
+  if(n===3){for(let i=0;i<3;i++){const a=t*2+i*2.1+u.ph,r=hh*.9;c.fillStyle='rgba(255,250,210,'+(.5+.5*Math.sin(t*6+i))+')';c.beginPath();c.arc(Math.cos(a)*r,Math.sin(a)*r*.5,1.6,0,7);c.fill()}}
+  c.restore()}
 function drawUnit(c,u,t){if(u.dead&&u.dd>.6)return;const k=u.lt>0?Math.sin(Math.PI*(1-u.lt/.28)):0,x=u.x+u.lx*k,y=u.y+u.ly*k-(B.state==='win'&&u.side==='a'?Math.abs(Math.sin(t*7+u.ph))*7:0);
   c.save();if(u.dead)c.globalAlpha=1-u.dd/.6;
   if(u.side==='a'&&(u.mok||u.mhov)&&!u.dead){c.save();c.strokeStyle=u.mhov?'#ffd36b':'#7fe0a0';c.lineWidth=u.mhov?3.5:2.5;c.globalAlpha=.6+.4*Math.sin(t*8);c.beginPath();c.ellipse(u.x,u.y,26*u.sc,8*u.sc,0,0,7);c.stroke();c.restore();if(u.mhov){c.fillStyle='#ffd36b';c.font='bold 11px sans-serif';c.textAlign='center';c.fillText('합성',u.x,u.y-64*u.sc)}}
@@ -159,7 +168,7 @@ function drawUnit(c,u,t){if(u.dead&&u.dd>.6)return;const k=u.lt>0?Math.sin(Math.
   else{if(!drawEnemySpr(c,u,x,y,t)){c.save();c.translate(x,y);c.scale(u.sc,u.sc);drawEnemyProc(c,u.kind,u.col,t,u.ph);c.restore()}}
   if(u.hitT>0){c.fillStyle='rgba(255,255,255,.45)';c.beginPath();c.ellipse(x,y-26*u.sc,16*u.sc,24*u.sc,0,0,7);c.fill()}
   if(u.stun>0){c.fillStyle='#ffe27a';c.font='bold 14px sans-serif';c.textAlign='center';c.fillText('★',x-8+Math.sin(t*8)*4,y-66*u.sc);c.fillText('★',x+8+Math.cos(t*8)*4,y-62*u.sc)}
-  if(!u.dead){const w=24*(u.boss?1.8:1),by=y+6;c.fillStyle='rgba(0,0,0,.6)';c.fillRect(x-w/2-1,by-1,w+2,6);c.fillStyle=u.side==='a'?'#52e08a':'#ff5a6a';c.fillRect(x-w/2,by,w*clamp(u.hp/u.mhp,0,1),4);if(u.side==='a'){const si=ASSET['star_'+Math.max(1,Math.min(3,u.star))];if(si&&si.img.naturalWidth){const sh=9,sw=sh*si.img.naturalWidth/si.img.naturalHeight;c.drawImage(si.img,x-sw/2,by+6,sw,sh)}else{c.fillStyle='#ffd36b';c.font='900 9px sans-serif';c.textAlign='center';c.fillText('★'.repeat(u.star),x,by+15)}}}
+  if(!u.dead){const w=24*(u.boss?1.8:1),by=y+6;c.fillStyle='rgba(0,0,0,.6)';c.fillRect(x-w/2-1,by-1,w+2,6);c.fillStyle=u.side==='a'?'#52e08a':'#ff5a6a';c.fillRect(x-w/2,by,w*clamp(u.hp/u.mhp,0,1),4);if(u.side==='a')drawHeadStar(c,u,x,y,t)}
   c.restore()}
 function bDraw(t){const c=CV.c;c.save();c.clearRect(0,0,BW,BH);if(B.shake>0&&S.set.shake)c.translate(rand(-1,1)*B.shake*5,rand(-1,1)*B.shake*5);
   {const tn=thIdx(B.stage)+1;drawBgScene(c,B.th,t,BW,BH,ASSET['bg_wide_theme'+tn]?'bg_wide_theme'+tn:ASSET['bg_battle_theme'+tn]?'bg_battle_theme'+tn:'bg_battle')}
