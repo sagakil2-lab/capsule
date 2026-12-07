@@ -663,3 +663,12 @@ body.stage .title.tw .tbtns .btn.ghost{background:rgba(14,22,48,.78)}
 .rjb img{width:18px;height:18px;vertical-align:middle}.rjb{font-size:14px;line-height:18px}
 @media(max-width:560px){.jrr{width:84px;height:84px}.jrf canvas{width:72px;height:72px}}
 .rltm>*,.rltm .jrl,.rltm .jrbs,.rltm .jrs>*{flex:none}
+
+/* 뽑기 화면 '적용 효과' 아이콘 줄 */
+.fxbar{display:flex;flex-wrap:wrap;gap:5px;align-items:center;min-height:34px}
+.fxi{position:relative;width:34px;height:34px;flex:none;border-radius:9px;border:2px solid var(--fc,#9aa6bd);background:radial-gradient(circle,color-mix(in srgb,var(--fc,#9aa6bd) 25%,transparent),rgba(10,14,30,.6));display:flex;align-items:center;justify-content:center;font-size:18px;line-height:1;cursor:help}
+.fxi.rel{border-radius:50%}
+.fxi .ici,.fxi>img{width:86%;height:86%;object-fit:contain;margin:0}
+.fxi>b{position:absolute;right:-5px;bottom:-5px;min-width:15px;height:15px;padding:0 3px;border-radius:8px;background:#ffd36b;color:#141a30;font-size:10px;font-weight:900;line-height:15px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.fxi .fxj{position:absolute;left:-5px;top:-5px;width:16px;height:16px;border-radius:50%;background:#141a30;font-size:10px;font-style:normal;display:flex;align-items:center;justify-content:center}
+.fxi .fxj .ici{width:14px;height:14px}

@@ -39,7 +39,7 @@ function evoInfo(u){const out=[],st=u.star||1;
   if(u.tier>=10)return out;const nt=NT(u.tier),ids=resultIds(u,u,'rank');
   if(!ids.length)out.push({t:'같은 직업 3성 합성',n:className(u.job,u.path,nt)+' (같은 계열)',own:true});
   else ids.forEach(id=>out.push({t:u.tier===1?'같은 직업 3성 합성 (계통 선택)':'같은 직업 3성 합성',n:nameOfClass(id),own:true}));
-  if(!u.job2&&!JOBS[u.job].sup)FIGHT_KEYS.filter(j=>j!==u.job).forEach(j=>{const[a,b]=[u.job,j].sort((x,y)=>JOB_KEYS.indexOf(x)-JOB_KEYS.indexOf(y)),id=a+'_'+b+'_'+(nt>=6?6:2);out.push({t:JOBS[j].name+' 3성과 합성',n:nameOfClass(id),own:true})});
+  if(!u.job2&&!JOBS[u.job].sup&&u.tier===1)FIGHT_KEYS.filter(j=>j!==u.job).forEach(j=>{const[a,b]=[u.job,j].sort((x,y)=>JOB_KEYS.indexOf(x)-JOB_KEYS.indexOf(y)),id=a+'_'+b+'_'+(nt>=6?6:2);out.push({t:JOBS[j].name+' 3성과 합성',n:nameOfClass(id),own:true})});
   return out}
 function eqItems(u){return EQS.map(k=>itemById((u.eq||{})[k])).filter(Boolean)}
 const weaponOk=(u,it)=>it.slot!=='weapon'||u.job===it.cls||u.job2===it.cls;
