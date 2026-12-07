@@ -136,6 +136,7 @@ const I18N={
 "회 3성 확정": " pulls: guaranteed 3★",
 "상승 절반": "half growth",
 "할인 -20%": "discount -20%",
+"🚫 장착 불가": "🚫 Can't equip",
 "같은 계통끼리만 전직할 수 있어요": "Only the same path can promote together",
 "전직 영웅은 같은 전직 캐릭터끼리만 합성할 수 있어요 (복합 직업은 견습 3성끼리)": "Promoted heroes can only merge with the same promoted class (hybrids come from two 3★ apprentices)",
 "전직 영웅은 같은 전직 캐릭터끼리만 합성할 수 있어요": "Promoted heroes can only merge with the same promoted class",

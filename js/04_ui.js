@@ -17,7 +17,7 @@ function drawCardFit(c,W,H,job,tier,path,job2){const im=cardImg(job,tier,path,jo
   c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(W/2,H-4,dw*.32,H*.035,0,0,7);c.fill();c.drawImage(im,b.x,b.y,b.w,b.h,(W-dw)/2,H-2-dh,dw,dh);return true}
 function hcv(job,tier,path,w=84,job2=''){return `<canvas data-h="${job},${tier},${path||''},${job2||''}" width="${w*2}" height="${Math.round(w*2.1)}"></canvas>`}
 function IC(k,emo){const a=ASSET[k];return a?`<img class="ici" src="${a.url}" alt="">`:emo}
-const EMO_ICON={'🧊':'icon_cube','🪙':'icon_coin'};
+const EMO_ICON={'🧊':'icon_cube','🪙':'icon_coin','🪄':'icon_wand','🪨':'trait_iron'};
 function emoIcons(root){if(!root)return;for(const[e,k]of Object.entries(EMO_ICON)){const a=ASSET[k];if(!a)continue;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),ns=[];while(w.nextNode())if(w.currentNode.nodeValue.includes(e))ns.push(w.currentNode);
   for(const n of ns){const f=document.createDocumentFragment();n.nodeValue.split(e).forEach((p,i)=>{if(i){const im=document.createElement('img');im.className='gi';im.src=a.url;im.alt='';f.appendChild(im)}f.appendChild(document.createTextNode(p))});n.parentNode.replaceChild(f,n)}}}
 function goldIcons(root){emoIcons(root);const a=ASSET.icon_gold;if(!a||!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),ns=[];while(w.nextNode())if(w.currentNode.nodeValue.includes('🏅'))ns.push(w.currentNode);
@@ -161,9 +161,9 @@ R.main=()=>{
     [...lay].sort((a,b)=>a.y-b.y).forEach((p,i)=>drawHeroAuto(ctx,p.x,gy()+p.y,1.05*MHm/360,p.u.job,p.u.tier,p.u.path,tt+i,0,p.u.job2));
     {const bu={boss:true,bi:thIdx(st)+1,kind:'boss',sc:1.25*MHm/360,ph:0,anim:'',animT:9,stun:0,hitT:0,moving:false,dead:false};const bx=MWm*.8,by=gy()+6;
       if(st>S.best){ctx.save();ctx.globalAlpha=.9;drawEnemySpr(ctx,bu,bx,by,tt);ctx.restore()}else drawEnemySpr(ctx,bu,bx,by,tt);
-      ctx.fillStyle='#fff';ctx.font='900 13px "Noto Sans KR",sans-serif';ctx.textAlign='center';ctx.shadowColor='#000';ctx.shadowBlur=6;ctx.fillText('BOSS · '+bossName(st),bx,by+24);ctx.shadowBlur=0}
+      ctx.fillStyle='#fff';ctx.font='900 13px "Noto Sans KR","Noto Color Emoji",sans-serif';ctx.textAlign='center';ctx.shadowColor='#000';ctx.shadowBlur=6;ctx.fillText('BOSS · '+bossName(st),bx,by+24);ctx.shadowBlur=0}
     if(!lay.length){const mc=ASSET.main_capsules;if(mc&&mc.img.naturalWidth){const h=MHm*.25,w=h*mc.img.naturalWidth/mc.img.naturalHeight,y=gy()-h+10+Math.sin(tt*1.6)*3;ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(MWm*.36,gy()+10,w*.42,9,0,0,7);ctx.fill();ctx.drawImage(mc.img,MWm*.36-w/2,y,w,h)}
-      ctx.fillStyle='#fff';ctx.font='900 15px "Noto Sans KR",sans-serif';ctx.textAlign='center';ctx.shadowColor='#000';ctx.shadowBlur=6;ctx.fillText('캡슐을 돌려 영웅을 깨우세요',MWm*.36,gy()+45);ctx.shadowBlur=0}}};
+      ctx.fillStyle='#fff';ctx.font='900 15px "Noto Sans KR","Noto Color Emoji",sans-serif';ctx.textAlign='center';ctx.shadowColor='#000';ctx.shadowBlur=6;ctx.fillText('캡슐을 돌려 영웅을 깨우세요',MWm*.36,gy()+45);ctx.shadowBlur=0}}};
 ACT.stgo=d=>{S.sel=+d.n;save();sfx('click');R.main()};
 ACT.stg=d=>{sfx('click');S.sel+=+d.d;save();R.main()};
 ACT.sortie=()=>{const st=S.sel,k='c'+Math.floor((st-1)/3),first=(st-1)%3===0&&!S.seen[k];

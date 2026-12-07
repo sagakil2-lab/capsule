@@ -18,7 +18,7 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
-body{height:100%;margin:0;background:#05070f;color:var(--ink);font-family:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+body{height:100%;margin:0;background:#05070f;color:var(--ink);font-family:'Noto Sans KR','Noto Color Emoji','Apple SD Gothic Neo','Malgun Gothic',sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
 button{font:inherit;color:inherit;border:0;cursor:pointer;background:none;padding:0}
 button:focus-visible,input:focus-visible{outline:2px solid var(--blue2);outline-offset:2px}
 #app{position:relative;height:100%;max-width:480px;margin:0 auto;background:var(--bg);overflow:hidden}
@@ -26,7 +26,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--blue2);outline-
 #mroot{pointer-events:none;z-index:40}
 #mroot>*{pointer-events:auto}
 .screen{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg)}
-.hd{font-family:'Black Han Sans','Noto Sans KR',sans-serif;letter-spacing:.01em}
+.hd{font-family:'Black Han Sans','Noto Sans KR','Noto Color Emoji',sans-serif;letter-spacing:.01em}
 .dim{color:var(--ink2)}
 .top{display:flex;align-items:center;gap:6px;padding:8px 10px;background:var(--panel);border-bottom:1px solid var(--line)}
 .chip{display:flex;align-items:center;gap:4px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-weight:700;font-size:13px;white-space:nowrap}
@@ -173,7 +173,7 @@ body.wide #app{max-width:1360px}
 .mpanel .s.q{width:22%;aspect-ratio:1;border-radius:10%}
 .mpanel .s canvas{width:118%!important;height:auto!important;margin-top:12%}
 .bn{height:84px;max-width:330px;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;background-size:contain;background-repeat:no-repeat;background-position:center}
-.bn span{font-family:'Black Han Sans','Noto Sans KR',sans-serif;font-size:21px;color:#fff;text-shadow:0 2px 0 rgba(10,14,30,.7),0 0 6px rgba(10,14,30,.6);letter-spacing:.02em}
+.bn span{font-family:'Black Han Sans','Noto Sans KR','Noto Color Emoji',sans-serif;font-size:21px;color:#fff;text-shadow:0 2px 0 rgba(10,14,30,.7),0 0 6px rgba(10,14,30,.6);letter-spacing:.02em}
 .bn.gold{background-image:var(--bn-gold)}.bn.blue{background-image:var(--bn-blue)}.bn.red{background-image:var(--bn-darkred)}
 .hc.lock canvas{filter:grayscale(1) brightness(.3);opacity:.85}
 .skinf .hc[class*=" fr"],.skinf .hc.fr0,.skinf .hc.fr1,.skinf .hc.fr2,.skinf .hc.fr3{border:solid transparent;border-width:9px;border-image-slice:17% fill;border-image-width:9px;border-image-repeat:stretch;padding:0 0 4px;background:var(--panel2)}
@@ -209,7 +209,7 @@ body.wide #app{max-width:1360px}
 .title .bgimg,.mainbg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:.9}
 .logo{position:relative;margin-top:11vh;text-align:center;pointer-events:none}
 .logo .sub{font-size:12px;font-weight:700;color:#9fc4ff;letter-spacing:.12em}
-.logo h1{margin:6px 0 0;font-family:'Black Han Sans','Noto Sans KR',sans-serif;font-weight:400;font-size:clamp(52px,17vw,84px);line-height:.98;color:#f4f8ff;text-shadow:0 0 18px #5aa2ff,0 0 44px #2d6ee0,0 4px 0 #1a2c66}
+.logo h1{margin:6px 0 0;font-family:'Black Han Sans','Noto Sans KR','Noto Color Emoji',sans-serif;font-weight:400;font-size:clamp(52px,17vw,84px);line-height:.98;color:#f4f8ff;text-shadow:0 0 18px #5aa2ff,0 0 44px #2d6ee0,0 4px 0 #1a2c66}
 .tbtns{position:absolute;left:0;right:0;bottom:calc(36px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:center;gap:10px}
 .tbtns .btn{width:min(70%,260px);font-size:17px}
 .tbtns .btn.ghost{background:rgba(20,30,60,.7);color:#dbe7ff;border:1px solid #3c5090}
@@ -217,7 +217,7 @@ body.wide #app{max-width:1360px}
 /* main */
 .stagebox{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--panel);border-bottom:1px solid var(--line)}
 .stagebox .nm{flex:1;text-align:center;line-height:1.25}
-.stagebox .nm b{font-family:'Black Han Sans','Noto Sans KR',sans-serif;font-weight:400;font-size:20px}
+.stagebox .nm b{font-family:'Black Han Sans','Noto Sans KR','Noto Color Emoji',sans-serif;font-weight:400;font-size:20px}
 .cvwrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#05070f;position:relative}
 .cvwrap canvas{display:block}
 .mact{display:flex;gap:8px;padding:10px;background:var(--panel);align-items:center}
@@ -244,7 +244,7 @@ body.wide #app{max-width:1360px}
 .dlg{position:absolute;inset:0;z-index:70;background:radial-gradient(120% 80% at 50% 20%,#1a2a5e,#05070f 70%);color:#fff;display:flex;flex-direction:column}
 .dlg .pt{flex:1;display:flex;align-items:flex-end;justify-content:center;min-height:0}
 .dlg .box{margin:10px;padding:14px 14px 18px;border:2px solid #f6c850;border-radius:16px;background:rgba(8,12,30,.92);min-height:132px}
-.dlg .who{font-family:'Black Han Sans','Noto Sans KR',sans-serif;font-size:17px;margin-bottom:6px}
+.dlg .who{font-family:'Black Han Sans','Noto Sans KR','Noto Color Emoji',sans-serif;font-size:17px;margin-bottom:6px}
 .dlg .tx{font-size:15px;line-height:1.6}
 .dlg .skip{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:12px;background:rgba(0,0,0,.5);padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid #4a5a90}
 .dlg .ttl{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:14px;font-size:12px;color:#9fc4ff;font-weight:700}
@@ -392,13 +392,13 @@ body.stage .sheet:not(.mid):not(.wide){max-width:780px;margin-left:auto;margin-r
 @media(max-width:700px){.tree{grid-template-columns:repeat(2,1fr)!important}}
 
 /* v33 로딩 화면 */
-.ld{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:radial-gradient(ellipse at 50% 30%,#22306a 0%,#0c1330 55%,#05070f 100%);color:#f3ead0;font-family:"Noto Sans KR",system-ui,sans-serif;overflow:hidden;transition:opacity .6s}
+.ld{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:radial-gradient(ellipse at 50% 30%,#22306a 0%,#0c1330 55%,#05070f 100%);color:#f3ead0;font-family:"Noto Sans KR","Noto Color Emoji",system-ui,sans-serif;overflow:hidden;transition:opacity .6s}
 .ld.out{opacity:0;pointer-events:none}
 .ld-bg{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transition:opacity .8s}
 .ld-bg.on{opacity:1}.ld-bg::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,15,.15) 0%,rgba(5,7,15,0) 40%,rgba(5,7,15,.85) 100%)}
 .ld-mid{position:relative;flex:1;display:flex;align-items:center;justify-content:center;padding:4vh 16px}
 .ld-title{display:flex;flex-direction:column;align-items:center;text-shadow:0 4px 0 #1a1030,0 0 24px rgba(255,210,120,.55)}
-.ld-t1{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-size:clamp(40px,7vw,96px);color:#ffe7a0;letter-spacing:.04em}
+.ld-t1{font-family:"Black Han Sans","Noto Sans KR","Noto Color Emoji",sans-serif;font-size:clamp(40px,7vw,96px);color:#ffe7a0;letter-spacing:.04em}
 .ld-t2{font-size:clamp(16px,2.2vw,28px);font-weight:900;color:#cfe0ff;letter-spacing:.3em;margin-top:6px}
 .ld-logo{max-width:min(70vw,760px);max-height:42vh;filter:drop-shadow(0 8px 24px rgba(0,0,0,.6))}
 .ld-bot{position:relative;width:min(760px,calc(100% - 32px));padding-bottom:7vh;display:flex;flex-direction:column;align-items:center;gap:10px}
@@ -433,7 +433,7 @@ body.stage .sheet:not(.mid):not(.wide){max-width:780px;margin-left:auto;margin-r
 .rvl-img{max-width:170px;max-height:170px;object-fit:contain}.rvl-img.flip{transform:scaleX(1)}.rvl-img.dim{opacity:.55;filter:grayscale(.6)}
 .rvl-emo{font-size:84px;line-height:1}.rvl-emo.puff{position:absolute;font-size:60px;animation:rvp 1s ease-out forwards}
 @keyframes rvp{from{transform:translateY(0) scale(.6);opacity:1}to{transform:translateY(-40px) scale(1.5);opacity:0}}
-.rvl-title{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-size:26px;color:#fff;text-shadow:0 3px 0 #000,0 0 14px var(--rc)}
+.rvl-title{font-family:"Black Han Sans","Noto Sans KR","Noto Color Emoji",sans-serif;font-size:26px;color:#fff;text-shadow:0 3px 0 #000,0 0 14px var(--rc)}
 .rvl-sub{font-size:13px;color:#e8ecff;text-shadow:0 1px 3px #000;max-width:420px;text-align:center}
 .rvl.big .rvl-title{font-size:34px}.rvl.big .rvl-tag{font-size:18px;padding:4px 16px}.rvl.big .rvl-art canvas{max-height:280px}
 .rvl.big .rvl-box{animation:rvb .9s ease-out}
@@ -576,14 +576,14 @@ body.stage .sheet:not(.mid):not(.wide){max-width:780px;margin-left:auto;margin-r
 .vn-box{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(96%,900px);min-height:122px;padding:22px 20px 18px;z-index:7;border-radius:14px;background:linear-gradient(180deg,rgba(10,16,40,.88),rgba(5,8,22,.94));border:1px solid rgba(255,255,255,.14);box-shadow:0 0 0 1px rgba(0,0,0,.5),0 -2px 0 var(--sc,#f6c850) inset,0 12px 40px rgba(0,0,0,.6);opacity:0;transition:opacity .4s,transform .4s}
 .vn.play .vn-box{opacity:1}
 .vn-box.nox{background:linear-gradient(180deg,rgba(40,8,60,.9),rgba(12,2,22,.95));box-shadow:0 0 30px rgba(150,60,255,.35),0 -2px 0 var(--sc) inset}
-.vn-name{position:absolute;top:-15px;left:18px;padding:4px 16px;border-radius:8px;font-family:'Black Han Sans','Noto Sans KR',sans-serif;font-size:16px;color:#14182a;background:var(--sc,#f6c850);box-shadow:0 3px 10px rgba(0,0,0,.5)}
+.vn-name{position:absolute;top:-15px;left:18px;padding:4px 16px;border-radius:8px;font-family:'Black Han Sans','Noto Sans KR','Noto Color Emoji',sans-serif;font-size:16px;color:#14182a;background:var(--sc,#f6c850);box-shadow:0 3px 10px rgba(0,0,0,.5)}
 .vn-tx{font-size:16px;line-height:1.7;min-height:54px;text-shadow:0 1px 2px #000;word-break:keep-all}
 .vn-next{position:absolute;right:16px;bottom:8px;font-style:normal;font-size:12px;color:var(--sc,#f6c850);opacity:0}.vn-next.on{opacity:1;animation:vnNx .8s ease-in-out infinite}@keyframes vnNx{50%{transform:translateY(3px)}}
 .vn-card{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;pointer-events:none;text-shadow:0 2px 12px rgba(0,0,0,.9)}
 .vn-num{font-size:13px;letter-spacing:.4em;color:#f6c850;font-weight:800;opacity:0;transform:translateY(8px)}
 .vn-line{width:0;height:2px;background:linear-gradient(90deg,transparent,#f6c850,transparent)}
 .vn-cn{font-size:15px;color:#cfe0ff;font-weight:700;opacity:0}
-.vn-cs{font-family:'Black Han Sans','Noto Sans KR',sans-serif;font-size:clamp(30px,6vw,54px);opacity:0;transform:scale(1.15);letter-spacing:.04em}
+.vn-cs{font-family:'Black Han Sans','Noto Sans KR','Noto Color Emoji',sans-serif;font-size:clamp(30px,6vw,54px);opacity:0;transform:scale(1.15);letter-spacing:.04em}
 .vn.intro .vn-num{animation:vnUp .6s .2s both}.vn.intro .vn-line{animation:vnLn .8s .35s both}.vn.intro .vn-cn{animation:vnUp .5s .55s both}.vn.intro .vn-cs{animation:vnTt .8s .6s both}
 @keyframes vnUp{to{opacity:1;transform:none}}@keyframes vnLn{to{width:min(60%,420px)}}@keyframes vnTt{to{opacity:1;transform:scale(1)}}
 .vn-card.gone{opacity:0;transition:opacity .35s}
@@ -672,3 +672,8 @@ body.stage .title.tw .tbtns .btn.ghost{background:rgba(14,22,48,.78)}
 .fxi>b{position:absolute;right:-5px;bottom:-5px;min-width:15px;height:15px;padding:0 3px;border-radius:8px;background:#ffd36b;color:#141a30;font-size:10px;font-weight:900;line-height:15px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.5)}
 .fxi .fxj{position:absolute;left:-5px;top:-5px;width:16px;height:16px;border-radius:50%;background:#141a30;font-size:10px;font-style:normal;display:flex;align-items:center;justify-content:center}
 .fxi .fxj .ici{width:14px;height:14px}
+
+/* 장비를 끌 때 장착할 수 없는 영웅 표시 */
+.du.noeq{position:relative;filter:grayscale(.6) brightness(.75)}
+.du.noeq::after{content:attr(data-noeq);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap;padding:2px 6px;border-radius:8px;background:rgba(60,8,16,.88);color:#ffb3b3;font-size:10px;font-weight:900;pointer-events:none;z-index:3;box-shadow:0 0 0 1px #ff5a5a}
+.rvl{pointer-events:none}
