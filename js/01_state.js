@@ -87,7 +87,7 @@ const STROW=[['hp','체력','icon_stat_health',v=>fmt(v)],['atk','공격','icon_
 function statTable(s,s0,all,vs){return`<div class="stt">${STROW.filter(([k])=>all||['hp','atk','def','spd','crit'].includes(k)||Math.abs(s[k]||0)>1e-3||(s0&&Math.abs(s0[k]||0)>1e-3)).map(([k,n,ic,f])=>{const v=s[k]||0,o=s0?(s0[k]||0):null,d=o==null?0:v-o,rel=o?d/Math.abs(o):d;const cls=o==null||Math.abs(rel)<.005?'':d>0?'up':'dn';
   return`<div class="${cls}"><span>${ic&&ASSET[ic]?`<img class="sti2" src="${ASSET[ic].url}" alt="">`:''}${n}</span><b>${o!=null&&cls&&!vs?`<i>${f(o)}</i>→`:''}${f(v)}</b></div>`}).join('')}</div>`}
 const traitHtml=u=>(u.tr||[]).filter(t=>TRAITS[t]).map(t=>`<span class="chip trait" data-tip="${qa('<b>'+TRAITS[t].n+'</b><br>'+TRAITS[t].d+'<br><span class=dim>SSR 특성 · 합성 시 계승</span>')}">${TRAITS[t].ico} ${TRAITS[t].n}</span>`).join('');
-function skillName(u){const b=[u.job].concat(u.job2?[u.job2]:[]).map(k=>JOBS[k].sk.n).join(' / ');return u.tier>=10?b+' · 신':u.tier>=7?b+' · 극':u.tier>=4?b+' · 강':b}
+function skillName(u){const P=pskOf(u);if(P)return P.sk.n;const b=[u.job].concat(u.job2?[u.job2]:[]).map(k=>JOBS[k].sk.n).join(' / ');return u.tier>=10?b+' · 신':u.tier>=7?b+' · 극':u.tier>=4?b+' · 강':b}
 function genItem(stage,minR=0,slot){
   const w=[60,25,10,4,1];let r=0,x=Math.random()*100,a=0;for(let i=0;i<5;i++){a+=w[i];if(x<a){r=i;break}}
   r=Math.max(r,minR);slot=slot||pick(EQS);

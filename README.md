@@ -32,6 +32,7 @@ js/data/                에셋 경로 목록과 번역 사전 (게임 코드보�
   fx.js                 이펙트 6프레임 (FXD)
   sound.js              효과음·배경음 경로 (SNDD)
   i18n.js               한국어 → 영어 사전 (I18N)
+  skills.js             계통 전용 스킬 · 전직 단계별 개별 스킬 (PSK) — 동작은 08_battle.js pathSkill/ultSkill
 js/00_core.js           설정값(CFG), 직업·테마·적 데이터
 js/01_state.js          세이브, 전직 트리, 장비·합성 규칙
 js/02_media.js          에셋 불러오기, 오디오
