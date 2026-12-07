@@ -173,9 +173,11 @@ const MACH=`<svg class="mach" id="mach" style="max-width:190px" viewBox="0 0 240
  <rect x="82" y="240" width="76" height="32" rx="10" fill="#241018" stroke="#141a30" stroke-width="3"/><circle class="drop" cx="120" cy="252" r="14" fill="#ffd36b" stroke="#141a30" stroke-width="3"/></svg>`;
 const slotCap=()=>CFG.baseSlots;
 const baseCost=st=>CFG.pullCost*stG(st);
+/* n회 뽑기에 정확히 필요한 금화 (뽑을 때마다 비용이 PULL_INC씩 오르는 것까지 반영) */
+const pullsGold=(st,n)=>Math.ceil(baseCost(st)*(n+PULL_INC*n*(n-1)/2));
 const PULL_INC=.06,pullN=()=>{const r=S.run;let n=r.freeze!=null?Math.min(r.pulls,r.freeze):r.pulls;if(r.pslowAt!=null&&n>r.pslowAt)n=r.pslowAt+(n-r.pslowAt)*.5;return n},pullCost=()=>{const r=S.run,n=pullN();return Math.floor(baseCost(r.stage)*(1+PULL_INC*n)*(hasCard('discount')?.8:1)*(1-.02*S.up.discount)*Math.pow(.92,r.pdisc||0))};
 const unitSell=u=>Math.max(1,Math.round(12*stG(S.run?S.run.stage:1)*Math.pow(1.8,RK(u.tier))*STAR_M[(u.star||1)-1]*gmOf(u)*(1+(relicLv('scale')?.2+.1*relicLv('scale'):0))*(hasCard('alchemy')?2:1)));
-function startRun(st){resetRunItems();S.run={lives:CFG.lives+(S.up.life||0),stage:st,round:1,units:[],pulls:0,gold:Math.round((CFG.startPulls+S.up.gold0)*baseCost(st)),cubes:1+S.up.cube0+relicLv('cubebag'),stones:(S.up.stone0||0),slots:4+S.up.slot0,bagCap:Math.min(12,8+S.up.bag0),pool:[],cards:[],cardDone:{},bid:0};refillPool();{const nR=S.up.ballR+(relicLv('dust')?1+relicLv('dust'):0);if(nR)addBalls(1,nR);if(S.up.ballE)addBalls(2,S.up.ballE)}MS.b={};LAST=null;msel=0;save()}
+function startRun(st){resetRunItems();S.run={lives:CFG.lives+(S.up.life||0),stage:st,round:1,units:[],pulls:0,gold:pullsGold(st,startPullsOf(st)+S.up.gold0),cubes:1+S.up.cube0+relicLv('cubebag'),stones:(S.up.stone0||0),slots:4+S.up.slot0,bagCap:Math.min(12,8+S.up.bag0),pool:[],cards:[],cardDone:{},bid:0};refillPool();{const nR=S.up.ballR+(relicLv('dust')?1+relicLv('dust'):0);if(nR)addBalls(1,nR);if(S.up.ballE)addBalls(2,S.up.ballE)}MS.b={};LAST=null;msel=0;save()}
 function rollGrade(){const l=S.up.luck,w=[62-9*l,28+3*l,8.5+4*l,1.5+2*l];let x=Math.random()*100,a=0;for(let i=0;i<4;i++){a+=w[i];if(x<a)return i}return 0}
 const baseTier=st=>Math.min(8,1+Math.floor((st-1)/CFG.tierEvery));
 /* 뽑기는 기본적으로 견습(1단계). 전직된 영웅은 낮은 확률(2% + 각성 소환 노드)로만 등장. 스테이지 성장은 원정 강화(lv)로 반영 */

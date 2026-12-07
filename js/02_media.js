@@ -24,7 +24,7 @@ const heroImg=(job,tier,job2,path)=>{const base=job2?job+'_'+job2:job,a=ASSET[ar
 
 /* ---------------- 오디오 ---------------- */
 const AU={x:null,sg:null,bg:null,bt:0,mode:'',iv:0};
-function au(){if(!AU.x){try{const X=new(window.AudioContext||window.webkitAudioContext)();AU.x=X;AU.sg=X.createGain();AU.bg=X.createGain();AU.sg.connect(X.destination);AU.bg.connect(X.destination);applyVol()}catch(e){return null}}
+function au(){if(!AU.x){try{const X=new(window.AudioContext||window.webkitAudioContext)();AU.x=X;AU.sg=X.createGain();AU.bg=X.createGain();AU.sg.connect(X.destination);AU.bg.connect(X.destination);applyVol();decodeAllSnd()}catch(e){return null}}
   if(AU.x.state==='suspended')AU.x.resume().catch(()=>{});return AU.x}
 function applyVol(){if(BGA)BGA.volume=Math.min(1,S.set.bgm*.5);if(!AU.x)return;AU.sg.gain.value=S.set.sfx;AU.bg.gain.value=S.set.bgm*.45}
 function tone(f,d,type='square',v=.2,sl=0,dl=0,dest){const X=au();if(!X)return;const t=X.currentTime+dl,o=X.createOscillator(),g=X.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
@@ -60,10 +60,27 @@ const SFXD={
 };
 const sfxT={};
 
-const SND=Object.assign({bgm_menu:SNDD.bgm_main},SNDD);function setSnd(k,blob){SND[k]=URL.createObjectURL(blob);return true}
+const SND=Object.assign({bgm_menu:SNDD.bgm_main},SNDD);const SUSER={};function setSnd(k,blob){SND[k]=URL.createObjectURL(blob);SUSER[k]=1;delete SRAW[k];delete SBUF[k];delete SLOAD[k];return true}
+/* 사운드 미리 받기: 로딩 화면에서 파일을 메모리에 받아 두어, 시작 직후 효과음·배경음이 바로 나오게 합니다.
+   효과음은 원본 바이트(SRAW)를 보관했다가 오디오가 켜지는 순간(au) 한꺼번에 디코딩하고,
+   배경음은 메모리 주소(blob URL)로 바꿔 네트워크를 기다리지 않고 재생합니다. */
+const SRAW={},SPRE={};
+const SND_MIME={mp3:'audio/mpeg',wav:'audio/wav',ogg:'audio/ogg',m4a:'audio/mp4'};
+function fetchSnd(k){const u=SND[k];if(!u||SPRE[k]||SUSER[k]||/^(blob|data):/.test(u))return Promise.resolve();
+  SPRE[k]=fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(buf=>{if(SUSER[k])return;
+    const bu=URL.createObjectURL(new Blob([buf],{type:SND_MIME[(u.split('.').pop()||'').toLowerCase()]||''}));
+    for(const q in SND)if(SND[q]===u&&!SUSER[q])SND[q]=bu;
+    if(!/^(bgm|jingle)_/.test(k)){SRAW[k]=buf;if(AU.x)decodeSnd(k)}}).catch(()=>{});return SPRE[k]}
+/* 로딩 화면에서 기다릴 것: 효과음 전부 + 타이틀·메뉴 배경음. 나머지 배경음은 loadSoundRest()로 뒤에서 받습니다 */
+const SND_FIRST=k=>!/^(bgm|jingle)_/.test(k)||k==='bgm_title'||k==='bgm_main';
+function loadSound(add){const ps=[];for(const k of Object.keys(SNDD))if(SND_FIRST(k)){const p=fetchSnd(k);ps.push(add?add(p):p)}return Promise.all(ps)}
+function loadSoundRest(){const ks=Object.keys(SNDD).filter(k=>!SND_FIRST(k));let i=0;const next=()=>{if(i<ks.length)fetchSnd(ks[i++]).then(next)};next();next()}
+function decodeSnd(k){const X=AU.x,b=SRAW[k];if(!X||!b||SBUF[k])return;SLOAD[k]=1;delete SRAW[k];
+  try{const q=X.decodeAudioData(b.slice(0),buf=>{SBUF[k]=buf},()=>{SLOAD[k]=2});if(q&&q.catch)q.catch(()=>{SLOAD[k]=2})}catch(e){SLOAD[k]=2}}
+function decodeAllSnd(){for(const k in SRAW)decodeSnd(k)}
 const SFX_FB={merge:'ok',boss_slam:'boss',boss_meteor:'boss',boss_freeze:'boss',boss_poison:'boss',boss_chain:'crit',boss_summon:'boss',boss_enrage:'boss',boss_drain:'boss',enemy_bomb:'crit',enemy_heal:'ok',merchant_bell:'coin',tutorial_pop:'click',ball_shuffle:'spin',ball_drop:'open',card_flip:'spin',card_pick:'evolve',route_select:'click',slot_unlock:'open',relic_get:'evolve',revive:'win',shield:'ok',cube_get:'coin',tree_up:'evolve'};
 const SBUF={},SLOAD={};
-function loadBuf(k){const X=AU.x;if(!X||SLOAD[k]||!SND[k])return;SLOAD[k]=1;fetch(SND[k]).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>X.decodeAudioData(b,ok,no))).then(buf=>{SBUF[k]=buf}).catch(()=>{SLOAD[k]=2})}
+function loadBuf(k){const X=AU.x;if(!X||SLOAD[k]||!SND[k])return;if(SRAW[k]){decodeSnd(k);return}if(SPRE[k]&&!SUSER[k]){SPRE[k].then(()=>{if(SRAW[k])decodeSnd(k)});return}SLOAD[k]=1;fetch(SND[k]).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>X.decodeAudioData(b,ok,no))).then(buf=>{SBUF[k]=buf}).catch(()=>{SLOAD[k]=2})}
 function preloadSfx(){if(!au())return;for(const k in SND)if(!/^(bgm|jingle)_/.test(k))loadBuf(k)}
 function jingle(k){if(!SND[k])return false;clearInterval(AU.iv);AU.iv=null;if(BGA)BGA.pause();BGA=new Audio(SND[k]);BGA.loop=false;BGA.volume=Math.min(1,S.set.bgm*.5);AU.mode='jingle_'+k;plA(BGA);return true}
 function sfx(n){if(S.set.sfx<=0)return;const t=performance.now();if(sfxT[n]&&t-sfxT[n]<(n==='hit'?90:60))return;sfxT[n]=t;if(SND[n]){const X=AU.x;if(X&&SBUF[n]){try{const src=X.createBufferSource();src.buffer=SBUF[n];src.connect(AU.sg);src.start()}catch(e){}return}if(X)loadBuf(n);try{const a=new Audio(SND[n]);a.volume=Math.min(1,S.set.sfx);plA(a)}catch(e){}return}const f=SFXD[n]||SFXD[SFX_FB[n]];if(f)try{f()}catch(e){}}

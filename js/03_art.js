@@ -60,8 +60,10 @@ const PORT={};
 const ARTO={por_miyo:'assets/img/por_miyo.png',por_miyo_tut:'assets/img/por_miyo_tut.png',por_you:'assets/img/por_you.png',por_nox:'assets/img/por_nox.png',main_capsules:'assets/img/main_capsules.png'};
 function loadOptArt(){for(const k of Object.keys(ARTO)){if(ARTD[k])continue;const im=new Image();im.onload=()=>{ASSET[k]={img:im,url:im.src}};im.onerror=()=>{};im.src=ARTO[k]}}
 /* 로딩 진행률: 각 이미지 로드를 LDR에 등록합니다 */
-const LDR={tot:0,done:0,cb:null,add(p){this.tot++;p.then(()=>{this.done++;if(this.cb)this.cb()});return p},img(o,src){return this.add(new Promise(r=>{const im=o||new Image();im.onload=im.onerror=()=>r(im);im.src=src}))}};
-function loadArt(){try{loadOptArt()}catch(e){}const ps=[];for(const k of Object.keys(ARTD))ps.push(LDR.add(new Promise(res=>{const im=new Image();im.onload=()=>{ASSET[k]={img:im,url:im.src};res()};im.onerror=res;im.src=ARTD[k]})));
+const LDR={tot:0,done:0,cb:null,add(p){this.tot++;p.then(()=>{this.done++;if(this.cb)this.cb()});return p},img(o,src){return this.add(new Promise(r=>{const im=o||new Image();let n=0;im.onload=()=>r(im);im.onerror=()=>{/* 네트워크 실패 시 2번까지 다시 받기 */if(n++<2)setTimeout(()=>{im.src=src+(src.includes('?')?'&':'?')+'retry='+n},400*n);else r(im)};im.src=src}))}};
+/* 그리기 직전 확인: 받기에 실패한 프레임은 한 번 더 받아 봅니다 (모션이 멈춘 초상화로 바뀌는 것을 막음) */
+const frameOk=f=>{if(!f||!f.im)return false;if(f.im.complete&&f.im.naturalWidth)return true;if(f.im.complete&&!f._re){f._re=1;f.im.src=f.u+(f.u.includes('?')?'&':'?')+'re=1'}return false};
+function loadArt(){try{loadOptArt()}catch(e){}const ps=[];for(const k of Object.keys(ARTD))ps.push(LDR.img(new Image(),ARTD[k]).then(im=>{if(im.naturalWidth)ASSET[k]={img:im,url:im.src}}));
   return Promise.all(ps).then(()=>{for(const k of['gold','blue','darkred']){const a=ASSET['banner_'+k];if(a)document.documentElement.style.setProperty('--bn-'+k,'url('+a.url+')')}
     let nb=0;for(const k of['gold','blue','gray','red']){const a=ASSET['btn_'+k];if(a){document.documentElement.style.setProperty('--btn-'+k,'url('+a.url+')');nb++}}if(nb===4)document.documentElement.classList.add('skin');
     let nf=0;for(let g=0;g<4;g++){const a=ASSET['frame_hero_'+['N','R','SR','SSR'][g]];if(a){document.documentElement.style.setProperty('--fr'+g,'url('+a.url+')');nf++}}if(nf===4)document.documentElement.classList.add('skinf');
@@ -73,7 +75,7 @@ function loadArt(){try{loadOptArt()}catch(e){}const ps=[];for(const k of Object.
 /* ---------------- 적 스프라이트 ---------------- */
 
 const EBASE={slime:46,goblin:64,beast:54,skeleton:70,imp:62,orc:78,shaman:64,golem:84,sniper:70,bomber:58,summoner:72,stalker:56,berserk:80,frost:48,toxic:48,thief:58,splitter:60};
-function loadEspr(){const ps=[],ld=o=>{const im=new Image();o.im=im;ps.push(LDR.add(new Promise(r=>{im.onload=r;im.onerror=r})));im.src=o.u};
+function loadEspr(){const ps=[],ld=o=>{const im=new Image();o.im=im;ps.push(LDR.img(im,o.u))};
   for(const k of Object.keys(ESPRD.k)){const d=ESPRD.k[k];for(const q of Object.keys(d))d[q].forEach(ld)}return Promise.all(ps)}
 /* 적 스프라이트 좌우 반전표: 원본 프레임이 오른쪽을 보는 경우 1 → 모든 적이 왼쪽(아군 방향)을 보도록 */
 const EF_ALL={idle0:1,idle1:1,atk0:1,atk1:1,hit:1};
@@ -100,9 +102,9 @@ function playFx(n,x,y,size,dur=.45,o={}){if(!B||!B.fx||!fxOk(n))return;B.fx.push
 function domFx(n,el,size,dur=.6,o={}){if(!fxOk(n)||!el)return;const r=el.getBoundingClientRect(),d=FXD[n],im0=d.im[0],w=size?size*UIZ:r.width*1.4,h=w*im0.naturalHeight/im0.naturalWidth,dpr=Math.min(2,window.devicePixelRatio||1);
   const c=document.createElement('canvas');c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);c.style.cssText=`position:fixed;left:${r.left+r.width/2-w/2+(o.dx||0)*UIZ}px;top:${r.top+r.height/2-h/2+(o.dy||0)*UIZ}px;width:${w}px;height:${h}px;pointer-events:none;z-index:1000`;document.body.appendChild(c);
   const x=c.getContext('2d'),t0=performance.now();(function step(now){const p=(now-t0)/1000/dur;if(p>=1){c.remove();return}const f=d.im[Math.min(d.im.length-1,Math.floor(p*d.im.length))];x.clearRect(0,0,c.width,c.height);if(f&&f.complete)x.drawImage(f,0,0,c.width,c.height);requestAnimationFrame(step)})(t0)}
-function loadSpr(){const pend=[],ld=o=>{const im=new Image();o.im=im;pend.push(LDR.add(new Promise(r=>{im.onload=r;im.onerror=r})));im.src=o.u};
+function loadSpr(){const pend=[],ld=o=>{const im=new Image();o.im=im;pend.push(LDR.img(im,o.u))};
   for(const j of Object.keys(SPRD.spr)){const d=SPRD.spr[j];for(const k of Object.keys(d)){if(k==='atk')d.atk.forEach(q=>q.forEach(ld));else d[k].forEach(ld)}}
-  for(const j of Object.keys(SPRD.por)){const im=new Image();PORT[j]=im;pend.push(LDR.add(new Promise(r=>{im.onload=r;im.onerror=r})));im.src=SPRD.por[j]}
+  for(const j of Object.keys(SPRD.por)){const im=new Image();PORT[j]=im;pend.push(LDR.img(im,SPRD.por[j]))}
   return Promise.all(pend)}
 function pickFrame(job,an,t,dd){const d=dd||SPRD.spr[job];if(!d)return null;an=an||{st:'idle'};let f=null;
   const pi=a=>a[Math.min(a.length-1,Math.max(0,Math.floor((an.p||0)*a.length)))];
@@ -128,7 +130,9 @@ function sprCls(job,tier,path,job2){if(typeof SPRC==='undefined'||(tier===1&&!jo
   if(!d._ld){d._ld=1;d.fl=(typeof SPRC_FLIP!=='undefined'&&SPRC_FLIP[key])||{};for(const a of[d.idle,d.walk,d.skill,d.react,...d.atk])for(const f of a)if(!f.im){f.im=new Image();f.im.src=f.u}}
   return d}
 function drawSprHero(c,x,y,s,job,tier,path,t,job2,an,dd){
-  const f=pickFrame(job,an,t,dd);if(!f||!f.im||!f.im.complete||!f.im.naturalWidth)return false;
+  let f=pickFrame(job,an,t,dd);
+  /* 이 동작의 프레임이 아직 없으면 같은 캐릭터의 대기 프레임으로 대신 그림 (정지된 초상화로 바뀌지 않게) */
+  if(!frameOk(f)){const d=dd||SPRD.spr[job];f=d&&d.idle?d.idle.find(frameOk):null;if(!f)return false}
   const k=s*0.42;
   if(!dd)sprFx(c,x,y,s,tier,path,t,job,job2,true);else if(job2){c.strokeStyle=JCOL[job2].t;c.lineWidth=2.5*s;c.beginPath();c.ellipse(x,y,21*s,7*s,0,0,7);c.stroke()}
   c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(x,y,17*s,5*s,0,0,7);c.fill();

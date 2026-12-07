@@ -9,7 +9,11 @@ const rand=(a,b)=>a+Math.random()*(b-a), ri=(a,b)=>Math.floor(rand(a,b+1)), pick
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const fmt=n=>{n=Math.floor(n);if(typeof S!=='undefined'&&S&&S.set&&S.set.lang==='en'){if(n>=1e9)return (n/1e9).toFixed(1)+'B';if(n>=1e6)return (n/1e6).toFixed(1)+'M';if(n>=1e4)return (n/1e3).toFixed(n>=1e5?0:1)+'K';return n.toLocaleString('en-US')}if(n>=1e8)return (n/1e8).toFixed(1)+'억';if(n>=1e4)return (n/1e4).toFixed(n>=1e5?0:1)+'만';return n.toLocaleString('en-US')};
 
-const CFG={stoneBase:.42,stoneGrow:.05,stoneCap:1.6,stoneCost:[1,1,2,3],stoneStarTier:7,eRamp:1.008,stages:30,rounds:10,itemMax:24,enemyGrowth:1.36,lateGrowth:1.31,lateFrom:15,abyssGrowth:1.22,tierGrowth:2.1,resGrowth:1.2,tierEvery:4,eBase:1.6,midEase:1,lives:3,wallK:[1,1,1.75,1.2,1.12,1.06,1],metaExp:.8,treeG:2.1,goldBase:18,pullCost:22,startPulls:7,baseSlots:6,bagStart:2,bagMax:6,diff:[0.8,1,1.3]};
+const CFG={stoneBase:.42,stoneGrow:.05,stoneCap:1.6,stoneCost:[1,1,2,3],stoneStarTier:7,eRamp:1.008,stages:30,rounds:10,itemMax:24,enemyGrowth:1.36,lateGrowth:1.30,lateFrom:15,abyssGrowth:1.22,tierGrowth:2.1,resGrowth:1.2,tierEvery:4,eBase:1.6,midEase:1,lives:3,wallK:[1,1,1.75,1.45,1.3,1.15,1.05,1],metaExp:.8,treeG:2.1,goldBase:18,pullCost:22,startPulls:4,startPullsAdd:.2,startPullsMax:10,winPulls:2,winPullsAdd:.05,winPullsMax:4,baseSlots:6,bagStart:2,bagMax:6,diff:[0.8,1,1.3]};
+/* 스테이지별 뽑기 기회: 초반은 적게, 뒤로 갈수록 많게 (시작 금화·라운드 승리 금화를 '뽑기 몇 회분'으로 계산)
+   시작: 1스테이지 4회 → 6스테이지 5회 → … → 30스테이지 9회 (최대 10회) · 라운드 승리: 2회분 → 30스테이지 3.45회분 (최대 4회분) */
+const startPullsOf=st=>Math.min(CFG.startPullsMax,Math.floor(CFG.startPulls+CFG.startPullsAdd*(st-1)));
+const winPullsOf=st=>Math.min(CFG.winPullsMax,CFG.winPulls+CFG.winPullsAdd*(st-1));
 const STATU={atk:{ico:'⚔️',n:'공격력',per:4},hp:{ico:'❤️',n:'체력',per:4},def:{ico:'🛡️',n:'방어력',per:4},spd:{ico:'💨',n:'공격 속도',per:2},crit:{ico:'💥',n:'치명타 확률',per:1.5}};
 const STAT_MAX=20,statCost=l=>Math.ceil(1+l*.5);
 const BW=640,BH=300,AX0=30,AX1=300,AY0=112,AY1=288;
@@ -71,7 +75,7 @@ const EK={slime:{hp:1.3,atk:.7,def:.2,spd:.8,rng:0,sc:1},goblin:{hp:1,atk:1,def:
   splitter:{hp:1.6,atk:.8,def:.4,spd:.8,rng:0,sc:1.2,role:'split',base:'slime',hue:300,n:'분열 슬라임'}};
 const ENAME={slime:'슬라임',goblin:'고블린',beast:'늑대',skel:'해골 병사',imp:'임프',orc:'오크'};
 const ROLEN={heal:'아군 회복',guard:'주변 아군 피해 -30%',snipe:'체력 낮은 영웅 저격',bomb:'쓰러질 때 폭발',summon:'해골 소환',dive:'후열 기습',rage:'체력 50% 이하 광폭화',frost:'공격 시 둔화',poison:'공격 시 중독',thief:'처치 시 금화 3배',split:'쓰러질 때 분열'};
-/* 스테이지 성장 배율: 15스테이지까지 1.36배씩, 30까지 1.32배씩, 심연(31~)은 1.22배씩 (후반은 메타 성장이 다 차므로 완만하게) */
+/* 스테이지 성장 배율: 15스테이지까지 1.36배씩, 30까지 1.30배씩, 심연(31~)은 1.22배씩 (후반은 메타 성장이 다 차므로 완만하게) */
 const stG=st=>{const a=Math.min(st,CFG.lateFrom)-1,b=Math.max(0,Math.min(st,30)-CFG.lateFrom),c=Math.max(0,st-30);return Math.pow(CFG.enemyGrowth,a)*Math.pow(CFG.lateGrowth,b)*Math.pow(CFG.abyssGrowth,c)};
 /* 31스테이지부터는 '심연 원정' — 테마가 다시 순환하며 끝없이 강해집니다 */
 const thIdx=s=>s<=30?Math.floor((s-1)/3):(Math.floor((s-31)/3)+3)%10;

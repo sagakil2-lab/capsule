@@ -212,7 +212,7 @@ function endBattle(win){const r=S.run;if(r)r.lastStat=statList();
     if(lv<=0){openModal(`<div class="bn red"><span>원정 실패</span></div><p style="text-align:center;font-size:14px;line-height:1.6">남은 목숨이 없습니다. 이번 원정은 여기까지입니다.<br>모은 🪙 골드로 <b>스킬트리</b>와 <b>유물</b>을 강화해 더 강해진 뒤 다시 도전하세요.</p>${statsHtml(statList())}<button class="btn" style="width:100%" data-act="giveup2">돌아가서 강해지기</button>`,'mid',true);$('#mroot .mod').dataset.lock=1;return}
     openModal(`<div class="bn red"><span>패배…</span></div><p style="text-align:center;font-size:14px;line-height:1.6">영웅들이 쓰러졌습니다. 남은 목숨 <b style="color:#ff6a6a">${'❤️'.repeat(lv)}${'🖤'.repeat(Math.max(0,CFG.lives+(S.up.life||0)-lv))}</b><br>위로 금화가 조금 주어집니다. 소환과 합성, 장비 장착으로 전열을 정비해 재도전하세요.</p>${statsHtml(statList())}<div class="grid2"><button class="btn ghost" data-act="giveup2">원정 포기</button><button class="btn" data-act="retry">재도전 준비</button></div>`,'mid',true);$('#mroot .mod').dataset.lock=1;return}
   if(!(B.boss&&jingle('jingle_stage_clear')))sfx('win');const st=B.stage,g=stG(st),loot=B.loot;let gems=0,stn=0,gst=0,bonus=0,newChar=null,newRel=null;
-  const winG=Math.round(baseCost(st)*3*(1+.08*S.up.winG));r.gold+=winG;if(relicLv('piggy')&&!B.boss)r.gold+=Math.round(r.gold*(.03+.015*relicLv('piggy')));
+  const winG=Math.round(baseCost(st)*winPullsOf(st)*(1+.08*S.up.winG));r.gold+=winG;if(relicLv('piggy')&&!B.boss)r.gold+=Math.round(r.gold*(.03+.015*relicLv('piggy')));
   let clear=false,first=false;
   if(B.boss){clear=true;first=st>S.best;const mg=Math.pow(g,CFG.metaExp);bonus+=Math.round(800*mg*(first?1.4:.5)*(1+.08*S.up.clearG)*(1+(relicLv('magnet')?.1+.05*relicLv('magnet'):0)));
     const rw=STORY_REWARD[st];if(first&&rw&&!S.owned[rw]){S.owned[rw]=1;newChar=CLS[rw]}if(first&&st%3===0)newRel=grantRelic()}
