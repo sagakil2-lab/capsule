@@ -33,6 +33,7 @@ js/data/                에셋 경로 목록과 번역 사전 (게임 코드보�
   sound.js              효과음·배경음 경로 (SNDD)
   i18n.js               한국어 → 영어 사전 (I18N)
   skills.js             계통 전용 스킬 · 전직 단계별 개별 스킬 (PSK) — 동작은 08_battle.js pathSkill/ultSkill
+  class_norm.js         스프라이트 프레임 크기·발 위치 보정표 (자동 생성) — 프레임마다 키가 달라 흔들리는 것을 03_art.js drawSprHero에서 맞춤
 js/00_core.js           설정값(CFG), 직업·테마·적 데이터
 js/01_state.js          세이브, 전직 트리, 장비·합성 규칙
 js/02_media.js          에셋 불러오기, 오디오

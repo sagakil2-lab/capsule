@@ -1,7 +1,7 @@
 /* ---------------- 직업 도감 ---------------- */
 let jSel='soldier';
 R.jobs=()=>{
-  const tabs=`<div class="tabs">${['dex',...JOB_KEYS,'hyb'].map(k=>`<button class="tab ${jSel===k?'on':''}" data-act="jf" data-k="${k}">${k==='dex'?'📚 수집':k==='hyb'?'🔗 복합':JOBS[k].ico+' '+JOBS[k].name}</button>`).join('')}</div>`;
+  const tabs=`<div class="tabs">${['dex',...JOB_KEYS,'hyb'].map(k=>`<button class="tab ${jSel===k?'on':''}" data-act="jf" data-k="${k}">${k==='dex'?'📚 수집':k==='hyb'?'🔗 복합':IC('icon_job_'+k,JOBS[k].ico)+' '+JOBS[k].name}</button>`).join('')}</div>`;
   const total=CLIST.length,have=CLIST.filter(c=>isOwned(c.id)).length;
   const hint=id=>{const st=Object.keys(STORY_REWARD).find(k=>STORY_REWARD[k]===id);return '합성·전직으로 발견'};
   const card=c=>{const own=isOwned(c.id);return`<div class="hc ${own?'':'lock'}" style="--gc:${GR[c.grade].c}"><span class="tr">${GR[c.grade].n}</span>${hcv(c.job,c.tier,c.path,64,c.job2||'')}<b>${own?c.name:'???'}</b><span class="dim" style="font-size:10px;line-height:1.2">${own?(c.job2?'복합':c.stage===1?'기본':TREE[c.job][c.path].n+'계'):hint(c.id)}</span></div>`};
@@ -21,7 +21,7 @@ R.jobs=()=>{
    <div class="grid3" style="grid-template-columns:repeat(6,1fr);gap:6px">${[[1,''],[2,'A'],[4,'B'],[10,'A']].map(([t,p])=>`<div class="hc" style="--gc:#ffd36b"><span class="tl">${t}단계</span>${hcv(jSel,t,p,64)}</div>`).join('')}</div>
    <div class="panel" style="margin-top:10px">${SPRD.por[jSel]?`<img src="${SPRD.por[jSel]}" alt="" style="float:right;width:84px;height:84px;object-fit:contain;margin:0 0 6px 8px">`:''}<b>${j.ico} ${j.name}</b> <span class="dim">· ${j.role}</span><div style="font-size:13px;margin:6px 0"><b>${j.sk.n}</b> — ${j.sk.d}</div>
     <div class="stat"><div><span>체력</span><b>${fmt(base.hp)}</b></div><div><span>공격</span><b>${fmt(base.atk)}</b></div><div><span>방어</span><b>${fmt(base.def)}</b></div></div><div class="dim" style="font-size:11px;margin-top:4px">1단계 1성 일반 등급 기준 · 전용 무기: ${WICO[jSel]} ${WNAME[jSel].join(', ')}</div></div>
-   <h3>전직 트리 <span class="dim" style="font-weight:400;font-size:11px">강조된 단계에서 외형이 바뀝니다 · 🔒는 미보유 캐릭터</span></h3><div style="line-height:2"><div><span class="node">1 ${T.r1}</span></div><div><b style="font-size:11px">${T.A.n}계 (${PROF[jSel]?PROF[jSel].A.pro:''})</b> ${nodes('A')}${pskHtml(jSel,'A',10,true)}</div><div><b style="font-size:11px">${T.B.n}계 (${PROF[jSel]?PROF[jSel].B.pro:''})</b> ${nodes('B')}${pskHtml(jSel,'B',10,true)}</div></div></div>${navBar('jobs')}</div>`;paintAll(V)};
+   <h3>전직 트리 <span class="dim" style="font-weight:400;font-size:11px" data-tip="${qa('강조된 단계에서 외형이 바뀝니다<br>🔒 표시는 아직 얻지 못한 캐릭터입니다')}">ⓘ</span></h3><div style="line-height:2"><div><span class="node">1 ${T.r1}</span></div><div><b style="font-size:11px">${T.A.n}계 (${PROF[jSel]?PROF[jSel].A.pro:''})</b> ${nodes('A')}${pskHtml(jSel,'A',10,true)}</div><div><b style="font-size:11px">${T.B.n}계 (${PROF[jSel]?PROF[jSel].B.pro:''})</b> ${nodes('B')}${pskHtml(jSel,'B',10,true)}</div></div></div>${navBar('jobs')}</div>`;paintAll(V)};
 ACT.jf=d=>{sfx('click');jSel=d.k;R.jobs()};
 
 /* ---------------- 연구소 ---------------- */
@@ -151,7 +151,7 @@ function treeView(){const CW=100,RH=100,W=TCOLS*CW,H=TROWS*RH+40,px=c=>c*CW+CW/2
     ${op?'':`<div class="dim" style="font-size:12px;margin-top:2px">🔒 ${nd.k==='star'&&S.best<CFG.stages?'30스테이지를 클리어하면 열립니다':pars.map(p=>'「'+p.n+'」').join(' 또는 ')+'을(를) Lv.'+Math.min(2,pars[0].max)+'까지 올리세요'}</div>`}</div>
     <div class="tdb">${mx?'<b class="dim">MAX</b>':`<button class="btn" data-act="tup" data-k="${nd.k}" ${!op||S.gold<c?'disabled':''}>🪙 ${fmt(c)}<br><span style="font-size:11px">${l?'강화':'배우기'}</span></button>`}</div></div>`;
   const spent=TREE_N.reduce((a,n)=>a+S.up[n.k],0);
-  return`<div class="dim" style="font-size:12px;margin-bottom:6px">🪙 골드로 배우고 강화합니다. 맨 위 5개에서 시작하고, 연결된 노드를 <b>Lv.2</b>(최대 1이면 Lv.1)까지 올리면 선 아래 노드가 열립니다. 사용한 포인트 ${spent}</div>
+  return`<div class="dim" style="font-size:12px;margin-bottom:6px" data-tip="${qa('<b>스킬트리</b><br>맨 위 5개에서 시작합니다<br>연결된 노드를 Lv.2(최대 1이면 Lv.1)까지 올리면 아래 노드가 열립니다<br>사용한 포인트 '+spent)}">🪙 골드로 노드를 배우고 강화합니다 ⓘ</div>
    <div class="tlay"><div class="tview tgrid" style="aspect-ratio:${W}/${H}"><svg viewBox="0 0 ${W} ${H}">${lines}${lit}</svg>${labs}${nodes}</div>${det}</div>`}
 ACT.tsel=d=>{labSel=d.k;sfx('click');R.lab();setTimeout(()=>{const e=$('.tdet');if(e&&e.getBoundingClientRect().top>innerHeight-120)e.scrollIntoView({behavior:'smooth',block:'nearest'})},30)};
 /* ---------- 유물: 카드형 ---------- */
@@ -204,7 +204,7 @@ function dailyReset(){if(S.daily.d!==today())S.daily={d:today(),free:0,ad:0}}
 R.shop=()=>{dailyReset();const gp=n=>Math.round(n*50*Math.pow(1.2,Math.min(S.best,60)));
   const rows=[[IC('shop_daily','🎁'),'일일 보급',`하루 1회 · 🪙 ${fmt(gp(8))} · 오늘 ${S.daily.free?'받음':'받을 수 있음'}`,'free',0,S.daily.free?'받음':'무료',S.daily.free],
    [IC('shop_relic_box','🏺'),'유물 상자','무작위 유물 획득 · 보유 중이면 레벨 업','relic',gp(45),'🪙 '+fmt(gp(45)),S.gold<gp(45)]];
-  V.innerHTML=`<div class="screen">${curBar()}<div class="body">${ASSET.npc_merchant?`<img src="${ASSET.npc_merchant.url}" alt="" style="float:right;height:120px;margin:0 0 6px 8px">`:''}<h2 class="hd">떠돌이 상인</h2><div class="panel dim" style="font-size:12px;line-height:1.6;margin-bottom:10px">원정에서 모은 🪙 골드로 유물을 삽니다. 장비는 원정 안에서만 쓰이며 스테이지가 바뀌면 사라집니다. 원정 중 <b style="color:var(--ink)">상인의 길</b>을 고르면 그 원정의 금화로 공·카드·큐브를 살 수 있습니다.</div><div class="col">${rows.map(r=>`<div class="item" style="cursor:default"><span class="ic">${r[0]}</span><span class="tx"><b>${r[1]}</b><br><span class="dim">${r[2]}</span></span><button class="btn sm ${r[6]?'off':''}" data-act="buy" data-k="${r[3]}" data-v="${r[4]}">${r[5]}</button></div>`).join('')}</div></div>${navBar('shop')}</div>`};
+  V.innerHTML=`<div class="screen">${curBar()}<div class="body">${ASSET.npc_merchant?`<img src="${ASSET.npc_merchant.url}" alt="" style="float:right;height:120px;margin:0 0 6px 8px">`:''}<h2 class="hd">떠돌이 상인</h2><div class="panel dim" style="font-size:12px;line-height:1.6;margin-bottom:10px"><span data-tip="${qa('장비는 원정 안에서만 쓰이며 스테이지가 바뀌면 사라집니다<br>원정 중 <b>상인의 길</b>을 고르면 그 원정의 금화로 공·카드·큐브를 살 수 있습니다')}">🪙 골드로 유물을 삽니다 ⓘ</span></div><div class="col">${rows.map(r=>`<div class="item" style="cursor:default"><span class="ic">${r[0]}</span><span class="tx"><b>${r[1]}</b><br><span class="dim">${r[2]}</span></span><button class="btn sm ${r[6]?'off':''}" data-act="buy" data-k="${r[3]}" data-v="${r[4]}">${r[5]}</button></div>`).join('')}</div></div>${navBar('shop')}</div>`};
 ACT.buy=d=>{dailyReset();const k=d.k,v=+d.v;
   const pay=n=>{if(S.gold<n){toast('골드가 부족합니다');sfx('fail');return false}S.gold-=n;return true};
   if(k==='free'){if(S.daily.free)return;S.daily.free=1;S.gold+=Math.round(8*50*Math.pow(1.15,S.best));sfx('coin')}
@@ -249,7 +249,7 @@ R.settings=()=>{
     <div class="panel" style="margin-top:10px"><h3 style="margin-top:0">전투</h3>${tg('dmg','데미지 숫자 표시')}${tg('shake','화면 흔들림')}
     <div class="tog"><span>기본 전투 속도</span><button class="btn sm ghost" data-act="spd">x${S.set.speed}</button></div>
     <div class="tog"><span>난이도</span><button class="btn sm ghost" data-act="diff">${['쉬움','보통','어려움'][S.set.diff]}</button></div>
-    <div class="tog"><span>화면 테마</span><button class="btn sm ghost" data-act="theme">${{auto:'시스템',light:'밝게',dark:'어둡게'}[S.set.theme]}</button></div></div>
+    <div class="tog"><span>화면 테마</span><button class="btn sm ghost" data-act="theme">${{auto:'기본',light:'밝게',dark:'어둡게'}[S.set.theme]}</button></div></div>
    <div class="panel" style="margin-top:10px"><h3 style="margin-top:0">에셋 불러오기</h3><div class="dim" style="font-size:12px;line-height:1.6;margin-bottom:8px">흰 배경 이미지를 그대로 선택해도 배경을 자동으로 지우고 캐릭터만 잘라 적용합니다.<br>전직 캐릭터: soldier_2A.png · soldier_2B.png · soldier_4A.png · soldier_7B.png · soldier_10A.png (직업_단계계통)<br>복합 직업: soldier_archer_2.png (2~5단계) · soldier_archer_6.png (6~10단계)<br>직업: soldier · archer · mage · priest · rogue<br>배경: bg_title.png · bg_main.png · bg_battle.png</div>
     <input type="file" id="fa" multiple accept="image/*,audio/*" style="display:none"><div class="grid2"><button class="btn blue sm" data-act="fa">파일 선택</button><button class="btn ghost sm" data-act="fclear">불러온 에셋 삭제</button></div><div class="dim" id="fainfo" style="font-size:11px;margin-top:6px">불러온 에셋 ${Object.keys(ASSET).length}개</div></div>
    <div class="panel" style="margin-top:10px"><h3 style="margin-top:0">도움말</h3><button class="btn ghost sm" style="width:100%" data-act="tutreset">튜토리얼 다시 보기</button></div>

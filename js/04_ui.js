@@ -17,9 +17,13 @@ function drawCardFit(c,W,H,job,tier,path,job2){const im=cardImg(job,tier,path,jo
   c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(W/2,H-4,dw*.32,H*.035,0,0,7);c.fill();c.drawImage(im,b.x,b.y,b.w,b.h,(W-dw)/2,H-2-dh,dw,dh);return true}
 function hcv(job,tier,path,w=84,job2=''){return `<canvas data-h="${job},${tier},${path||''},${job2||''}" width="${w*2}" height="${Math.round(w*2.1)}"></canvas>`}
 function IC(k,emo){const a=ASSET[k];return a?`<img class="ici" src="${a.url}" alt="">`:emo}
-const EMO_ICON={'🧊':'icon_cube','🪙':'icon_coin','🪄':'icon_wand','🪨':'trait_iron'};
-function emoIcons(root){if(!root)return;for(const[e,k]of Object.entries(EMO_ICON)){const a=ASSET[k];if(!a)continue;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),ns=[];while(w.nextNode())if(w.currentNode.nodeValue.includes(e))ns.push(w.currentNode);
-  for(const n of ns){const f=document.createDocumentFragment();n.nodeValue.split(e).forEach((p,i)=>{if(i){const im=document.createElement('img');im.className='gi';im.src=a.url;im.alt='';f.appendChild(im)}f.appendChild(document.createTextNode(p))});n.parentNode.replaceChild(f,n)}}}
+/* 화면 글자 속 이모지를 게임 아이콘 그림으로 바꿉니다. 키가 여럿이면 먼저 있는 그림을 씁니다(새 그림을 넣으면 자동으로 우선 적용). */
+const EMO_ICON={'🧊':'icon_cube','🪙':'icon_coin','🪄':'icon_wand','🪨':'trait_iron','💠':'icon_stone','⚔':'icon_stat_attack','❤':'icon_stat_health','🛡':'icon_stat_defense','💨':'icon_stat_speed','💥':'icon_stat_critical','💎':'icon_gem',
+ '🏹':'icon_job_archer','🔮':'icon_job_mage','🔭':'icon_job_astro','🍀':'tree_luck','🎁':'shop_daily','🎒':'shop_bag','🎰':['icon_gacha','gacha_machine'],'🧳':['nav_shop','npc_merchant'],
+ '🔒':'icon_lock','📖':'nav_story','🌳':'nav_lab','🧙':'nav_jobs','🏠':'nav_main','⚙':'icon_settings','📊':'icon_stats','🏆':'icon_trophy','🌀':'icon_abyss','🔥':'icon_fire','⭐':'icon_star','🌟':'icon_star','👑':'icon_crown','💀':'icon_skull','🚫':'icon_ban','⚡':'icon_bolt','🔗':'nav_hyb','📚':'nav_dex'};
+const emoKey=k=>(Array.isArray(k)?k:[k]).find(x=>ASSET[x]);
+function emoIcons(root){if(!root)return;for(const[e,k0]of Object.entries(EMO_ICON)){const k=emoKey(k0),a=k&&ASSET[k];if(!a)continue;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),ns=[];while(w.nextNode())if(w.currentNode.nodeValue.includes(e))ns.push(w.currentNode);
+  for(const n of ns){const f=document.createDocumentFragment();n.nodeValue.split(e).forEach((p,i)=>{if(i){p=p.replace(/^️/,'');const im=document.createElement('img');im.className='gi';im.src=a.url;im.alt='';f.appendChild(im)}f.appendChild(document.createTextNode(p))});n.parentNode.replaceChild(f,n)}}}
 function goldIcons(root){emoIcons(root);const a=ASSET.icon_gold;if(!a||!root)return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),ns=[];while(w.nextNode())if(w.currentNode.nodeValue.includes('🏅'))ns.push(w.currentNode);
   for(const n of ns){const f=document.createDocumentFragment();n.nodeValue.split('🏅').forEach((p,i)=>{if(i){const im=document.createElement('img');im.className='gi';im.src=a.url;im.alt='금화';f.appendChild(im)}f.appendChild(document.createTextNode(p))});n.parentNode.replaceChild(f,n)}}
 function paintAll(root){goldIcons(root);
@@ -147,7 +151,7 @@ R.main=()=>{
   bgm('menu');S.sel=clamp(S.sel,1,S.best>=CFG.stages?S.best+1:Math.min(CFG.stages,S.best+1));const st=S.sel,th=themeOf(st),r=S.run&&S.run.stage===st?S.run:null;
   V.innerHTML=`<div class="screen">${curBar()}<div class="mainwrap">
    <div class="mleft">
-    <div class="panel"><div class="dim" style="font-size:12px">${th.n} · 권장 전투력 ${fmt(recPower(st))}</div><div class="hd" style="font-size:24px">STAGE ${st} <span style="font-size:16px">${stageName(st)}</span></div><div class="dim" style="font-size:12px">보스 ${bossName(st)} · ${r?'원정 진행 중 · ROUND '+r.round+'/10':'편성 4칸으로 시작 · 금화로 캡슐 소환'}</div></div>
+    <div class="panel"><div class="dim" style="font-size:12px">${th.n} · 권장 전투력 ${fmt(recPower(st))}</div><div class="hd" style="font-size:24px">STAGE ${st} <span style="font-size:16px">${stageName(st)}</span></div><div class="dim" style="font-size:12px">보스 ${bossName(st)}${r?' · 원정 진행 중 · ROUND '+r.round+'/10':''}</div></div>
     <div class="stgrid">${Array.from({length:CFG.stages},(_,i)=>{const n=i+1,lock=n>S.best+1;return`<button class="stg ${n===st?'on':''} ${n<=S.best?'clr':''}" data-act="stgo" data-n="${n}" ${lock?'disabled':''} data-tip="${lock?'이전 스테이지를 클리어하면 열립니다':'<b>STAGE '+n+'</b><br>'+themeOf(n).n+' · '+stageName(n)}">${n}</button>`}).join('')}</div>
     ${S.best>=CFG.stages?`<div class="abyssrow"><button class="btn ghost sm" data-act="stg" data-d="-1" ${st<=31?'disabled':''}>◀</button><button class="abyssb ${st>30?'on':''}" data-act="stgo" data-n="${st>30?st:S.best+1}" data-tip="${qa('<b>심연 원정</b><br>30스테이지 이후 끝없이 이어지는 도전. 3층마다 첫 돌파 시 유물, 적은 층마다 강해집니다.')}">🌀 심연 ${(st>30?st:S.best+1)-30}층 <span class="dim" style="font-size:10px">최고 ${Math.max(0,S.best-30)}층</span></button><button class="btn ghost sm" data-act="stg" data-d="1" ${st>S.best?'disabled':''}>▶</button></div>`:''}
     <button class="btn big" style="width:100%" data-act="sortie">${r?'⚔️ 이어하기':'⚔️ 출격'}</button>

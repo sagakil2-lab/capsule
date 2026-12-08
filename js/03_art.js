@@ -96,6 +96,9 @@ function drawEnemySpr(c,u,x,y,t){
 
 function loadFx(){const ps=[];for(const n of Object.keys(FXD))FXD[n].im=FXD[n].f.map(u=>{const i=new Image();ps.push(LDR.img(i,u));return i});return Promise.all(ps)}
 /* 전직 캐릭터 애니메이션 프레임을 미리 모두 불러옵니다 (전투 중 그림이 늦게 뜨는 현상 방지) */
+function normInit(){if(typeof SPRC_NORM==='undefined')return;const put=(d,n)=>{if(!d||!n)return;for(const an of['idle','walk','react','skill'])if(d[an]&&n[an])d[an].forEach((f,i)=>{if(n[an][i])f.n=n[an][i]});if(d.atk&&n.atk)d.atk.forEach((q,j)=>q.forEach((f,i)=>{if(n.atk[j]&&n.atk[j][i])f.n=n.atk[j][i]}))};
+  if(typeof SPRC!=='undefined')for(const k of Object.keys(SPRC))put(SPRC[k],SPRC_NORM[k]);for(const j of Object.keys(SPRD.spr))put(SPRD.spr[j],SPRC_NORM['hero_'+j])}
+normInit();
 function loadCls(){if(typeof SPRC==='undefined')return Promise.resolve();const ps=[];for(const key of Object.keys(SPRC)){const d=SPRC[key];if(d._ld)continue;d._ld=1;d.fl=(typeof SPRC_FLIP!=='undefined'&&SPRC_FLIP[key])||{};for(const a of[d.idle,d.walk,d.skill,d.react,...d.atk])for(const f of a)if(!f.im){f.im=new Image();ps.push(LDR.img(f.im,f.u))}}return Promise.all(ps)}
 const fxOk=n=>{const d=FXD[n];return!!(d&&d.im&&d.im[0].complete&&d.im[0].naturalWidth)};
 function playFx(n,x,y,size,dur=.45,o={}){if(!B||!B.fx||!fxOk(n))return;B.fx.push({n,x,y,size,dur,t:0,from:o.from||0,to:o.to==null?5:o.to,flip:o.flip,a:o.a||0})}
@@ -137,9 +140,11 @@ function drawSprHero(c,x,y,s,job,tier,path,t,job2,an,dd){
   if(!dd)sprFx(c,x,y,s,tier,path,t,job,job2,true);else if(job2){c.strokeStyle=JCOL[job2].t;c.lineWidth=2.5*s;c.beginPath();c.ellipse(x,y,21*s,7*s,0,0,7);c.stroke()}
   c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(x,y,17*s,5*s,0,0,7);c.fill();
   const flip=dd&&dd.fl&&(f.s==='1'?dd.fl.m:f.s==='2'?dd.fl.a:dd.fl.r);
-  const iw=f.im.naturalWidth/(f.r||1)*k,ih=f.im.naturalHeight/(f.r||1)*k;
-  if(flip){c.save();c.translate(x,0);c.scale(-1,1);c.drawImage(f.im,-SPRD.cw/2*k+f.x*k,y-SPRD.base*k+f.y*k,iw,ih);c.restore()}
-  else c.drawImage(f.im,x-SPRD.cw/2*k+f.x*k,y-SPRD.base*k+f.y*k,iw,ih);
+  /* 프레임 크기 보정(SPRC_NORM): 프레임마다 키·발 위치가 달라 흔들려 보이는 것을 맞춥니다 */
+  const N=f.n,ns=N?N[2]:1,fx=N?N[0]:f.x,fy=N?N[1]:f.y;
+  const iw=f.im.naturalWidth/(f.r||1)*k*ns,ih=f.im.naturalHeight/(f.r||1)*k*ns;
+  if(flip){c.save();c.translate(x,0);c.scale(-1,1);c.drawImage(f.im,-SPRD.cw/2*k+fx*k,y-SPRD.base*k+fy*k,iw,ih);c.restore()}
+  else c.drawImage(f.im,x-SPRD.cw/2*k+fx*k,y-SPRD.base*k+fy*k,iw,ih);
   if(!dd)sprFx(c,x,y,s,tier,path,t,job,job2,false);
   return true}
 function drawHeroAuto(c,x,y,s,job,tier,path,t,sw,job2,an){

@@ -134,3 +134,16 @@ Object.assign(I18N,{
 "첫 전직(2단계)에서 계통을 고르면 계통 전용 스킬로 바뀝니다":"Choosing a path at the first promotion (Rank 2) replaces this with a path skill",
 "화상":"Burn","도발!":"Taunt!","무적":"Invulnerable","은신":"Stealth","반격":"Counter","소멸!":"Vanquished!"
 });
+/* v53 화면 문구 정리용 번역 */
+Object.assign(I18N,{
+ "· 끌어서 배치 · 겹치면 합성 ⓘ":"· drag to place · stack to merge ⓘ",
+ "<b>배치 방법</b><br>가방의 영웅을 전장 왼쪽에 끌어다 놓으면 배치<br>같은 영웅끼리 겹치면 합성<br>전장의 영웅을 가방으로 끌면 해제":"<b>Placement</b><br>Drag a hero from the bag to the left side of the field to place it<br>Drop identical heroes on each other to merge<br>Drag a hero back to the bag to remove it",
+ "강조된 단계에서 외형이 바뀝니다<br>🔒 표시는 아직 얻지 못한 캐릭터입니다":"Appearance changes at highlighted stages<br>🔒 marks characters you don't own yet",
+ "🪙 골드로 노드를 배우고 강화합니다 ⓘ":"🪙 Learn and upgrade nodes with gold ⓘ",
+ "<b>스킬트리</b><br>맨 위 5개에서 시작합니다<br>연결된 노드를 Lv.2(최대 1이면 Lv.1)까지 올리면 아래 노드가 열립니다<br>사용한 포인트 ":"<b>Skill Tree</b><br>Start from the top 5 nodes<br>Raise a linked node to Lv.2 (Lv.1 if max is 1) to unlock the nodes below<br>Points spent ",
+ "🪙 골드로 유물을 삽니다 ⓘ":"🪙 Buy relics with gold ⓘ",
+ "장비는 원정 안에서만 쓰이며 스테이지가 바뀌면 사라집니다<br>원정 중 <b>상인의 길</b>을 고르면 그 원정의 금화로 공·카드·큐브를 살 수 있습니다":"Gear is only used within an expedition and disappears when the stage changes<br>Pick the <b>Merchant's Path</b> during an expedition to buy balls, cards and cubes with that run's gold",
+ "캡슐 확률 ⓘ":"Capsule odds ⓘ"," · 첫 3회 캐릭터 보장":" · first 3 pulls guarantee a hero",
+ "<b>캡슐 내용 확률</b><br>캐릭터 ":"<b>Capsule contents</b><br>Hero ","<br>첫 3회는 캐릭터 보장":"<br>First 3 pulls guarantee a hero",
+ "<b>미발동 시너지</b>":"<b>Inactive synergies</b>"
+});
