@@ -80,6 +80,7 @@ function loadEspr(){const ps=[],ld=o=>{const im=new Image();o.im=im;ps.push(LDR.
 /* 적 스프라이트 좌우 반전표: 원본 프레임이 오른쪽을 보는 경우 1 → 모든 적이 왼쪽(아군 방향)을 보도록 */
 const EF_ALL={idle0:1,idle1:1,atk0:1,atk1:1,hit:1};
 const EFLIP={beast:{idle0:1,idle1:1,atk0:1,hit:1},golem:EF_ALL,shaman:EF_ALL,summoner:EF_ALL,slime:EF_ALL,sniper:{atk0:1,atk1:1}};
+let DRAWF='';
 function drawEnemySpr(c,u,x,y,t){
   const own=!u.boss&&!!ESPRD.k[u.kind],ek=EK[u.kind]||{},bk=own?u.kind:(ek.base||u.kind),key=u.boss?'b'+(u.bi||1):(bk==='skel'?'skeleton':bk),d=ESPRD.k[key];if(!d)return false;
   let f;const p=u.anim&&u.animT<u.animDur?u.animT/u.animDur:-1;
@@ -87,12 +88,13 @@ function drawEnemySpr(c,u,x,y,t){
   if(u.dead){f=(d.dead||d.hit)[0];fk=d.dead?'dead':'hit'}
   else if(u.stun>0||u.hitT>0){f=d.hit[0];fk='hit'}
   else if(p>=0){const i=p<.45?0:1;f=d.atk[i];fk='atk'+i}
-  else{const i=Math.floor(t*(u.moving?5:2)+u.ph)%2;f=d.idle[i];fk='idle'+i}
+  else if(u.moving){const i=Math.floor(t*5+u.ph)%2;f=d.idle[i];fk='idle'+i}else{f=d.idle[0];fk='idle0'}
   const fl=(EFLIP[key]||{})[fk];
   if(!f||!f.im||!f.im.complete||!f.im.naturalWidth)return false;
   const H=(u.boss?88:(EBASE[key]||60)),k=H*u.sc/170,bob=u.moving&&!u.dead?-Math.abs(Math.sin(t*10+u.ph))*2:0;
   c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(x,y,20*u.sc,5*u.sc,0,0,7);c.fill();
-  if(ek.hue&&!u.boss&&!own)c.filter='hue-rotate('+ek.hue+'deg) saturate('+(ek.sat||1.3)+')';if(fl){c.save();c.translate(x,0);c.scale(-1,1);c.drawImage(f.im,-ESPRD.cw/2*k+f.x*k,y+bob-ESPRD.base*k+f.y*k,f.im.naturalWidth*k,f.im.naturalHeight*k);c.restore()}else c.drawImage(f.im,x-ESPRD.cw/2*k+f.x*k,y+bob-ESPRD.base*k+f.y*k,f.im.naturalWidth*k,f.im.naturalHeight*k);c.filter='none';return true}
+  const br=!u.moving&&!u.dead&&!(p>=0)&&!(u.hitT>0)?Math.sin(t*2.2+u.ph*3):0,sx=1-.01*br,sy=1+.025*br,lx=(-ESPRD.cw/2*k+f.x*k)*sx,ty=(-ESPRD.base*k+f.y*k)*sy,w=f.im.naturalWidth*k*sx,h=f.im.naturalHeight*k*sy;
+  {const hf=ek.hue&&!u.boss&&!own?'hue-rotate('+ek.hue+'deg) saturate('+(ek.sat||1.3)+')':'',ff=(hf+' '+DRAWF).trim();if(ff)c.filter=ff}if(fl){c.save();c.translate(x,0);c.scale(-1,1);c.drawImage(f.im,lx,y+bob+ty,w,h);c.restore()}else c.drawImage(f.im,x+lx,y+bob+ty,w,h);c.filter='none';return true}
 
 function loadFx(){const ps=[];for(const n of Object.keys(FXD))FXD[n].im=FXD[n].f.map(u=>{const i=new Image();ps.push(LDR.img(i,u));return i});return Promise.all(ps)}
 /* 전직 캐릭터 애니메이션 프레임을 미리 모두 불러옵니다 (전투 중 그림이 늦게 뜨는 현상 방지) */
@@ -117,7 +119,7 @@ function pickFrame(job,an,t,dd){const d=dd||SPRD.spr[job];if(!d)return null;an=a
   else if(an.st==='walk'&&d.walk)f=d.walk[Math.floor(t*7)%d.walk.length];else if(an.st==='win')f=d.react?d.react[1]:d.idle[2];
   else if(d.react&&an.st==='kneel')f=d.react[2];
   else if(d.react&&an.st==='dead')f=d.react[3];
-  if(!f)f=d.idle[[0,1,2,1][((Math.floor(t*3)%4)+4)%4]];
+  if(!f)f=d.idle[0];
   return f}
 function sprFx(c,x,y,s,tier,path,t,job,job2,back){
   const acc=path==='A'?'#ffd36b':path==='B'?'#6fe0ff':(JCOL[job]?JCOL[job].t:'#ffd36b');
@@ -142,9 +144,13 @@ function drawSprHero(c,x,y,s,job,tier,path,t,job2,an,dd){
   const flip=dd&&dd.fl&&(f.s==='1'?dd.fl.m:f.s==='2'?dd.fl.a:dd.fl.r);
   /* 프레임 크기 보정(SPRC_NORM): 프레임마다 키·발 위치가 달라 흔들려 보이는 것을 맞춥니다 */
   const N=f.n,ns=N?N[2]:1,fx=N?N[0]:f.x,fy=N?N[1]:f.y;
-  const iw=f.im.naturalWidth/(f.r||1)*k*ns,ih=f.im.naturalHeight/(f.r||1)*k*ns;
-  if(flip){c.save();c.translate(x,0);c.scale(-1,1);c.drawImage(f.im,-SPRD.cw/2*k+fx*k,y-SPRD.base*k+fy*k,iw,ih);c.restore()}
-  else c.drawImage(f.im,x-SPRD.cw/2*k+fx*k,y-SPRD.base*k+fy*k,iw,ih);
+  /* 대기 숨쉬기: 프레임을 바꾸지 않고 발을 기준으로 세로로 살짝 늘었다 줄어듭니다 (2.4초 주기) */
+  const br=(!an||an.st==='idle')?Math.sin(t*2.6):0,bx=1-.006*br,by=1+.016*br;
+  const iw=f.im.naturalWidth/(f.r||1)*k*ns*bx,ih=f.im.naturalHeight/(f.r||1)*k*ns*by,lx=(-SPRD.cw/2*k+fx*k)*bx,ty=(-SPRD.base*k+fy*k)*by;
+  if(DRAWF)c.filter=DRAWF;
+  if(flip){c.save();c.translate(x,0);c.scale(-1,1);c.drawImage(f.im,lx,y+ty,iw,ih);c.restore()}
+  else c.drawImage(f.im,x+lx,y+ty,iw,ih);
+  if(DRAWF)c.filter='none';
   if(!dd)sprFx(c,x,y,s,tier,path,t,job,job2,false);
   return true}
 function drawHeroAuto(c,x,y,s,job,tier,path,t,sw,job2,an){

@@ -60,3 +60,21 @@ function trNode(root){if(!S||!S.set||S.set.lang!=='en'||!root)return;if(root.nod
 new MutationObserver(ms=>{if(!S||!S.set||S.set.lang!=='en')return;for(const m of ms){if(m.type==='characterData')trNode(m.target);else if(m.type==='attributes'){const v=m.target.getAttribute(m.attributeName);if(v&&/[가-힣]/.test(v)){const t=tr(v);if(t!==v)m.target.setAttribute(m.attributeName,t)}}else m.addedNodes.forEach(trNode)}}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['data-tip','title','placeholder','aria-label']});
 if(typeof CanvasRenderingContext2D!=='undefined'){const P=CanvasRenderingContext2D.prototype,f=P.fillText,st=P.strokeText;P.fillText=function(t,...a){return f.call(this,tr(t),...a)};P.strokeText=function(t,...a){return st.call(this,tr(t),...a)}}
 function applyLang(){document.documentElement.lang=S.set.lang==='en'?'en':'ko';TRC.clear();if(typeof R!=='undefined'&&R[cur]&&!$('.dlg'))R[cur]();trNode(document.body)}
+/* ---------------- 단계적 기능 공개 ----------------
+   1스테이지는 뽑기·합성·배치만. 스테이지를 깰 때마다(S.best) 시스템을 하나씩 엽니다.
+   이미 진행한 세이브는 처음 불러올 때 열린 기능을 모두 '본 것'으로 처리해 안내가 몰려 나오지 않게 합니다. */
+const FEAT={
+ meta:{b:1,ico:'🌳',n:'성장 · 상인 · 직업 도감',d:'원정에서 번 골드로 영구 능력을 올리고 유물을 삽니다.'},
+ syn:{b:1,ico:'🔗',n:'시너지',d:'같은 직업을 여러 명 편성하면 추가 효과가 발동합니다. 전장 위쪽 막대에서 확인하세요.'},
+ card:{b:1,ico:'🃏',n:'카드',d:'4·7·10라운드를 이기면 카드 3장 중 1장을 고릅니다. 효과는 원정 내내 유지됩니다.'},
+ route:{b:2,ico:'🗺️',n:'경로 선택',d:'라운드마다 두 갈래 길 중 하나를 고릅니다. 강한 적 대신 큰 보상, 상인 방문 같은 선택지가 있습니다.'},
+ risk:{b:2,ico:'⚠️',n:'위험한 캡슐',d:'이제 캡슐에서 적이나 빈 캡슐이 나올 수 있습니다. 공이 적을 때는 한 번 더 돌릴지 신중하게!'},
+ gear:{b:3,ico:'🗡️',n:'장비',d:'캡슐과 적 처치로 장비를 얻습니다. 영웅에게 끌어다 놓거나 자동 버튼으로 장착하세요.'},
+ cshop:{b:4,ico:'🧊',n:'큐브 상점',d:'라운드 보상 큐브로 가방 확장, 공 추가, 전직석 등을 삽니다.'},
+ stone:{b:4,ico:'💠',n:'전직석',d:'3성 영웅을 짝 없이 바로 전직시킵니다. 라운드 승리와 큐브 상점에서 얻습니다.'}};
+function feat(k){const f=FEAT[k];return !f||(S.best||0)>=f.b}
+function featNew(){if(!S.featSeen){S.featSeen={};for(const k in FEAT)if(feat(k))S.featSeen[k]=1;save();return[]}return Object.keys(FEAT).filter(k=>feat(k)&&!S.featSeen[k])}
+function featNotice(){const ks=featNew();if(!ks.length||$('#mroot .mod'))return;ks.forEach(k=>S.featSeen[k]=1);save();sfx('relic_get');
+  openModal(`<h2 class="hd" style="text-align:center;margin:0 0 4px">새 기능이 열렸습니다</h2><div class="col" style="gap:6px;margin:8px 0">${ks.map(k=>{const f=FEAT[k];return`<div class="item" style="display:flex;gap:10px;align-items:center;text-align:left"><span style="font-size:28px;flex:none">${f.ico}</span><div><b>${f.n}</b><div class="dim" style="font-size:12px;margin-top:2px">${f.d}</div></div></div>`}).join('')}</div><button class="btn" style="width:100%" data-act="close">확인</button>`)}
+/* 메인 화면에 돌아올 때 새로 열린 기능을 안내 */
+{const _m=R.main;R.main=()=>{_m();setTimeout(()=>{if(cur==='main')featNotice()},450)}}

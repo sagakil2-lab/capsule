@@ -147,3 +147,11 @@ Object.assign(I18N,{
  "<b>캡슐 내용 확률</b><br>캐릭터 ":"<b>Capsule contents</b><br>Hero ","<br>첫 3회는 캐릭터 보장":"<br>First 3 pulls guarantee a hero",
  "<b>미발동 시너지</b>":"<b>Inactive synergies</b>"
 });
+Object.assign(I18N,{'새 기능이 열렸습니다':'New Features Unlocked','성장 · 상인 · 직업 도감':'Growth · Merchant · Class Codex','원정에서 번 골드로 영구 능력을 올리고 유물을 삽니다.':'Spend gold from expeditions on permanent upgrades and relics.',
+'같은 직업을 여러 명 편성하면 추가 효과가 발동합니다. 전장 위쪽 막대에서 확인하세요.':'Field several heroes of the same class to trigger bonus effects. Check the bar above the battlefield.',
+'4·7·10라운드를 이기면 카드 3장 중 1장을 고릅니다. 효과는 원정 내내 유지됩니다.':'Win rounds 4, 7 and 10 to pick 1 of 3 cards. Effects last the whole expedition.',
+'경로 선택':'Route Choice','라운드마다 두 갈래 길 중 하나를 고릅니다. 강한 적 대신 큰 보상, 상인 방문 같은 선택지가 있습니다.':'Choose one of two paths each round: tougher foes for bigger rewards, a merchant visit, and more.',
+'위험한 캡슐':'Risky Capsules','이제 캡슐에서 적이나 빈 캡슐이 나올 수 있습니다. 공이 적을 때는 한 번 더 돌릴지 신중하게!':'Capsules can now contain enemies or nothing at all. Think twice before pulling when few balls remain!',
+'캡슐과 적 처치로 장비를 얻습니다. 영웅에게 끌어다 놓거나 자동 버튼으로 장착하세요.':'Get gear from capsules and defeated foes. Drag it onto a hero or use Auto to equip.',
+'라운드 보상 큐브로 가방 확장, 공 추가, 전직석 등을 삽니다.':'Spend round-reward cubes on bag space, extra balls, class stones and more.',
+'3성 영웅을 짝 없이 바로 전직시킵니다. 라운드 승리와 큐브 상점에서 얻습니다.':'Promote a 3-star hero without a matching pair. Earned from round wins and the cube shop.'});

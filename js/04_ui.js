@@ -60,7 +60,7 @@ window.addEventListener('resize',()=>{fitStage();if(curFit)curFit()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){save();if(BGA)BGA.pause()}else if(BGA&&S.set.bgm>0)plA(BGA)});
 document.addEventListener('pointerdown',()=>{if(!AU.pre){AU.pre=1;preloadSfx()}if(BGA&&BGA.paused&&!document.hidden&&S.set.bgm>0&&BGA.loop)plA(BGA)},true);
 const curBar=()=>`<div class="top">${cur!=='title'?'<button class="chip" data-act="navback" aria-label="뒤로" style="font-weight:900">◀</button>':''}<span class="chip">🪙 ${fmt(S.gold)}</span><span class="sp"></span><button class="chip" data-act="goto" data-to="settings" aria-label="설정">⚙️</button></div>`;
-const navBar=on=>{const n=[['jobs','🧙','직업'],['lab','🌳','성장'],['shop','🧳','상인'],['story','📖','스토리'],['main','🏠','메인']];return`<nav class="bar">${n.map(([k,i,l])=>`<button class="${on===k?'on':''}" data-act="goto" data-to="${k}"><span class="i">${i}</span>${l}</button>`).join('')}</nav>`};
+const navBar=on=>{const n=[['jobs','🧙','직업'],['lab','🌳','성장'],['shop','🧳','상인'],['story','📖','스토리'],['main','🏠','메인']].filter(a=>feat('meta')||!['jobs','lab','shop'].includes(a[0]));return`<nav class="bar">${n.map(([k,i,l])=>`<button class="${on===k?'on':''}" data-act="goto" data-to="${k}"><span class="i">${i}</span>${l}</button>`).join('')}</nav>`};
 let prevScr='main';
 ACT.goto=d=>{sfx('click');if(d.to==='settings')prevScr=cur;go(d.to)};
 ACT.navback=()=>{sfx('back');closeModal();if(cur==='main'){go('title');return}go('main')};ACT.close=()=>{sfx('back');closeModal()};
@@ -155,7 +155,7 @@ R.main=()=>{
     <div class="stgrid">${Array.from({length:CFG.stages},(_,i)=>{const n=i+1,lock=n>S.best+1;return`<button class="stg ${n===st?'on':''} ${n<=S.best?'clr':''}" data-act="stgo" data-n="${n}" ${lock?'disabled':''} data-tip="${lock?'이전 스테이지를 클리어하면 열립니다':'<b>STAGE '+n+'</b><br>'+themeOf(n).n+' · '+stageName(n)}">${n}</button>`}).join('')}</div>
     ${S.best>=CFG.stages?`<div class="abyssrow"><button class="btn ghost sm" data-act="stg" data-d="-1" ${st<=31?'disabled':''}>◀</button><button class="abyssb ${st>30?'on':''}" data-act="stgo" data-n="${st>30?st:S.best+1}" data-tip="${qa('<b>심연 원정</b><br>30스테이지 이후 끝없이 이어지는 도전. 3층마다 첫 돌파 시 유물, 적은 층마다 강해집니다.')}">🌀 심연 ${(st>30?st:S.best+1)-30}층 <span class="dim" style="font-size:10px">최고 ${Math.max(0,S.best-30)}층</span></button><button class="btn ghost sm" data-act="stg" data-d="1" ${st>S.best?'disabled':''}>▶</button></div>`:''}
     <button class="btn big" style="width:100%" data-act="sortie">${r?'⚔️ 이어하기':'⚔️ 출격'}</button>
-    <div class="grid2"><button class="btn ghost" data-act="goto" data-to="lab">🌳 성장</button><button class="btn ghost" data-act="goto" data-to="story">📖 스토리</button></div>
+    <div class="grid2">${feat('meta')?'<button class="btn ghost" data-act="goto" data-to="lab">🌳 성장</button>':''}<button class="btn ghost" data-act="goto" data-to="story" ${feat('meta')?'':'style="grid-column:1/-1"'}>📖 스토리</button></div>
    </div>
    <div class="mright"><div class="cvwrap"><canvas id="cvm"></canvas></div></div>
   </div>${navBar('main')}</div>`;
